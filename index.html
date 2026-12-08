@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Breether — Météo, design Material</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============================ ICÔNES SVG (symbole) ============================ -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ico-list" viewBox="0 0 24 24">
+    <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+  </symbol>
+  <symbol id="ico-close" viewBox="0 0 24 24">
+    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+  </symbol>
+  <symbol id="ico-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <polyline points="12 6 12 12 16 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ico-refresh" viewBox="0 0 24 24">
+    <path d="M23 4v3a10 10 0 0 1-3.38 7.73l2.14 2.14a1 1 0 0 1-1.42 1.42l-4-4a10 10 0 0 1-11.6-11.6l-4 4a1 1 0 0 1-1.42-1.42l4-4A10 10 0 0 1 4 7v3a10 10 0 0 1 20 0v-3z"/>
+  </symbol>
+  <symbol id="ico-calendar" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M16 2v4M8 2v4M4 6h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ico-schedule" viewBox="0 0 24 24">
+    <path d="M11 19l-7-7 1.41-1.41L5 17.59V3h4v4l5.59-5.59L18 17.59l-7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ico-sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3" fill="currentColor"/>
+    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ico-moon" viewBox="0 0 24 24">
+    <path d="M12 3a6 6 0 0 0 9 9 6 6 0 0 1-9-9z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ico-cloud" viewBox="0 0 24 24">
+    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-4.24 5-7.5 0-1.24-.42-2.39-1.65-3.46z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ico-partly" viewBox="0 0 24 24">
+    <g fill="currentColor">
+      <circle cx="7" cy="7" r="3"/>
+      <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.61 0-3.09.57-4.3 1.56L13.14 10zM5 12v-2c0-1.66 1.34-3 3-3h2c0 1.66-1.34 3-3 3z"/>
+    </g>
+  </symbol>
+  <symbol id="ico-rain" viewBox="0 0 24 24">
+    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.61 0-3.09.57-4.3 1.56L8 8.44A6.001 6.001 0 0 0 2 14c0 3.31 2.69 6 6 6h13c2.76 0 5-4.24 5-7.5 0-1.24-.42-2.39-1.65-3.46z" fill="currentColor"/>
+    <line x1="8" y1="17" x2="8" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12" y1="17" x2="12" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="16" y1="17" x2="16" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ico-snow" viewBox="0 0 24 24">
+    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.61 0-3.09.57-4.3 1.56L8 8.44A6.001 6.001 0 0 0 2 14c0 3.31 2.69 6 6 6h13c2.76 0 5-4.24 5-7.5 0-1.24-.42-2.39-1.65-3.46z" fill="currentColor"/>
+    <line x1="8" y1="17" x2="8" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="12" y1="17" x2="12" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <line x1="16" y1="17" x2="16" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    <path d="M4 14l2-2M12 14l2-2M20 14l2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ico-thunder" viewBox="0 0 24 24">
+    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.61 0-3.09.57-4.3 1.56L8 8.44A6.001 6.001 0 0 0 2 14c0 3.31 2.69 6 6 6h13c2.76 0 5-4.24 5-7.5 0-1.24-.42-2.39-1.65-3.46z" fill="currentColor"/>
+    <path d="M13 14l-2 4h3l-4-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ico-fog" viewBox="0 0 24 24">
+    <path d="M3 13h2M7 13h2M11 13h2M15 13h2M19 13h2M3 17h2M7 17h2M11 17h2M15 17h2M19 17h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ico-haze" viewBox="0 0 24 24">
+    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.61 0-3.09.57-4.3 1.56L8 8.44A6.001 6.001 0 0 0 2 14c0 3.31 2.69 6 6 6h13c2.76 0 5-4.24 5-7.5 0-1.24-.42-2.39-1.65-3.46z" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="6" cy="13" r="1" fill="currentColor"/>
+    <circle cx="18" cy="13" r="1" fill="currentColor"/>
+    <circle cx="12" cy="19" r="1" fill="currentColor"/>
+  </symbol>
+  <symbol id="ico-wind" viewBox="0 0 24 24">
+    <path d="M15.5 9a5.5 5.5 0 0 0-8.75-4.96c-.73.24-1.43.6-2 1.08A5.5 5.5 0 0 0 3 14c0 1.21.4 2.38 1.08 3.31.57.48 1.27.84 2 1.08A5.5 5.5 0 0 0 15.5 15c-2.69 0-5-1.95-5-4.5S12.81 6 15.5 6c1.38 0 2.64.53 3.55 1.36A5.5 5.5 0 0 0 15.5 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<!-- ============================ TOOLBAR ============================ -->
+<header class="toolbar" role="banner">
+  <button class="nav-list" aria-label="Liste des villes" onclick="app.toggleDrawer()">
+    <svg width="24" height="24"><use href="#ico-list"></use></svg>
+  </button>
+  <div class="title" id="toolbarTitle">Breether</div>
+  <button class="nav-close" aria-label="Fermer" onclick="app.closeDrawer()" style="display:none">
+    <svg width="24" height="24"><use href="#ico-close"></use></svg>
+  </button>
+</header>
+
+<!-- ============================ DRAWER (liste villes) ============================ -->
+<div class="overlay" id="overlay" onclick="app.closeDrawer()"></div>
+<aside class="drawer" id="drawer" role="navigation" aria-label="Villes">
+  <div class="drawer-header">
+    <h2>Villes</h2>
+  </div>
+  <div class="drawer-list" id="drawerList"></div>
+</aside>
+
+<!-- ============================ HERO (ville) ============================ -->
+<section class="hero" id="hero">
+  <div class="refresh" id="heroRefresh">
+    <svg width="16" height="16"><use href="#ico-clock"></use></svg>
+    <span id="heroRefreshText">Mise à jour il y a 5 min</span>
+  </div>
+  <div class="city" id="heroCity">Paris, France</div>
+  <div class="condition" id="heroCondition">Ensoleillé</div>
+  <div class="temp" id="heroTemp">18<span style="font-size:20px;font-weight:500;opacity:0.85">°C</span></div>
+  <div class="feels-like" id="heroFeels">Ressenti 16°</div>
+  <div class="range" id="heroRange">Jour 22° • Nuit 10°</div>
+</section>
+
+<!-- ============================ GRILLE CARTES ============================ -->
+<main class="grid" id="grid" role="main" aria-label="Informations météo">
+
+  <!-- Carte prévisions horaires -->
+  <article class="card">
+    <div class="card-header">
+      <svg class="icon" width="24" height="24"><use href="#ico-schedule"></use></svg>
+      <div class="title">Heure par heure</div>
+    </div>
+    <div class="card-subtitle" id="hourlySubtitle">Aujourd'hui, jusqu'à minuit</div>
+    <div class="hourly-scroll" id="hourlyScroll"></div>
+  </article>
+
+  <!-- Carte prévisions quotidiennes -->
+  <article class="card">
+    <div class="card-header">
+      <svg class="icon" width="24" height="24"><use href="#ico-calendar"></use></svg>
+      <div class="title">Quotidien</div>
+    </div>
+    <div class="card-subtitle" id="dailySubtitle">7 prochains jours</div>
+    <div class="chips" id="dailyChips"></div>
+    <div class="daily-list" id="dailyList"></div>
+  </article>
+
+  <!-- Carte qualité de l'air (cercle 1:1) -->
+  <article class="card" style="grid-column: 1 / -1;">
+    <div class="card-header">
+      <svg class="icon" width="24" height="24"><use href="#ico-wind"></use></svg>
+      <div class="title">Qualité de l'air</div>
+    </div>
+    <div class="card-subtitle" id="aqiSubtitle">Indice de qualité de l'air</div>
+    <div class="aqi-wrap">
+      <svg class="aqi-svg" viewBox="0 0 100 100">
+        <circle class="aqi-circle-bg" cx="50" cy="50" r="38"/>
+        <circle class="aqi-circle" id="aqiCircle" cx="50" cy="50" r="38" stroke-dasharray="238" stroke-dashoffset="238"/>
+      </svg>
+      <div class="aqi-value" id="aqiValue">--</div>
+      <div class="aqi-level" id="aqiLevel">--</div>
+      <div class="aqi-badge" id="aqiBadge" style="background:transparent;color:var(--bw-onSurface);border:1px solid var(--bw-outline)">--</div>
+    </div>
+  </article>
+
+  <!-- Carte alerte (cachée par défaut) -->
+  <article class="card alert-card" id="alertCard" style="grid-column: 1 / -1; display:none;">
+    <div class="card-header" style="padding-top:14px;">
+      <svg class="icon" width="24" height="24" style="color:var(--bw-error)"><use href="#ico-clock"></use></svg>
+      <div class="title">Alertes météo</div>
+    </div>
+    <div class="alert-list" id="alertList"></div>
+  </article>
+
+  <!-- Carte astronomie -->
+  <article class="card" style="grid-column: 1 / -1;">
+    <div class="card-header">
+      <svg class="icon" width="24" height="24"><use href="#ico-sun"></use></svg>
+      <div class="title">Astronomie</div>
+    </div>
+    <div class="card-subtitle" id="astroSubtitle">Soleil et lune</div>
+    <div class="astro-row">
+      <div class="astro-col">
+        <div class="astro-time" id="astroSunrise">07:12</div>
+        <div class="astro-label">Lever du soleil</div>
+      </div>
+      <div class="astro-col">
+        <div class="astro-time" id="astroSunset">20:48</div>
+        <div class="astro-label">Coucher du soleil</div>
+      </div>
+    </div>
+    <div class="moon-phase">
+      <svg class="moon-icon wicon moon" width="40" height="40"><use href="#ico-moon"></use></svg>
+      <div class="moon-text" id="moonText">Pleine lune</div>
+    </div>
+  </article>
+
+  <!-- Cartes simples (2 colonnes sur mobile, intégrées à la grille) -->
+  <article class="card simple-card">
+    <div class="simple-row">
+      <span class="label">Vent</span>
+      <span class="value" id="valWind">12 km/h</span>
+    </div>
+    <div class="simple-row">
+      <span class="label">Humidité</span>
+      <span class="value" id="valHumidity">68%</span>
+    </div>
+    <div class="simple-row">
+      <span class="label">Pression</span>
+      <span class="value" id="valPressure">1018 hPa</span>
+    </div>
+  </article>
+
+  <article class="card simple-card">
+    <div class="simple-row">
+      <span class="label">Indice UV</span>
+      <span class="value" id="valUv">3</span>
+    </div>
+    <div class="simple-row">
+      <span class="label">Visibilité</span>
+      <span class="value" id="valVisibility">10 km</span>
+    </div>
+    <div class="simple-row">
+      <span class="label">Précipitation</span>
+      <span class="value" id="valPrecip">0 mm</span>
+    </div>
+  </article>
+
+</main>
+
+<!-- ============================ FAB ============================ -->
+<button class="fab" id="fab" aria-label="Actualiser" onclick="app.refresh()">
+  <svg class="refresh-icon" width="24" height="24"><use href="#ico-refresh"></use></svg>
+</button>
+
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,788 @@
+/* ==========================================================================
+   Breether — UI exacte de Breezy Weather (design Material 3 Expressive)
+   Couleurs extraites du fork Mountain-Cairn/breezy-weather-desktop
+   ========================================================================== */
+
+/* --- Tokens couleur (Material 3 light, valeurs du themes.xml) --- */
+:root {
+  --bw-primary: #205DAF;
+  --bw-onPrimary: #FFFFFF;
+  --bw-primaryContainer: #D6E3FF;
+  --bw-onPrimaryContainer: #001B3F;
+
+  --bw-secondary: #00677E;
+  --bw-onSecondary: #FFFFFF;
+  --bw-secondaryContainer: #B1EBFF;
+  --bw-onSecondaryContainer: #001F28;
+
+  --bw-tertiary: #775A00;
+  --bw-onTertiary: #FFFFFF;
+  --bw-tertiaryContainer: #FFDF8E;
+  --bw-onTertiaryContainer: #251A00;
+
+  --bw-error: #B3261E;
+  --bw-errorContainer: #F9DEDC;
+  --bw-onError: #FFFFFF;
+  --bw-onErrorContainer: #410E0B;
+
+  --bw-background: #FDFBFF;
+  --bw-onBackground: #1B1B1D;
+  --bw-surface: #FDFBFF;
+  --bw-onSurface: #1B1B1D;
+  --bw-surfaceVariant: #DCE1FC;
+  --bw-onSurfaceVariant: #49454F;
+  --bw-outline: rgba(16, 0, 0, 0.04);
+  --bw-shadow: rgba(0, 0, 0, 0.12);
+
+  /* Niveaux AQI (colors.xml) */
+  --aqi-1: #00e59b;
+  --aqi-2: #ffc302;
+  --aqi-3: #ff712b;
+  --aqi-4: #e52f35;
+  --aqi-5: #99004c;
+  --aqi-6: #7e0023;
+
+  /* Épaisseurs / rayons (dimens.xml) */
+  --radius-xl: 28px;   /* Material3.Corner.ExtraLarge */
+  --radius-l: 16px;    /* Material3 list item */
+  --radius-m: 12px;    /* inner radius */
+  --margin-s: 8px;
+  --margin-n: 16px;
+  --margin-l: 20px;
+
+  /* Typographie (sp approximé en px : 1sp ≈ 1px à 16px de base) */
+  --fs-display: 50px;     /* température principale (DisplaySmall 50sp) */
+  --fs-title: 20px;       /* ville / large_title (20sp) */
+  --fs-section: 16px;     /* titre de section (16sp) */
+  --fs-content: 14px;     /* texte contenu (14sp) */
+  --fs-label: 14px;       /* labelLarge */
+  --fs-subtitle: 12px;    /* subtitle (12sp) */
+  --fs-time: 14px;        /* heure rafraîchissement (content_text_size) */
+
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+/* --- Thème sombre (darkPrimary / onSurface inversés) --- */
+[data-theme="dark"] {
+  --bw-background: #1a1b22;
+  --bw-onBackground: #F2F0F4;
+  --bw-surface: #1a1b22;
+  --bw-onSurface: #F2F0F4;
+  --bw-surfaceVariant: #2c2f43;
+  --bw-onSurfaceVariant: #B1EBFF;
+  --bw-outline: rgba(255, 255, 255, 0.08);
+  --bw-shadow: rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   Reset & base
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-family);
+  background: var(--bw-background);
+  color: var(--bw-onSurface);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* suppression du highlight Android sur les éléments cliquables */
+button, [role="button"], .card, .chip {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ==========================================================================
+   Toolbar (AppBar transparente, comme fragment_home.xml)
+   ========================================================================== */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px; /* action_bar_height */
+  padding: 0 8px;
+  background: transparent;
+}
+
+.toolbar .nav-list,
+.toolbar .nav-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--bw-onSurface);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 24px;
+}
+
+.toolbar .nav-list:hover,
+.toolbar .nav-close:hover {
+  background: var(--bw-surfaceVariant);
+}
+
+.toolbar .title {
+  font-size: var(--fs-title);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--bw-onSurface);
+}
+
+/* ==========================================================================
+   Hero — en-tête de ville (container_main_header)
+   ========================================================================== */
+.hero {
+  position: relative;
+  padding: 16px var(--margin-n) 24px var(--margin-n);
+  background: var(--hero-bg, var(--bw-surface));
+  color: var(--hero-text, var(--bw-onSurface));
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--hero-gradient, none);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.hero > * {
+  position: relative;
+  z-index: 2;
+}
+
+.hero .refresh {
+  font-size: var(--fs-time);
+  font-weight: 500;
+  opacity: 0.85;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.hero .city {
+  font-size: var(--fs-title);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.hero .condition {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 4px;
+  opacity: 0.95;
+}
+
+.hero .temp {
+  font-size: var(--fs-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.hero .feels-like {
+  margin-top: 6px;
+  font-size: var(--fs-content);
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.hero .range {
+  margin-top: 2px;
+  font-size: 18px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+/* ==========================================================================
+   Grille de cartes (SwipeRefresh vertical -> scroll)
+   ========================================================================== */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--margin-n);
+  padding: 0 var(--margin-n) var(--margin-n) var(--margin-n);
+}
+
+@media (min-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--margin-l);
+    padding: 0 var(--margin-l) var(--margin-l) var(--margin-l);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ==========================================================================
+   Card (MaterialCardView, rayon ExtraLarge, stroke 0, surface bg)
+   ========================================================================== */
+.card {
+  position: relative;
+  background: var(--bw-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 2px 8px var(--bw-shadow);
+  border: 1px solid var(--bw-outline);
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px var(--bw-shadow);
+}
+
+.card a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: var(--margin-l) var(--margin-l) 8px var(--margin-l);
+}
+
+.card-header .icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bw-onSurface);
+}
+
+.card-header .title {
+  font-size: var(--fs-section);
+  font-weight: 600;
+  color: var(--bw-onSurface);
+  letter-spacing: 0.005em;
+}
+
+.card-subtitle {
+  font-size: var(--fs-subtitle);
+  color: var(--bw-onSurfaceVariant);
+  padding: 0 var(--margin-l) 8px var(--margin-l);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Carte prévisions horaires — défilement horizontal
+   ========================================================================== */
+.hourly-scroll {
+  display: flex;
+  gap: 10px;
+  padding: 0 var(--margin-l) var(--margin-l) var(--margin-l);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bw-surfaceVariant) transparent;
+}
+
+.hourly-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+.hourly-scroll::-webkit-scrollbar-thumb {
+  background: var(--bw-surfaceVariant);
+  border-radius: 3px;
+}
+
+.hour-item {
+  flex: 0 0 auto;
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: var(--radius-l);
+  background: var(--bw-surfaceVariant);
+  scroll-snap-align: center;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.hour-item:hover {
+  background: var(--bw-primaryContainer);
+}
+
+.hour-item .time {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bw-onSurface);
+}
+
+.hour-item .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.hour-item .temp {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bw-onSurface);
+}
+
+/* ==========================================================================
+   Carte prévisions quotidiennes — liste verticale
+   ========================================================================== */
+.daily-list {
+  padding: 0 var(--margin-l) var(--margin-l) var(--margin-l);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.daily-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-l);
+  background: var(--bw-surfaceVariant);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.daily-item:hover {
+  background: var(--bw-primaryContainer);
+}
+
+.daily-item .day {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bw-onSurface);
+  width: 68px;
+}
+
+.daily-item .icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.daily-item .range {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bw-onSurface);
+  margin: 0 6px;
+  min-width: 56px;
+  text-align: right;
+}
+
+.daily-item .condition {
+  font-size: 14px;
+  color: var(--bw-onSurfaceVariant);
+  font-weight: 500;
+  flex: 1;
+  text-align: left;
+  padding-left: 6px;
+}
+
+/* Boutons connectés (MaterialButtonGroup Connected) sous le titre */
+.chips {
+  display: flex;
+  gap: 4px;
+  padding: 4px var(--margin-l) 8px var(--margin-l);
+}
+
+.chip {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 1px solid var(--bw-outline);
+  background: var(--bw-surfaceVariant);
+  color: var(--bw-onSurface);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip.active {
+  background: var(--bw-primary);
+  color: var(--bw-onPrimary);
+  border-color: var(--bw-primary);
+}
+
+/* ==========================================================================
+   Carte AQI — cercle 1:1 avec arc progressif
+   ========================================================================== */
+.aqi-wrap {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  padding: var(--margin-l);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.aqi-svg {
+  width: 100%;
+  height: auto;
+  max-width: 200px;
+  transform: rotate(-90deg);
+}
+
+.aqi-circle-bg {
+  fill: none;
+  stroke: var(--bw-surfaceVariant);
+  stroke-width: 14;
+}
+
+.aqi-circle {
+  fill: none;
+  stroke-width: 14;
+  stroke-linecap: round;
+  transition: stroke 0.5s ease, stroke-dashoffset 0.8s ease;
+}
+
+.aqi-value {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--bw-onSurface);
+}
+
+.aqi-level {
+  font-size: var(--fs-label);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 4px;
+}
+
+.aqi-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 110px;
+  height: 32px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 10px;
+}
+
+/* ==========================================================================
+   Carte alerte (fond rouge)
+   ========================================================================== */
+.alert-card {
+  background: var(--bw-errorContainer) !important;
+  border-color: transparent !important;
+}
+
+.alert-card .card-header .title {
+  color: var(--bw-onErrorContainer);
+}
+
+.alert-list {
+  padding: 0 var(--margin-l) var(--margin-l) var(--margin-l);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alert-item {
+  background: rgba(179, 38, 30, 0.10);
+  border-left: 4px solid var(--bw-error);
+  padding: 10px 14px;
+  border-radius: var(--radius-m);
+}
+
+.alert-item .sender {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--bw-error);
+}
+
+.alert-item .desc {
+  font-size: 13px;
+  color: var(--bw-onErrorContainer);
+  margin-top: 2px;
+  opacity: 0.9;
+}
+
+/* ==========================================================================
+   Carte astronomie — lever/coucher + phase lune
+   ========================================================================== */
+.astro-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px var(--margin-l) 4px var(--margin-l);
+  gap: 10px;
+}
+
+.astro-col {
+  flex: 1;
+  text-align: center;
+}
+
+.astro-time {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--bw-onSurface);
+}
+
+.astro-label {
+  font-size: var(--fs-subtitle);
+  color: var(--bw-onSurfaceVariant);
+  font-weight: 500;
+}
+
+.moon-phase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px var(--margin-l) var(--margin-l) var(--margin-l);
+}
+
+.moon-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.moon-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bw-onSurface);
+}
+
+/* ==========================================================================
+   Cartes simples (vent, humidité, pression, UV, visibilité, précipitation)
+   ========================================================================== */
+.simple-card {
+  padding: var(--margin-l);
+}
+
+.simple-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--bw-outline);
+}
+
+.simple-row:last-child {
+  border-bottom: none;
+}
+
+.simple-row .label {
+  font-size: var(--fs-content);
+  color: var(--bw-onSurfaceVariant);
+  font-weight: 500;
+}
+
+.simple-row .value {
+  font-size: var(--fs-content);
+  font-weight: 700;
+  color: var(--bw-onSurface);
+}
+
+/* ==========================================================================
+   Liste villes (nav drawer)
+   ========================================================================== */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bw-surface);
+  width: 280px;
+  max-width: 80vw;
+  transform: translatex(-100%);
+  transition: transform 0.28s ease;
+  box-shadow: 8px 0 24px var(--bw-shadow);
+  display: flex;
+  flex-direction: column;
+  padding-top: 64px;
+}
+
+.drawer.open {
+  transform: translatex(0);
+}
+
+.drawer-header {
+  padding: var(--margin-n);
+  border-bottom: 1px solid var(--bw-outline);
+}
+
+.drawer-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--bw-onSurface);
+}
+
+.drawer-list {
+  padding: var(--margin-n) 0;
+  overflow-y: auto;
+}
+
+.drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px var(--margin-n);
+  cursor: pointer;
+  border-bottom: 1px solid var(--bw-outline);
+  transition: background 0.2s;
+}
+
+.drawer-item:hover {
+  background: var(--bw-surfaceVariant);
+}
+
+.drawer-item.active {
+  background: var(--bw-primaryContainer);
+}
+
+.drawer-item .name {
+  font-weight: 600;
+  color: var(--bw-onSurface);
+}
+
+.drawer-item .sub {
+  font-size: 13px;
+  color: var(--bw-onSurfaceVariant);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: rgba(27, 27, 29, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   Bouton actualiser (FAB) & utilitaires
+   ========================================================================== */
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--bw-primary);
+  color: var(--bw-onPrimary);
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 10px var(--bw-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.fab:active {
+  transform: scale(0.92);
+}
+
+.fab.refreshing .refresh-icon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px var(--margin-n);
+  color: var(--bw-onSurfaceVariant);
+}
+
+.empty-state .emoji {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 12px;
+}
+
+/* ==========================================================================
+   Thème sombre — boutons / cartes ajustés
+   ========================================================================== */
+[data-theme="dark"] .hour-item,
+[data-theme="dark"] .daily-item {
+  background: var(--bw-surfaceVariant);
+}
+
+[data-theme="dark"] .chip {
+  background: var(--bw-surfaceVariant);
+  border-color: var(--bw-outline);
+  color: var(--bw-onSurface);
+}
+
+/* ==========================================================================
+   Icônes météo SVG (inline dans le HTML, pas de requête réseau)
+   ========================================================================== */
+.wicon {
+  display: inline-block;
+  vertical-align: middle;
+}
+.wicon svg {
+  display: block;
+}
+.wicon.sun svg { fill: var(--bw-tertiary); }
+.wicon.moon svg { fill: #f0c419; }
+.wicon.cloud svg { fill: #b9c6d4; }
+.wicon.rain svg { fill: #4a90d9; }
+.wicon.snow svg { fill: #e3f2fd; }
+.wicon.thunder svg { fill: #9aa0a6; }
+.wicon.fog svg { fill: #cfd8dc; }
+.wicon.haze svg { fill: #b0b7c3; }
+.wicon.wind svg { fill: #6271B7; }
