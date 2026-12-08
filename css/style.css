@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Breether — UI exacte de Breezy Weather (design Material 3 Expressive)
-   Couleurs extraites du fork Mountain-Cairn/breezy-weather-desktop
+   Breether — UI exacte de Breezy Weather (Material 3 Expressive)
+   + vues dynamiques : fond météo, page détail, graphiques 15 jours
    ========================================================================== */
 
-/* --- Tokens couleur (Material 3 light, valeurs du themes.xml) --- */
+/* --- Tokens couleur Material 3 (fork Mountain-Cairn/breezy-weather-desktop) --- */
 :root {
   --bw-primary: #205DAF;
   --bw-onPrimary: #FFFFFF;
@@ -34,7 +34,6 @@
   --bw-outline: rgba(16, 0, 0, 0.04);
   --bw-shadow: rgba(0, 0, 0, 0.12);
 
-  /* Niveaux AQI (colors.xml) */
   --aqi-1: #00e59b;
   --aqi-2: #ffc302;
   --aqi-3: #ff712b;
@@ -42,28 +41,35 @@
   --aqi-5: #99004c;
   --aqi-6: #7e0023;
 
-  /* Épaisseurs / rayons (dimens.xml) */
-  --radius-xl: 28px;   /* Material3.Corner.ExtraLarge */
-  --radius-l: 16px;    /* Material3 list item */
-  --radius-m: 12px;    /* inner radius */
+  --radius-xl: 28px;
+  --radius-l: 16px;
+  --radius-m: 12px;
   --margin-s: 8px;
   --margin-n: 16px;
   --margin-l: 20px;
 
-  /* Typographie (sp approximé en px : 1sp ≈ 1px à 16px de base) */
-  --fs-display: 50px;     /* température principale (DisplaySmall 50sp) */
-  --fs-title: 20px;       /* ville / large_title (20sp) */
-  --fs-section: 16px;     /* titre de section (16sp) */
-  --fs-content: 14px;     /* texte contenu (14sp) */
-  --fs-label: 14px;       /* labelLarge */
-  --fs-subtitle: 12px;    /* subtitle (12sp) */
-  --fs-time: 14px;        /* heure rafraîchissement (content_text_size) */
+  --fs-display: 50px;
+  --fs-title: 20px;
+  --fs-section: 16px;
+  --fs-content: 14px;
+  --fs-label: 14px;
+  --fs-subtitle: 12px;
+  --fs-time: 14px;
 
   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
+
+  /* Couleurs des mesures pour le graphique */
+  --chart-temp: #ff7043;
+  --chart-wind: #4a90d9;
+  --chart-cloud: #90a4ae;
+  --chart-precip: #4a90d9;
+  --chart-humidity: #4caf50;
+  --chart-pressure: #7986cb;
+  --chart-sunshine: #ffd54f;
 }
 
-/* --- Thème sombre (darkPrimary / onSurface inversés) --- */
+/* --- Thème sombre --- */
 [data-theme="dark"] {
   --bw-background: #1a1b22;
   --bw-onBackground: #F2F0F4;
@@ -73,6 +79,14 @@
   --bw-onSurfaceVariant: #B1EBFF;
   --bw-outline: rgba(255, 255, 255, 0.08);
   --bw-shadow: rgba(0, 0, 0, 0.45);
+
+  --chart-temp: #ff8a65;
+  --chart-wind: #64b5f6;
+  --chart-cloud: #b0bec5;
+  --chart-precip: #64b5f6;
+  --chart-humidity: #81c784;
+  --chart-pressure: #7986cb;
+  --chart-sunshine: #ffd54f;
 }
 
 /* ==========================================================================
@@ -95,15 +109,26 @@ body {
   color: var(--bw-onSurface);
   line-height: 1.5;
   overflow-x: hidden;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
-/* suppression du highlight Android sur les éléments cliquables */
 button, [role="button"], .card, .chip {
   -webkit-tap-highlight-color: transparent;
 }
 
 /* ==========================================================================
-   Toolbar (AppBar transparente, comme fragment_home.xml)
+   Vues (home / detail)
+   ========================================================================== */
+.view {
+  display: none;
+  min-height: 100vh;
+}
+.view.active {
+  display: block;
+}
+
+/* ==========================================================================
+   Toolbar
    ========================================================================== */
 .toolbar {
   position: sticky;
@@ -112,13 +137,15 @@ button, [role="button"], .card, .chip {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px; /* action_bar_height */
+  height: 64px;
   padding: 0 8px;
   background: transparent;
 }
 
 .toolbar .nav-list,
-.toolbar .nav-close {
+.toolbar .nav-close,
+.toolbar .nav-theme,
+.toolbar .nav-back {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -133,7 +160,9 @@ button, [role="button"], .card, .chip {
 }
 
 .toolbar .nav-list:hover,
-.toolbar .nav-close:hover {
+.toolbar .nav-close:hover,
+.toolbar .nav-theme:hover,
+.toolbar .nav-back:hover {
   background: var(--bw-surfaceVariant);
 }
 
@@ -145,24 +174,62 @@ button, [role="button"], .card, .chip {
 }
 
 /* ==========================================================================
-   Hero — en-tête de ville (container_main_header)
+   Hero — en-tête avec fond dynamique
    ========================================================================== */
 .hero {
   position: relative;
-  padding: 16px var(--margin-n) 24px var(--margin-n);
-  background: var(--hero-bg, var(--bw-surface));
-  color: var(--hero-text, var(--bw-onSurface));
+  padding: 24px var(--margin-n) 32px var(--margin-n);
   text-align: center;
   overflow: hidden;
+  border-bottom-left-radius: var(--radius-xl);
+  border-bottom-right-radius: var(--radius-xl);
+  color: var(--bw-onSurface);
 }
 
 .hero::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--hero-gradient, none);
-  opacity: 0.55;
+  border-radius: inherit;
   pointer-events: none;
+  z-index: 0;
+}
+
+/* Fond par défaut (clair) */
+.hero::before {
+  background: linear-gradient(135deg, var(--bw-surfaceVariant), var(--bw-surface));
+}
+
+/* Fonds dynamiques par condition météo */
+.hero--clear-day::before {
+  background: linear-gradient(135deg, #ffd54f, #ffab40, #fdd835);
+}
+.hero--clear-night::before {
+  background: linear-gradient(135deg, #263238, #37474f, #455a64);
+}
+.hero--partly::before {
+  background: linear-gradient(135deg, #b0bec5, #90a4ae, #cfd8dc);
+}
+.hero--cloud::before {
+  background: linear-gradient(135deg, #78909c, #546e7a, #607d8b);
+}
+.hero--rain::before {
+  background: linear-gradient(135deg, #455a64, #37474f, #263238);
+}
+.hero--snow::before {
+  background: linear-gradient(135deg, #e3f2fd, #bbdefb, #90caf9);
+}
+.hero--thunder::before {
+  background: linear-gradient(135deg, #37474f, #263238, #455a64);
+}
+.hero--fog::before {
+  background: linear-gradient(135deg, #eceff1, #cfd8dc, #b0bec5);
+}
+.hero--haze::before {
+  background: linear-gradient(135deg, #cfd8dc, #b0bec5, #90a4ae);
+}
+.hero--wind::before {
+  background: linear-gradient(135deg, #c5cae9, #9fa8da, #7986cb);
 }
 
 .hero > * {
@@ -178,7 +245,7 @@ button, [role="button"], .card, .chip {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .hero .city {
@@ -216,7 +283,7 @@ button, [role="button"], .card, .chip {
 }
 
 /* ==========================================================================
-   Grille de cartes (SwipeRefresh vertical -> scroll)
+   Grille de cartes
    ========================================================================== */
 .grid {
   display: grid;
@@ -240,7 +307,7 @@ button, [role="button"], .card, .chip {
 }
 
 /* ==========================================================================
-   Card (MaterialCardView, rayon ExtraLarge, stroke 0, surface bg)
+   Card (MaterialCardView)
    ========================================================================== */
 .card {
   position: relative;
@@ -295,7 +362,7 @@ button, [role="button"], .card, .chip {
 }
 
 /* ==========================================================================
-   Carte prévisions horaires — défilement horizontal
+   Prévisions horaires
    ========================================================================== */
 .hourly-scroll {
   display: flex;
@@ -352,7 +419,7 @@ button, [role="button"], .card, .chip {
 }
 
 /* ==========================================================================
-   Carte prévisions quotidiennes — liste verticale
+   Prévisions quotidiennes (clic -> détail)
    ========================================================================== */
 .daily-list {
   padding: 0 var(--margin-l) var(--margin-l) var(--margin-l);
@@ -366,7 +433,7 @@ button, [role="button"], .card, .chip {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-radius: var(--radius-l);
   background: var(--bw-surfaceVariant);
   cursor: pointer;
@@ -381,7 +448,13 @@ button, [role="button"], .card, .chip {
   font-size: 14px;
   font-weight: 600;
   color: var(--bw-onSurface);
-  width: 68px;
+  width: 72px;
+}
+
+.daily-item .date {
+  font-size: 13px;
+  color: var(--bw-onSurfaceVariant);
+  width: 100px;
 }
 
 .daily-item .icon {
@@ -394,8 +467,8 @@ button, [role="button"], .card, .chip {
   font-size: 15px;
   font-weight: 700;
   color: var(--bw-onSurface);
-  margin: 0 6px;
-  min-width: 56px;
+  margin: 0 8px;
+  min-width: 64px;
   text-align: right;
 }
 
@@ -405,14 +478,14 @@ button, [role="button"], .card, .chip {
   font-weight: 500;
   flex: 1;
   text-align: left;
-  padding-left: 6px;
+  padding-left: 8px;
 }
 
-/* Boutons connectés (MaterialButtonGroup Connected) sous le titre */
 .chips {
   display: flex;
   gap: 4px;
   padding: 4px var(--margin-l) 8px var(--margin-l);
+  flex-wrap: wrap;
 }
 
 .chip {
@@ -435,7 +508,7 @@ button, [role="button"], .card, .chip {
 }
 
 /* ==========================================================================
-   Carte AQI — cercle 1:1 avec arc progressif
+   AQI
    ========================================================================== */
 .aqi-wrap {
   position: relative;
@@ -496,7 +569,7 @@ button, [role="button"], .card, .chip {
 }
 
 /* ==========================================================================
-   Carte alerte (fond rouge)
+   Alerte
    ========================================================================== */
 .alert-card {
   background: var(--bw-errorContainer) !important;
@@ -535,7 +608,7 @@ button, [role="button"], .card, .chip {
 }
 
 /* ==========================================================================
-   Carte astronomie — lever/coucher + phase lune
+   Astronomie
    ========================================================================== */
 .astro-row {
   display: flex;
@@ -581,7 +654,7 @@ button, [role="button"], .card, .chip {
 }
 
 /* ==========================================================================
-   Cartes simples (vent, humidité, pression, UV, visibilité, précipitation)
+   Cartes simples
    ========================================================================== */
 .simple-card {
   padding: var(--margin-l);
@@ -613,7 +686,7 @@ button, [role="button"], .card, .chip {
 }
 
 /* ==========================================================================
-   Liste villes (nav drawer)
+   Tiroir villes
    ========================================================================== */
 .drawer {
   position: fixed;
@@ -694,7 +767,7 @@ button, [role="button"], .card, .chip {
 }
 
 /* ==========================================================================
-   Bouton actualiser (FAB) & utilitaires
+   FAB
    ========================================================================== */
 .fab {
   position: fixed;
@@ -725,9 +798,165 @@ button, [role="button"], .card, .chip {
 }
 
 @keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   VUE DÉTAIL — graphique 15 jours
+   ========================================================================== */
+.detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px var(--margin-n);
+  background: var(--bw-surface);
+  border-bottom: 1px solid var(--bw-outline);
+}
+
+.detail-title {
+  flex: 1;
+}
+
+.detail-title #detailCity {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--bw-onSurface);
+}
+
+.detail-title #detailDate {
+  font-size: 14px;
+  color: var(--bw-onSurfaceVariant);
+}
+
+.detail-measure-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--margin-n);
+  background: var(--bw-surface);
+  border-bottom: 1px solid var(--bw-outline);
+}
+
+.measure-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bw-onSurfaceVariant);
+}
+
+.measure-selector {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  flex: 1;
+  scrollbar-width: thin;
+}
+
+.measure-selector::-webkit-scrollbar {
+  height: 6px;
+}
+.measure-selector::-webkit-scrollbar-thumb {
+  background: var(--bw-surfaceVariant);
+  border-radius: 3px;
+}
+
+.measure-chip {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  border: 1px solid var(--bw-outline);
+  background: var(--bw-surfaceVariant);
+  color: var(--bw-onSurface);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.measure-chip.active {
+  background: var(--bw-primary);
+  color: var(--bw-onPrimary);
+  border-color: var(--bw-primary);
+}
+
+.detail-chart-container {
+  padding: var(--margin-n);
+  background: var(--bw-background);
+}
+
+.detail-chart {
+  width: 100%;
+  max-width: 1000px;
+  height: 300px;
+  display: block;
+  margin: 0 auto;
+  background: var(--bw-surface);
+  border-radius: var(--radius-xl);
+}
+
+.detail-daily-list {
+  padding: 0 var(--margin-n) var(--margin-n) var(--margin-n);
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.detail-daily-header {
+  display: flex;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bw-onSurfaceVariant);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px var(--margin-n);
+  border-bottom: 1px solid var(--bw-outline);
+}
+
+.detail-daily-col {
+  flex: 1;
+}
+.detail-daily-col.detail-daily-val {
+  text-align: right;
+}
+
+.detail-day-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--margin-n);
+  border-bottom: 1px solid var(--bw-outline);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.detail-day-item:hover {
+  background: var(--bw-surfaceVariant);
+}
+
+.detail-day-item .day {
+  font-weight: 600;
+  color: var(--bw-onSurface);
+  flex: 1;
+}
+
+.detail-day-item .icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.detail-day-item .range {
+  font-weight: 700;
+  color: var(--bw-onSurface);
+  min-width: 56px;
+  text-align: right;
+  font-size: 14px;
+}
+
+/* ==========================================================================
+   Utilitaires
+   ========================================================================== */
+.hidden {
+  display: none !important;
 }
 
 .sr-only {
@@ -754,21 +983,7 @@ button, [role="button"], .card, .chip {
 }
 
 /* ==========================================================================
-   Thème sombre — boutons / cartes ajustés
-   ========================================================================== */
-[data-theme="dark"] .hour-item,
-[data-theme="dark"] .daily-item {
-  background: var(--bw-surfaceVariant);
-}
-
-[data-theme="dark"] .chip {
-  background: var(--bw-surfaceVariant);
-  border-color: var(--bw-outline);
-  color: var(--bw-onSurface);
-}
-
-/* ==========================================================================
-   Icônes météo SVG (inline dans le HTML, pas de requête réseau)
+   Icônes météo SVG
    ========================================================================== */
 .wicon {
   display: inline-block;
@@ -786,3 +1001,26 @@ button, [role="button"], .card, .chip {
 .wicon.fog svg { fill: #cfd8dc; }
 .wicon.haze svg { fill: #b0b7c3; }
 .wicon.wind svg { fill: #6271B7; }
+.wicon.umbrella svg { fill: #4a90d9; }
+
+[data-theme="dark"] .hour-item,
+[data-theme="dark"] .daily-item,
+[data-theme="dark"] .detail-day-item {
+  background: var(--bw-surfaceVariant);
+}
+
+[data-theme="dark"] .chip,
+[data-theme="dark"] .measure-chip {
+  background: var(--bw-surfaceVariant);
+  border-color: var(--bw-outline);
+  color: var(--bw-onSurface);
+}
+
+[data-theme="dark"] .detail-chart-container {
+  background: var(--bw-surface);
+}
+
+[data-theme="dark"] .detail-daily-header,
+[data-theme="dark"] .detail-day-item {
+  border-bottom-color: var(--bw-outline);
+}

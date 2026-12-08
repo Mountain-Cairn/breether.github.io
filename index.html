@@ -8,7 +8,7 @@
 </head>
 <body>
 
-<!-- ============================ ICÔNES SVG (symbole) ============================ -->
+<!-- ============================ ICÔNES SVG ============================ -->
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
   <symbol id="ico-list" viewBox="0 0 24 24">
     <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
@@ -29,6 +29,9 @@
   </symbol>
   <symbol id="ico-schedule" viewBox="0 0 24 24">
     <path d="M11 19l-7-7 1.41-1.41L5 17.59V3h4v4l5.59-5.59L18 17.59l-7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ico-arrow-back" viewBox="0 0 24 24">
+    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
   <symbol id="ico-sun" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="3" fill="currentColor"/>
@@ -75,6 +78,9 @@
   <symbol id="ico-wind" viewBox="0 0 24 24">
     <path d="M15.5 9a5.5 5.5 0 0 0-8.75-4.96c-.73.24-1.43.6-2 1.08A5.5 5.5 0 0 0 3 14c0 1.21.4 2.38 1.08 3.31.57.48 1.27.84 2 1.08A5.5 5.5 0 0 0 15.5 15c-2.69 0-5-1.95-5-4.5S12.81 6 15.5 6c1.38 0 2.64.53 3.55 1.36A5.5 5.5 0 0 0 15.5 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
+  <symbol id="ico-umbrella" viewBox="0 0 24 24">
+    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14h2v-2h14v2h2zm-11-7V5l3.5-3.5L13 5v7zM2 19v-2h4v2H2z" fill="currentColor"/>
+  </symbol>
 </svg>
 
 <!-- ============================ TOOLBAR ============================ -->
@@ -88,7 +94,7 @@
   </button>
 </header>
 
-<!-- ============================ DRAWER (liste villes) ============================ -->
+<!-- ============================ DRAWER ============================ -->
 <div class="overlay" id="overlay" onclick="app.closeDrawer()"></div>
 <aside class="drawer" id="drawer" role="navigation" aria-label="Villes">
   <div class="drawer-header">
@@ -97,125 +103,168 @@
   <div class="drawer-list" id="drawerList"></div>
 </aside>
 
-<!-- ============================ HERO (ville) ============================ -->
-<section class="hero" id="hero">
-  <div class="refresh" id="heroRefresh">
-    <svg width="16" height="16"><use href="#ico-clock"></use></svg>
-    <span id="heroRefreshText">Mise à jour il y a 5 min</span>
+<!-- ============================ VUE HOME ============================ -->
+<section id="view-home" class="view active" aria-label="Accueil météo">
+
+  <div class="hero" id="hero">
+    <div class="hero-content">
+      <div class="refresh" id="heroRefresh">
+        <svg width="16" height="16"><use href="#ico-clock"></use></svg>
+        <span id="heroRefreshText">Mise à jour…</span>
+      </div>
+      <div id="heroIcon"></div>
+      <div class="city" id="heroCity">Chargement…</div>
+      <div class="condition" id="heroCondition">—</div>
+      <div class="temp" id="heroTemp">—°</div>
+      <div class="feels-like" id="heroFeels">Ressenti —°</div>
+      <div class="range" id="heroRange">Jour —° • Nuit —°</div>
+    </div>
   </div>
-  <div class="city" id="heroCity">Paris, France</div>
-  <div class="condition" id="heroCondition">Ensoleillé</div>
-  <div class="temp" id="heroTemp">18<span style="font-size:20px;font-weight:500;opacity:0.85">°C</span></div>
-  <div class="feels-like" id="heroFeels">Ressenti 16°</div>
-  <div class="range" id="heroRange">Jour 22° • Nuit 10°</div>
+
+  <main class="grid" id="grid" role="main">
+
+    <!-- Carte prévisions horaires -->
+    <article class="card">
+      <div class="card-header">
+        <svg class="icon" width="24" height="24"><use href="#ico-schedule"></use></svg>
+        <div class="title">Heure par heure</div>
+      </div>
+      <div class="card-subtitle" id="hourlySubtitle">Aujourd'hui</div>
+      <div class="hourly-scroll" id="hourlyScroll"></div>
+    </article>
+
+    <!-- Carte prévisions quotidiennes (clic -> détail) -->
+    <article class="card">
+      <div class="card-header">
+        <svg class="icon" width="24" height="24"><use href="#ico-calendar"></use></svg>
+        <div class="title">Quotidien</div>
+      </div>
+      <div class="card-subtitle" id="dailySubtitle">15 jours</div>
+      <div class="chips" id="dailyChips"></div>
+      <div class="daily-list" id="dailyList"></div>
+    </article>
+
+    <!-- Carte qualité de l'air -->
+    <article class="card" style="grid-column: 1 / -1;">
+      <div class="card-header">
+        <svg class="icon" width="24" height="24"><use href="#ico-wind"></use></svg>
+        <div class="title">Qualité de l'air</div>
+      </div>
+      <div class="card-subtitle" id="aqiSubtitle">Indice de qualité de l'air</div>
+      <div class="aqi-wrap">
+        <svg class="aqi-svg" viewBox="0 0 100 100">
+          <circle class="aqi-circle-bg" cx="50" cy="50" r="38"/>
+          <circle class="aqi-circle" id="aqiCircle" cx="50" cy="50" r="38" stroke-dasharray="238" stroke-dashoffset="238"/>
+        </svg>
+        <div class="aqi-value" id="aqiValue">--</div>
+        <div class="aqi-level" id="aqiLevel">--</div>
+        <div class="aqi-badge" id="aqiBadge">--</div>
+      </div>
+    </article>
+
+    <!-- Carte alerte (vide si aucune) -->
+    <article class="card alert-card" id="alertCard" style="grid-column: 1 / -1; display:none;">
+      <div class="card-header" style="padding-top:14px;">
+        <svg class="icon" width="24" height="24" style="color:var(--bw-error)"><use href="#ico-clock"></use></svg>
+        <div class="title">Alertes météo</div>
+      </div>
+      <div class="alert-list" id="alertList"></div>
+    </article>
+
+    <!-- Carte astronomie -->
+    <article class="card" style="grid-column: 1 / -1;">
+      <div class="card-header">
+        <svg class="icon" width="24" height="24"><use href="#ico-sun"></use></svg>
+        <div class="title">Astronomie</div>
+      </div>
+      <div class="card-subtitle" id="astroSubtitle">Soleil et lune</div>
+      <div class="astro-row">
+        <div class="astro-col">
+          <div class="astro-time" id="astroSunrise">--:--</div>
+          <div class="astro-label">Lever du soleil</div>
+        </div>
+        <div class="astro-col">
+          <div class="astro-time" id="astroSunset">--:--</div>
+          <div class="astro-label">Coucher du soleil</div>
+        </div>
+      </div>
+      <div class="moon-phase">
+        <svg class="moon-icon wicon moon" width="40" height="40"><use href="#ico-moon"></use></svg>
+        <div class="moon-text" id="moonText">—</div>
+      </div>
+    </article>
+
+    <!-- Cartes simples -->
+    <article class="card simple-card">
+      <div class="simple-row">
+        <span class="label">Vent</span>
+        <span class="value" id="valWind">--</span>
+      </div>
+      <div class="simple-row">
+        <span class="label">Humidité</span>
+        <span class="value" id="valHumidity">--</span>
+      </div>
+      <div class="simple-row">
+        <span class="label">Pression</span>
+        <span class="value" id="valPressure">--</span>
+      </div>
+    </article>
+
+    <article class="card simple-card">
+      <div class="simple-row">
+        <span class="label">Indice UV</span>
+        <span class="value" id="valUv">--</span>
+      </div>
+      <div class="simple-row">
+        <span class="label">Visibilité</span>
+        <span class="value" id="valVisibility">--</span>
+      </div>
+      <div class="simple-row">
+        <span class="label">Précipitation</span>
+        <span class="value" id="valPrecip">--</span>
+      </div>
+    </article>
+
+  </main>
+
 </section>
 
-<!-- ============================ GRILLE CARTES ============================ -->
-<main class="grid" id="grid" role="main" aria-label="Informations météo">
+<!-- ============================ VUE DÉTAIL (graphique 15 jours) ============================ -->
+<section id="view-detail" class="view hidden" aria-label="Détail graphique 15 jours">
 
-  <!-- Carte prévisions horaires -->
-  <article class="card">
-    <div class="card-header">
-      <svg class="icon" width="24" height="24"><use href="#ico-schedule"></use></svg>
-      <div class="title">Heure par heure</div>
+  <header class="detail-header">
+    <button class="nav-back" onclick="app.showHome()">
+      <svg width="24" height="24"><use href="#ico-arrow-back"></use></svg>
+    </button>
+    <div class="detail-title">
+      <div id="detailCity">—</div>
+      <div id="detailDate">—</div>
     </div>
-    <div class="card-subtitle" id="hourlySubtitle">Aujourd'hui, jusqu'à minuit</div>
-    <div class="hourly-scroll" id="hourlyScroll"></div>
-  </article>
+    <button class="nav-theme" onclick="app.toggleTheme()" aria-label="Changer de thème">
+      <svg width="20" height="20"><use href="#ico-moon"></use></svg>
+    </button>
+  </header>
 
-  <!-- Carte prévisions quotidiennes -->
-  <article class="card">
-    <div class="card-header">
-      <svg class="icon" width="24" height="24"><use href="#ico-calendar"></use></svg>
-      <div class="title">Quotidien</div>
-    </div>
-    <div class="card-subtitle" id="dailySubtitle">7 prochains jours</div>
-    <div class="chips" id="dailyChips"></div>
-    <div class="daily-list" id="dailyList"></div>
-  </article>
+  <div class="detail-measure-bar">
+    <span class="measure-label">Graphique :</span>
+    <div class="measure-selector" id="measureSelector"></div>
+  </div>
 
-  <!-- Carte qualité de l'air (cercle 1:1) -->
-  <article class="card" style="grid-column: 1 / -1;">
-    <div class="card-header">
-      <svg class="icon" width="24" height="24"><use href="#ico-wind"></use></svg>
-      <div class="title">Qualité de l'air</div>
-    </div>
-    <div class="card-subtitle" id="aqiSubtitle">Indice de qualité de l'air</div>
-    <div class="aqi-wrap">
-      <svg class="aqi-svg" viewBox="0 0 100 100">
-        <circle class="aqi-circle-bg" cx="50" cy="50" r="38"/>
-        <circle class="aqi-circle" id="aqiCircle" cx="50" cy="50" r="38" stroke-dasharray="238" stroke-dashoffset="238"/>
-      </svg>
-      <div class="aqi-value" id="aqiValue">--</div>
-      <div class="aqi-level" id="aqiLevel">--</div>
-      <div class="aqi-badge" id="aqiBadge" style="background:transparent;color:var(--bw-onSurface);border:1px solid var(--bw-outline)">--</div>
-    </div>
-  </article>
+  <div class="detail-chart-container">
+    <svg id="detailChart" class="detail-chart" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
 
-  <!-- Carte alerte (cachée par défaut) -->
-  <article class="card alert-card" id="alertCard" style="grid-column: 1 / -1; display:none;">
-    <div class="card-header" style="padding-top:14px;">
-      <svg class="icon" width="24" height="24" style="color:var(--bw-error)"><use href="#ico-clock"></use></svg>
-      <div class="title">Alertes météo</div>
+  <div class="detail-daily-list">
+    <div class="detail-daily-header">
+      <span class="detail-daily-col">Jour</span>
+      <span class="detail-daily-col detail-daily-val">Max</span>
+      <span class="detail-daily-col detail-daily-val">Min</span>
+      <span class="detail-daily-col detail-daily-val">Condition</span>
     </div>
-    <div class="alert-list" id="alertList"></div>
-  </article>
+    <div id="detailDailyList"></div>
+  </div>
 
-  <!-- Carte astronomie -->
-  <article class="card" style="grid-column: 1 / -1;">
-    <div class="card-header">
-      <svg class="icon" width="24" height="24"><use href="#ico-sun"></use></svg>
-      <div class="title">Astronomie</div>
-    </div>
-    <div class="card-subtitle" id="astroSubtitle">Soleil et lune</div>
-    <div class="astro-row">
-      <div class="astro-col">
-        <div class="astro-time" id="astroSunrise">07:12</div>
-        <div class="astro-label">Lever du soleil</div>
-      </div>
-      <div class="astro-col">
-        <div class="astro-time" id="astroSunset">20:48</div>
-        <div class="astro-label">Coucher du soleil</div>
-      </div>
-    </div>
-    <div class="moon-phase">
-      <svg class="moon-icon wicon moon" width="40" height="40"><use href="#ico-moon"></use></svg>
-      <div class="moon-text" id="moonText">Pleine lune</div>
-    </div>
-  </article>
-
-  <!-- Cartes simples (2 colonnes sur mobile, intégrées à la grille) -->
-  <article class="card simple-card">
-    <div class="simple-row">
-      <span class="label">Vent</span>
-      <span class="value" id="valWind">12 km/h</span>
-    </div>
-    <div class="simple-row">
-      <span class="label">Humidité</span>
-      <span class="value" id="valHumidity">68%</span>
-    </div>
-    <div class="simple-row">
-      <span class="label">Pression</span>
-      <span class="value" id="valPressure">1018 hPa</span>
-    </div>
-  </article>
-
-  <article class="card simple-card">
-    <div class="simple-row">
-      <span class="label">Indice UV</span>
-      <span class="value" id="valUv">3</span>
-    </div>
-    <div class="simple-row">
-      <span class="label">Visibilité</span>
-      <span class="value" id="valVisibility">10 km</span>
-    </div>
-    <div class="simple-row">
-      <span class="label">Précipitation</span>
-      <span class="value" id="valPrecip">0 mm</span>
-    </div>
-  </article>
-
-</main>
+</section>
 
 <!-- ============================ FAB ============================ -->
 <button class="fab" id="fab" aria-label="Actualiser" onclick="app.refresh()">
