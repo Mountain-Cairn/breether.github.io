@@ -197,39 +197,323 @@ button, [role="button"], .card, .chip {
 
 /* Fond par défaut (clair) */
 .hero::before {
-  background: linear-gradient(135deg, var(--bw-surfaceVariant), var(--bw-surface));
+  background: linear-gradient(180deg, var(--bw-surfaceVariant), var(--bw-surface));
 }
 
-/* Fonds dynamiques par condition météo */
+/* ==========================================================================
+   Vrais dégradés de fond Breezy Weather (extraits du fork)
+   angle 270 Android = top-to-bottom CSS (180deg)
+   ========================================================================== */
 .hero--clear-day::before {
-  background: linear-gradient(135deg, #ffd54f, #ffab40, #fdd835);
+  background: linear-gradient(180deg, #FFBA5E, #FFC67E, #FFF0E2);
 }
 .hero--clear-night::before {
-  background: linear-gradient(135deg, #263238, #37474f, #455a64);
+  background: linear-gradient(180deg, #171D52, #3F4DBA, #5E68BD);
 }
-.hero--partly::before {
-  background: linear-gradient(135deg, #b0bec5, #90a4ae, #cfd8dc);
-}
-.hero--cloud::before {
-  background: linear-gradient(135deg, #78909c, #546e7a, #607d8b);
+.hero--cloudy::before {
+  background: linear-gradient(180deg, #AFBCC7, #D2D6DB, #EBEFF8);
 }
 .hero--rain::before {
-  background: linear-gradient(135deg, #455a64, #37474f, #263238);
-}
-.hero--snow::before {
-  background: linear-gradient(135deg, #e3f2fd, #bbdefb, #90caf9);
+  background: linear-gradient(180deg, #97B6D1, #A6BBCE, #97A8D7);
 }
 .hero--thunder::before {
-  background: linear-gradient(135deg, #37474f, #263238, #455a64);
+  background: linear-gradient(180deg, #C697D7, #C1A3CE, #AB90DB);
+}
+.hero--snow::before {
+  background: linear-gradient(180deg, #93A2AD, #E3E7EB, #EDF2F6);
 }
 .hero--fog::before {
-  background: linear-gradient(135deg, #eceff1, #cfd8dc, #b0bec5);
+  background: linear-gradient(180deg, #A2C3FF, #B3AFD1, #E7BEB0);
 }
 .hero--haze::before {
-  background: linear-gradient(135deg, #cfd8dc, #b0bec5, #90a4ae);
+  background: linear-gradient(180deg, #FFDDA1, #D1C3AF, #B5E8EF);
 }
 .hero--wind::before {
-  background: linear-gradient(135deg, #c5cae9, #9fa8da, #7986cb);
+  background: linear-gradient(180deg, #96D0A3, #DFFAE7, #E8F4EE);
+}
+.hero--sleet::before {
+  background: linear-gradient(180deg, #B4D3ED, #C5D2DC, #ADC3DE);
+}
+.hero--hail::before {
+  background: linear-gradient(180deg, #DDF7FF, #E1E5E9, #A0AFC1);
+}
+.hero--default::before {
+  background: transparent;
+}
+
+/* ==========================================================================
+   Éléments animés de fond météo (SVG superposés sur le dégradé)
+   ========================================================================== */
+.weather-elements {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+/* --- Soleil (clear day) --- */
+.sun {
+  position: absolute;
+  top: 12%;
+  right: 12%;
+  width: 120px;
+  height: 120px;
+}
+.sun-core {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #FFD54F 0%, #FFB300 70%, #FF6F00 100%);
+  border-radius: 50%;
+  box-shadow: 0 0 40px rgba(255, 152, 0, 0.45), 0 0 80px rgba(255, 215, 0, 0.25);
+  animation: sun-pulse 6s ease-in-out infinite;
+}
+.sun-rays {
+  position: absolute;
+  inset: -14px;
+  background: conic-gradient(from 0deg, transparent 0%, transparent 12.5%, rgba(255, 215, 0, 0.35) 12.5%, transparent 25%, transparent 37.5%, rgba(255, 215, 0, 0.35) 37.5%, transparent 50%, transparent 62.5%, rgba(255, 215, 0, 0.35) 62.5%, transparent 75%, transparent 87.5%, rgba(255, 215, 0, 0.35) 87.5%, transparent 100%);
+  border-radius: 50%;
+  animation: sun-rotate 12s linear infinite;
+}
+
+/* --- Lune (clear night) --- */
+.moon {
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  width: 100px;
+  height: 100px;
+}
+.moon-core {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #F0C419 0%, #E6B800 70%, #CFAD00 100%);
+  border-radius: 50%;
+  box-shadow: 0 0 30px rgba(240, 196, 25, 0.35);
+  animation: moon-pulse 5s ease-in-out infinite;
+}
+.moon-mask {
+  position: absolute;
+  inset: 0;
+  background: var(--bw-background);
+  border-radius: 50%;
+  transform: translateX(-30%);
+  animation: moon-wobble 4s ease-in-out infinite;
+}
+
+/* --- Nuages (cloudy / partly) --- */
+.clouds {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.cloud {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  animation: cloud-drift linear infinite;
+}
+.cloud-1 {
+  top: 18%;
+  left: -18%;
+  width: 220px;
+  height: 90px;
+  animation-duration: 28s;
+  animation-delay: 0s;
+}
+.cloud-2 {
+  top: 30%;
+  left: 10%;
+  width: 260px;
+  height: 100px;
+  animation-duration: 34s;
+  animation-delay: 6s;
+}
+.cloud-3 {
+  top: 8%;
+  right: -20%;
+  width: 200px;
+  height: 80px;
+  opacity: 0.6;
+  animation-duration: 24s;
+  animation-delay: 12s;
+}
+
+/* --- Pluie (rain) --- */
+.rain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.rain-drop {
+  position: absolute;
+  background: linear-gradient(transparent, rgba(151, 182, 209, 0.55));
+  width: 2px;
+  height: 18px;
+  top: -20px;
+  animation: rain-fall linear infinite;
+}
+
+/* --- Neige (snow) --- */
+.snow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.snow-flake {
+  position: absolute;
+  background: #FFFFFF;
+  border-radius: 50%;
+  top: -10px;
+  animation: snow-fall linear infinite;
+}
+
+/* --- Éclair (thunder) --- */
+.thunder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.lightning {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-bottom: 40px solid #FFFFFF;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  animation: lightning-flash 5s infinite;
+}
+
+/* --- Brouillard (fog) --- */
+.fog {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 40%;
+  background: linear-gradient(to bottom, rgba(162, 195, 255, 0.45), transparent);
+  opacity: 0.7;
+  animation: fog-drift 20s linear infinite;
+}
+
+/* --- Vent (wind) --- */
+.wind-lines {
+  position: absolute;
+  top: 30%;
+  left: -20%;
+  width: 140%;
+  height: 40%;
+  overflow: hidden;
+}
+.wind-line {
+  position: absolute;
+  height: 2px;
+  background: linear-gradient(to right, transparent, rgba(150, 208, 163, 0.5), transparent);
+  border-radius: 2px;
+  animation: wind-blow linear infinite;
+}
+
+/* --- Grêle (hail) --- */
+.hail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.hail-drop {
+  position: absolute;
+  background: #E1E5E9;
+  border-radius: 50%;
+  top: -12px;
+  animation: hail-fall linear infinite;
+}
+
+/* ==========================================================================
+   Animations clés
+   ========================================================================== */
+@keyframes sun-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.04); opacity: 0.92; }
+}
+@keyframes sun-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes moon-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.03); opacity: 0.9; }
+}
+@keyframes moon-wobble {
+  0%, 100% { transform: translateX(-30%) scale(1); }
+  50% { transform: translateX(-28%) scale(1.02); }
+}
+@keyframes cloud-drift {
+  from { transform: translateX(-10%); }
+  to { transform: translateX(110%); }
+}
+@keyframes rain-fall {
+  from { transform: translateY(-20px); opacity: 0; }
+  10% { opacity: 0.7; }
+  90% { opacity: 0.7; }
+  to { transform: translateY(110vh); opacity: 0; }
+}
+@keyframes snow-fall {
+  from { transform: translateY(-10px) translateX(0); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  to { transform: translateY(110vh) translateX(20px); opacity: 0; }
+}
+@keyframes lightning-flash {
+  0%, 94%, 96%, 98%, 100% { opacity: 0; }
+  95% { opacity: 0.85; }
+}
+@keyframes fog-drift {
+  from { transform: translateX(-20%); }
+  to { transform: translateX(20%); }
+}
+@keyframes wind-blow {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes hail-fall {
+  from { transform: translateY(-12px); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.8; }
+  to { transform: translateY(110vh); opacity: 0; }
+}
+
+/* Textes hero par-dessus le fond */
+.hero > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Texte blanc sur fonds sombres (nuit, orage) */
+.hero--clear-night .hero-content *,
+.hero--thunder .hero-content * {
+  color: #FFFFFF !important;
+}
+.hero--clear-night .refresh svg,
+.hero--thunder .refresh svg {
+  fill: #FFFFFF !important;
 }
 
 .hero > * {
@@ -266,6 +550,17 @@ button, [role="button"], .card, .chip {
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
+}
+
+/* Icône météo hero — discrète, comme dans Breezy Weather */
+.hero #heroIcon {
+  margin: 6px auto 0;
+}
+.hero #heroIcon svg {
+  width: 56px !important;
+  height: 56px !important;
+  fill: currentColor;
+  opacity: 0.9;
 }
 
 .hero .feels-like {

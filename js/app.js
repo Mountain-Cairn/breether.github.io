@@ -273,28 +273,102 @@ const app = (() => {
   }
 
   function heroGradient(icon, isDay) {
-    const key = isDay ? icon + "-day" : icon + "-night";
-    const g = {
-      "clear-day": "linear-gradient(135deg, #ffd54f, #ffab40)",
-      "clear-night": "linear-gradient(135deg, #263238, #37474f)",
-      "partly-day": "linear-gradient(135deg, #b0bec5, #90a4ae)",
-      "partly-night": "linear-gradient(135deg, #607d8b, #455a64)",
-      "cloud-day": "linear-gradient(135deg, #78909c, #546e7a)",
-      "cloud-night": "linear-gradient(135deg, #455a64, #37474f)",
-      "rain-day": "linear-gradient(135deg, #455a64, #37474f)",
-      "rain-night": "linear-gradient(135deg, #263238, #1a2024)",
-      "snow-day": "linear-gradient(135deg, #e3f2fd, #bbdefb)",
-      "snow-night": "linear-gradient(135deg, #90caf9, #64b5f6)",
-      "thunder-day": "linear-gradient(135deg, #37474f, #263238)",
-      "thunder-night": "linear-gradient(135deg, #1a2024, #0d1113)",
-      "fog-day": "linear-gradient(135deg, #eceff1, #cfd8dc)",
-      "fog-night": "linear-gradient(135deg, #90a4ae, #607d8b)",
-      "haze-day": "linear-gradient(135deg, #cfd8dc, #b0bec5)",
-      "haze-night": "linear-gradient(135deg, #90a4ae, #78909c)",
-      "wind-day": "linear-gradient(135deg, #c5cae9, #9fa8da)",
-      "wind-night": "linear-gradient(135deg, #7986cb, #5c6bc0)",
-    };
-    return g[key] || g["cloud-day"];
+    return "";
+  }
+
+  // Génère les éléments animés de fond météo (SVG/CSS purs)
+  function weatherElementsHTML(condition, isDay) {
+    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1) + min);
+    const r = () => rand(0, 100);
+
+    // Soleil
+    if (condition === "clear" && isDay) {
+      return `
+        <div class="sun">
+          <div class="sun-core"></div>
+          <div class="sun-rays"></div>
+        </div>`;
+    }
+    // Lune
+    if (condition === "clear" && !isDay) {
+      return `
+        <div class="moon">
+          <div class="moon-core"></div>
+          <div class="moon-mask"></div>
+        </div>`;
+    }
+    // Nuages (cloudy / partly)
+    if (condition === "cloudy" || condition === "partly") {
+      const extra = condition === "partly" && isDay
+        ? `<div class="sun" style="top:6%;right:6%;width:70px;height:70px;"><div class="sun-core" style="box-shadow:0 0 20px rgba(255,152,0,0.35);"></div><div class="sun-rays" style="inset:-8px;"></div></div>`
+        : condition === "partly" && !isDay
+          ? `<div class="moon" style="top:6%;right:6%;width:60px;height:60px;"><div class="moon-core" style="box-shadow:0 0 20px rgba(240,196,25,0.3);"></div><div class="moon-mask"></div></div>`
+          : "";
+      return `
+        <div class="clouds">
+          ${extra}
+          <div class="cloud cloud-1" style="top:${r()}%;left:${r(0,40)}%;"></div>
+          <div class="cloud cloud-2" style="top:${r()}%;left:${r(10,60)}%;"></div>
+          <div class="cloud cloud-3" style="top:${r()}%;right:${r(0,40)}%;"></div>
+        </div>`;
+    }
+    // Pluie
+    if (condition === "rain" || condition === "sleet") {
+      let drops = "";
+      for (let i = 0; i < 22; i++) {
+        drops += `<div class="rain-drop" style="left:${r()}%;animation-duration:${rand(600,1400)}ms;animation-delay:${rand(0,1500)}ms;"></div>`;
+      }
+      return `<div class="rain">${drops}</div>`;
+    }
+    // Neige
+    if (condition === "snow") {
+      let flakes = "";
+      for (let i = 0; i < 26; i++) {
+        flakes += `<div class="snow-flake" style="left:${r()}%;width:${rand(3,7)}px;height:${rand(3,7)}px;animation-duration:${rand(700,1600)}ms;animation-delay:${rand(0,1500)}ms;opacity:${(rand(4,9))/10}"></div>`;
+      }
+      return `<div class="snow">${flakes}</div>`;
+    }
+    // Orage
+    if (condition === "thunder") {
+      return `
+        <div class="clouds">
+          <div class="cloud cloud-1" style="top:20%;left:5%;opacity:0.85;"></div>
+          <div class="cloud cloud-2" style="top:30%;right:10%;opacity:0.85;"></div>
+        </div>
+        <div class="thunder">
+          <div class="lightning"></div>
+        </div>`;
+    }
+    // Brouillard
+    if (condition === "fog") {
+      return `<div class="fog"></div>`;
+    }
+    // Brume (haze) — léger brouillard teinté
+    if (condition === "haze") {
+      return `
+        <div class="fog" style="background:linear-gradient(to bottom,rgba(255,221,161,0.5),transparent);"></div>
+        <div class="clouds">
+          <div class="cloud cloud-1" style="top:25%;left:10%;opacity:0.5;"></div>
+          <div class="cloud cloud-3" style="top:10%;right:15%;opacity:0.45;"></div>
+        </div>`;
+    }
+    // Vent
+    if (condition === "wind") {
+      let lines = "";
+      for (let i = 0; i < 6; i++) {
+        lines += `<div class="wind-line" style="top:${rand(10,90)}%;left:${rand(-40,100)}%;width:${rand(60,180)}px;animation-duration:${rand(1200,2200)}ms;animation-delay:${rand(0,1000)}ms;"></div>`;
+      }
+      return `<div class="wind-lines">${lines}</div>`;
+    }
+    // Grêle
+    if (condition === "hail") {
+      let drops = "";
+      for (let i = 0; i < 18; i++) {
+        drops += `<div class="hail-drop" style="left:${r()}%;width:${rand(3,5)}px;height:${rand(6,10)}px;animation-duration:${rand(500,1100)}ms;animation-delay:${rand(0,1500)}ms;"></div>`;
+      }
+      return `<div class="hail">${drops}</div>`;
+    }
+    return "";
   }
 
   // --- Rendu principal (home) ----------------------------------------------
@@ -330,9 +404,15 @@ const app = (() => {
     const now = new Date();
     const isDay = isDayTime(now.getHours());
 
-    // Fond dynamique
+    // Fond dynamique (vrais dégradés Breezy Weather)
     const hero = $("#hero");
-    hero.className = "hero hero--" + data.condition + (isDay ? "-day" : "-night");
+    const heroClass = (data.condition === "clear")
+      ? "hero--clear-" + (isDay ? "day" : "night")
+      : "hero--" + data.condition;
+    hero.className = "hero " + heroClass;
+
+    // Éléments animés de fond (soleil, nuage, pluie, neige, éclair, brouillard…)
+    $("#weatherElements").innerHTML = weatherElementsHTML(data.condition, isDay);
 
     // Toolbar / hero
     $("#toolbarTitle").textContent = data.name;
