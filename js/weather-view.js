@@ -19,7 +19,10 @@
 const BreetherWeatherView = (() => {
   const canvas = document.getElementById("weatherCanvas");
   const ctx = canvas?.getContext("2d");
-  if (!canvas || !ctx) return { setCondition() {} };
+  if (!canvas || !ctx) {
+    window.BreetherWeatherView = { setCondition() {}, getState: () => ({ kind: "cloudy", isDay: true }) };
+    return window.BreetherWeatherView;
+  }
 
   const GRADIENTS = {
     clearDay: ["#FFBA5E", "#FFC67E", "#FFF0E2"],
@@ -71,7 +74,7 @@ const BreetherWeatherView = (() => {
       case "rain": return n ? GRADIENTS.rainNight : GRADIENTS.rain;
       case "sleet": return n ? GRADIENTS.sleetNight : GRADIENTS.sleet;
       case "snow": return n ? GRADIENTS.snowNight : GRADIENTS.snow;
-      case "thunder": return n ? GRADIENTS.thunderNight : GRADIENTS.thunder;
+      case "thunder": case "thunderstorm": return n ? GRADIENTS.thunderNight : GRADIENTS.thunder;
       case "fog": return n ? GRADIENTS.fogNight : GRADIENTS.fog;
       case "haze": return n ? GRADIENTS.hazeNight : GRADIENTS.haze;
       case "wind": return n ? GRADIENTS.windNight : GRADIENTS.wind;
@@ -188,6 +191,7 @@ const BreetherWeatherView = (() => {
     else if (kind === "fog") buildClouds("fog");
     else if (kind === "haze") buildClouds("haze");
     else if (kind === "thunder") { buildClouds("thunder"); }
+    else if (kind === "thunderstorm") buildRain("thunder");
     else if (kind === "rain") buildRain("rain");
     else if (kind === "sleet") buildRain("sleet");
     else if (kind === "snow") buildSnow();
@@ -342,16 +346,22 @@ const BreetherWeatherView = (() => {
   }
 
   let lastT = performance.now();
-  function frame(now) {
-    const dt = Math.min((now - lastT) / 1000, 0.05);
-    lastT = now;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function drawScene(now, dt) {
     drawBackground();
     if (kind === "clear") isDay ? drawSun(now - startedAt) : drawMeteors(dt, now);
     else if (["partly", "cloudy", "fog", "haze", "thunder"].includes(kind)) drawClouds(now - startedAt);
-    else if (["rain", "sleet"].includes(kind)) drawRain(dt, now);
+    else if (["rain", "sleet", "thunderstorm"].includes(kind)) drawRain(dt, now);
     else if (kind === "snow") drawSnow(dt, now);
     else if (kind === "wind") drawWind(dt);
     else if (kind === "hail") drawHail(dt);
+  }
+
+  function frame(now) {
+    const dt = Math.min((now - lastT) / 1000, 0.05);
+    lastT = now;
+    drawScene(now, dt);
     raf = requestAnimationFrame(frame);
   }
 
@@ -359,15 +369,27 @@ const BreetherWeatherView = (() => {
     kind = newKind || "cloudy";
     isDay = day !== false;
     startedAt = performance.now();
+    lastT = startedAt;
     document.body.classList.toggle("weather-dark-text", !isDay && kind !== "snow");
+    document.body.dataset.weatherKind = kind;
+    document.body.dataset.weatherDay = isDay ? "day" : "night";
     resize();
+    if (reduced) {
+      if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+      drawScene(performance.now(), 0);
+    } else if (raf === null) {
+      raf = requestAnimationFrame(frame);
+    }
   }
 
   window.addEventListener("resize", resize);
   resize();
-  if (raf === null) raf = requestAnimationFrame(frame);
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced) { cancelAnimationFrame(raf); raf = null; drawBackground(); }
+  if (!reduced) raf = requestAnimationFrame(frame);
+  else drawScene(performance.now(), 0);
 
-  return { setCondition };
+  const api = { setCondition, getState: () => ({ kind, isDay }) };
+  // Exposition explicite : `const` seul ne crée pas window.BreetherWeatherView,
+  // et app.js teste window.BreetherWeatherView avant d'appeler setCondition.
+  window.BreetherWeatherView = api;
+  return api;
 })();

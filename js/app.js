@@ -7,6 +7,7 @@
 const app = (() => {
   const THEME_KEY = "breether-theme";
   const CITY_KEY = "breether-city";
+  const CUSTOM_CITY_KEY = "breether-custom-city";
 
   const CITIES = [
     { key: "paris", name: "Paris", country: "France", lat: 48.8566, lon: 2.3522 },
@@ -62,13 +63,27 @@ const app = (() => {
     return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   }
 
+  function loadCustomCity() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_CITY_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  let customCity = loadCustomCity();
+
   let state = {
     cityKey: localStorage.getItem(CITY_KEY) || "paris",
     unitC: true,
     loading: false,
     error: null,
     data: null,
+    searchResults: [],
+    searchSeq: 0,
   };
+  if (state.cityKey === "custom" && !customCity) state.cityKey = "paris";
 
   function loadTheme() {
     const saved = localStorage.getItem(THEME_KEY);
@@ -89,7 +104,25 @@ const app = (() => {
   const $ = (sel) => document.querySelector(sel);
 
   function cityByKey(key) {
+    if (key === "custom" && customCity) return customCity;
     return CITIES.find((c) => c.key === key) || CITIES[0];
+  }
+
+  function allCities() {
+    const list = customCity ? [customCity] : [];
+    return list.concat(CITIES);
+  }
+
+  function cityLabel(c) {
+    return c.country ? `${c.name}, ${c.country}` : c.name;
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   async function fetchWeather(lat, lon) {
@@ -97,7 +130,7 @@ const app = (() => {
       "https://api.open-meteo.com/v1/forecast" +
       `?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}` +
       "&current=temperature_2m,relative_humidity_2m,apparent_temperature," +
-      "weather_code,pressure_msl,wind_speed_10m,uv_index,visibility," +
+      "weather_code,is_day,pressure_msl,wind_speed_10m,uv_index,visibility," +
       "precipitation,european_aqi" +
       "&hourly=temperature_2m,weather_code,wind_speed_10m,cloud_cover," +
       "precipitation,relative_humidity_2m,pressure_msl,sunshine_duration" +
@@ -115,7 +148,8 @@ const app = (() => {
     const daily = raw.daily ?? {};
     const hourly = raw.hourly ?? { time: [], temperature_2m: [], weather_code: [] };
     const now = new Date();
-    const isDay = isDayTime(now.getHours());
+    // Jour/nuit selon l'heure locale de la ville (Open-Meteo is_day), pas l'appareil
+    const isDay = cur.is_day != null ? cur.is_day === 1 : isDayTime(now.getHours());
 
     const condition = codeToIcon(cur.weather_code ?? 3);
     const temp = cur.temperature_2m != null ? Math.round(cur.temperature_2m) : "--";
@@ -159,6 +193,7 @@ const app = (() => {
       name: city.name,
       country: city.country,
       condition,
+      isDay,
       temp,
       feelsLike: feels,
       tempMax: days[0] ? days[0].hi : temp + 4,
@@ -230,11 +265,12 @@ const app = (() => {
   }
 
   function renderHome(data) {
-    const now = new Date();
-    const isDay = isDayTime(now.getHours());
+    const isDay = data.isDay !== false;
 
     if (window.BreetherWeatherView) {
-      BreetherWeatherView.setCondition(data.condition, isDay);
+      // Orages Open-Meteo (codes 95/96/99) -> pluie + flash (TYPE_THUNDERSTORM)
+      const bgKind = data.condition === "thunder" ? "thunderstorm" : data.condition;
+      BreetherWeatherView.setCondition(bgKind, isDay);
     }
 
     $("#toolbarTitle").textContent = data.name;
@@ -321,17 +357,78 @@ const app = (() => {
     $("#overlay").classList.remove("visible");
   }
 
+  function drawerSub(c) {
+    const d = state.data;
+    if (d && c.key === state.cityKey && d.temp !== "--") {
+      return `${cityConditionLabel(d.condition)} • ${d.temp}°`;
+    }
+    return "--°";
+  }
+
   function renderDrawer() {
     const list = $("#drawerList");
-    list.innerHTML = CITIES.map((c) => {
+    list.innerHTML = allCities().map((c) => {
       const active = c.key === state.cityKey ? "active" : "";
-      return `<div class="drawer-item ${active}" onclick="app.selectCity('${c.key}')"><div><div class="name">${c.name}, ${c.country}</div><div class="sub">${cityConditionLabel("--")} • --°</div></div></div>`;
+      return `<div class="drawer-item ${active}" onclick="app.selectCity('${c.key}')"><div><div class="name">${escapeHtml(cityLabel(c))}</div><div class="sub">${drawerSub(c)}</div></div></div>`;
     }).join("");
   }
 
   async function selectCity(key) {
     state.cityKey = key;
     localStorage.setItem(CITY_KEY, key);
+    closeDrawer();
+    await render();
+    renderDrawer();
+  }
+
+  // --- Recherche de villes (géocodage Open-Meteo) -------------------------
+  async function searchCities(query) {
+    const q = query.trim();
+    const box = $("#searchResults");
+    if (!box) return;
+    if (q.length < 2) { box.innerHTML = ""; state.searchResults = []; return; }
+    const seq = ++state.searchSeq;
+    box.innerHTML = `<div class="search-empty">Recherche…</div>`;
+    try {
+      const url = "https://geocoding-api.open-meteo.com/v1/search"
+        + `?name=${encodeURIComponent(q)}&count=8&language=fr&format=json`;
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("Géocodage HTTP " + resp.status);
+      const json = await resp.json();
+      if (seq !== state.searchSeq) return; // réponse périmée
+      const results = (json.results || []).map((r) => ({
+        name: r.name,
+        country: r.country || r.admin1 || "",
+        admin1: r.admin1 || "",
+        lat: r.latitude,
+        lon: r.longitude,
+      }));
+      state.searchResults = results;
+      if (!results.length) {
+        box.innerHTML = `<div class="search-empty">Aucun résultat pour « ${escapeHtml(q)} »</div>`;
+        return;
+      }
+      box.innerHTML = results.map((r, i) => {
+        const sub = [r.admin1, r.country].filter((v, idx, a) => v && a.indexOf(v) === idx).join(", ");
+        return `<button type="button" class="search-result" onclick="app.selectSearchedCity(${i})"><span class="name">${escapeHtml(r.name)}</span><span class="sub">${escapeHtml(sub)}</span></button>`;
+      }).join("");
+    } catch (err) {
+      if (seq !== state.searchSeq) return;
+      box.innerHTML = `<div class="search-empty">Recherche impossible (réseau ?)</div>`;
+    }
+  }
+
+  async function selectSearchedCity(index) {
+    const r = state.searchResults[index];
+    if (!r) return;
+    customCity = { key: "custom", name: r.name, country: r.country, lat: r.lat, lon: r.lon };
+    localStorage.setItem(CUSTOM_CITY_KEY, JSON.stringify(customCity));
+    state.cityKey = "custom";
+    localStorage.setItem(CITY_KEY, "custom");
+    const input = $("#citySearch");
+    if (input) input.value = "";
+    const box = $("#searchResults");
+    if (box) box.innerHTML = "";
     closeDrawer();
     await render();
     renderDrawer();
@@ -350,6 +447,16 @@ const app = (() => {
     render();
     renderDrawer();
 
+    const searchInput = $("#citySearch");
+    if (searchInput) {
+      let searchTimer = null;
+      searchInput.addEventListener("input", () => {
+        clearTimeout(searchTimer);
+        const q = searchInput.value;
+        searchTimer = setTimeout(() => searchCities(q), 300);
+      });
+    }
+
     const themeBtn = document.createElement("div");
     themeBtn.className = "drawer-item";
     themeBtn.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;width:100%"><div style="display:flex;align-items:center;gap:12px"><div style="width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#ffd54f,#ffab40);border:2px solid #fff"></div><span>Thème sombre</span></div><label class="switch" style="margin-left:auto"><input type="checkbox" id="themeSwitch"><span class="slider"></span></label></div>`;
@@ -367,7 +474,7 @@ const app = (() => {
     });
   }
 
-  return { init, toggleDrawer, closeDrawer, selectCity, refresh, toggleTheme };
+  return { init, toggleDrawer, closeDrawer, selectCity, selectSearchedCity, refresh, toggleTheme };
 })();
 
 document.addEventListener("DOMContentLoaded", app.init);
