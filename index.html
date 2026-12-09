@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Breether — A Breezy Weather fork for the web</title>
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 
@@ -147,28 +147,35 @@
   </article>
 
   <!-- Quotidien -->
+  <article class="card hourly-card">
+    <div class="card-header">
+      <svg class="icon" width="24" height="24"><use href="#ico-time"></use></svg>
+      <div class="title">Prévisions heure par heure</div>
+    </div>
+    <div class="segmented">
+      <button type="button" class="seg active" onclick="app.openDetail(0)">Conditions</button>
+      <button type="button" class="seg" onclick="app.openDetailMeasure('cloud_cover')">Couverture nuageuse</button>
+      <button type="button" class="seg-more" onclick="app.openDetail(0)" aria-label="Plus de mesures"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button>
+    </div>
+    <div class="chart-tooltip" id="hourlyTooltip"></div>
+    <div class="trend-scroll" id="hourlyScroll"></div>
+  </article>
+
   <article class="card daily-card">
     <div class="card-header">
       <svg class="icon" width="24" height="24"><use href="#ico-calendar"></use></svg>
-      <div class="title">Quotidien</div>
+      <div class="title">Prévisions quotidiennes</div>
     </div>
-    <div class="card-subtitle" id="dailySubtitle">—</div>
-    <div class="daily-scroll" id="dailyList"></div>
-    <div class="daily-chart-wrap">
-      <div class="chart-tooltip" id="dailyTooltip"></div>
-      <svg id="dailyTempChart" class="daily-temp-chart" viewBox="0 0 720 230" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Graphique des températures sur 16 jours"></svg>
+    <div class="segmented">
+      <button type="button" class="seg active" onclick="app.openDetail(0)">Conditions</button>
+      <button type="button" class="seg" onclick="app.openDetailMeasure('sunshine_duration')">Ensoleillement</button>
+      <button type="button" class="seg-more" onclick="app.openDetail(0)" aria-label="Plus de mesures"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button>
     </div>
+    <div class="chart-tooltip" id="dailyTooltip"></div>
+    <div class="trend-scroll" id="dailyList"></div>
   </article>
 
   <!-- Horaire -->
-  <article class="card hourly-card">
-    <div class="card-header">
-      <svg class="icon" width="24" height="24"><use href="#ico-schedule"></use></svg>
-      <div class="title">Horaire</div>
-    </div>
-    <div class="card-subtitle" id="hourlySubtitle">—</div>
-    <div class="hourly-scroll" id="hourlyScroll"></div>
-  </article>
 
   <!-- Précipitation -->
   <article class="card precip-card">
@@ -308,7 +315,7 @@
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/weather-view.js?v=12"></script>
-<script src="js/app.js?v=12"></script>
+<script src="js/weather-view.js?v=13"></script>
+<script src="js/app.js?v=13"></script>
 </body>
 </html>

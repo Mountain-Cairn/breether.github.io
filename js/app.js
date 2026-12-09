@@ -134,7 +134,7 @@ const app = (() => {
       "precipitation,european_aqi" +
       "&hourly=temperature_2m,weather_code" +
       "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise," +
-      "sunset,precipitation_sum,uv_index_max" +
+      "sunset,precipitation_sum,precipitation_probability_max,uv_index_max" +
       "&forecast_days=16" +
       "&timezone=auto";
     const resp = await fetch(url);
@@ -184,6 +184,7 @@ const app = (() => {
         sunrise: daily.sunrise ? daily.sunrise[i] : "",
         sunset: daily.sunset ? daily.sunset[i] : "",
         precip: daily.precipitation_sum ? daily.precipitation_sum[i] : 0,
+        precipProb: daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : null,
       });
     }
 
@@ -295,18 +296,10 @@ const app = (() => {
 
     // Horaires
     const hours = data.hours;
-    $("#hourlyScroll").innerHTML = hours
-      .map((h) => `<div class="hour-item" role="button" tabindex="0" onclick="app.openHour('${h.dateIso || ""}','${h.time}')"><div class="time">${h.time}</div>${renderIcon(h.icon, 28)}<div class="temp">${h.temp}°</div></div>`)
-      .join("") || `<div style="padding:10px;color:var(--bw-onSurfaceVariant)">Aucune donnée horaire</div>`;
-    $("#hourlySubtitle").textContent = hours.length ? "Aujourd'hui, jusqu'à " + hours[hours.length - 1].time : "";
+    renderHourlyTrend(hours);
 
-    // Quotidien : cartes horizontales (comme les heures) + graphique temp.
-    const days = data.days;
-    $("#dailyList").innerHTML = days
-      .map((d, i) => `<div class="day-card" role="button" tabindex="0" onclick="app.openDetail(${i})"><div class="day-name">${d.day}</div><div class="day-date">${d.iso ? d.iso.slice(8, 10) + "/" + d.iso.slice(5, 7) : ""}</div>${renderIcon(iconKeyFor(d.icon, true), 34)}<div class="day-range">${d.hi}° / ${d.lo}°</div><div class="day-precip">${d.precip != null ? d.precip + " mm" : ""}</div></div>`)
-      .join("");
-    $("#dailySubtitle").textContent = days[0] ? days[0].date : "";
-    drawDailyTempChart(days);
+    // Quotidien : tendance intégrée (colonnes + courbes + pluie + nuit)
+    renderDailyTrend(data.days);
 
     // Précipitation
     $("#precipValue").textContent = data.precip;
@@ -344,6 +337,177 @@ const app = (() => {
     $("#detailVisibility").textContent = data.visibility;
     $("#detailDewPoint").textContent = "--°";
     $("#detailCloudCover").textContent = "--%";
+  }
+
+
+  // ==========================================================================
+  // Tendances intégrées (modèle Breezy réel) : colonnes défilantes avec la
+  // courbe dessinée derrière, dans les zones horaires/quotidiennes.
+  // ==========================================================================
+  const TREND = {
+    hourColW: 74, hourHeadH: 94, hourChartH: 98,
+    dayColW: 84, dayHeadH: 112, dayChartH: 126, dayPrecipH: 28, dayNightH: 44,
+  };
+
+  function trendScale(values, chartH) {
+    const nums = values.filter((v) => typeof v === "number");
+    let vmin = Math.min(...nums), vmax = Math.max(...nums);
+    const pad = Math.max(1.2, (vmax - vmin) * 0.22);
+    vmin -= pad; vmax += pad;
+    return (v) => chartH - 12 - ((v - vmin) / (vmax - vmin)) * (chartH - 34);
+  }
+
+  function renderHourlyTrend(hours) {
+    const box = $("#hourlyScroll");
+    if (!box) return;
+    if (!hours.length) {
+      box.innerHTML = `<div style="padding:10px;color:var(--bw-onSurfaceVariant)">Aucune donnée horaire</div>`;
+      return;
+    }
+    const { hourColW: colW, hourHeadH: headH, hourChartH: chartH } = TREND;
+    const innerW = hours.length * colW;
+    const Y = trendScale(hours.map((h) => h.temp), chartH);
+    const pts = hours.map((h, i) => `${i * colW + colW / 2},${Y(h.temp).toFixed(1)}`).join(" ");
+    const avg = hours.reduce((a, h) => a + (typeof h.temp === "number" ? h.temp : 0), 0) / hours.length;
+    const ny = Y(avg);
+    let svg = `<svg class="trend-svg" style="top:${headH}px" width="${innerW}" height="${chartH}" viewBox="0 0 ${innerW} ${chartH}" aria-hidden="true">`;
+    hours.forEach((h, i) => {
+      const x = i * colW + colW / 2;
+      svg += `<line x1="${x}" x2="${x}" y1="2" y2="${chartH - 4}" stroke="rgba(140,155,180,0.16)" stroke-width="1"/>`;
+    });
+    svg += `<line x1="0" x2="${innerW}" y1="${ny}" y2="${ny}" stroke="rgba(140,155,180,0.45)" stroke-width="1" stroke-dasharray="5 4"/>`;
+    svg += `<text x="${innerW - 8}" y="${ny - 6}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
+    svg += `<polyline points="${pts}" fill="none" stroke="#93A5BC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    hours.forEach((h, i) => {
+      const x = i * colW + colW / 2;
+      svg += `<text x="${x}" y="${Y(h.temp) + 20}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${h.temp}°</text>`;
+    });
+    svg += `<g class="trend-guide" opacity="0" pointer-events="none"><line class="g-line" y1="0" y2="${chartH}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle class="g-dot" r="6" fill="#93A5BC" stroke="var(--bw-surface)" stroke-width="2"/></g>`;
+    svg += `</svg>`;
+    const cols = hours.map((h, i) => {
+      const hh = parseInt(String(h.iso || "").slice(11, 13), 10);
+      const isDayH = Number.isFinite(hh) ? hh >= 7 && hh < 21 : true;
+      return `<div class="trend-col hour-col ${i === 0 ? "current" : ""}" style="width:${colW}px" role="button" tabindex="0" onclick="app.openHour('${h.dateIso || ""}','${h.time}')">
+        <div class="t-time">${h.time}</div>
+        <div class="t-icon">${renderIcon(iconKeyFor(h.icon, isDayH), 36)}</div>
+        <div style="height:${chartH}px"></div>
+      </div>`;
+    }).join("");
+    box.innerHTML = `<div class="trend-inner" style="width:${innerW}px">${svg}<div class="trend-cols">${cols}</div></div>`;
+  }
+
+  function renderDailyTrend(days) {
+    const box = $("#dailyList");
+    if (!box) return;
+    if (!days.length) {
+      box.innerHTML = `<div style="padding:10px;color:var(--bw-onSurfaceVariant)">Aucune donnée quotidienne</div>`;
+      return;
+    }
+    const { dayColW: colW, dayHeadH: headH, dayChartH: chartH, dayPrecipH, dayNightH } = TREND;
+    const innerW = days.length * colW;
+    const Y = trendScale(days.flatMap((d) => [d.hi, d.lo]), chartH);
+    const line = (key) => days.map((d, i) => `${i * colW + colW / 2},${Y(d[key]).toFixed(1)}`).join(" ");
+    const band = days.map((d, i) => `${i * colW + colW / 2},${Y(d.hi).toFixed(1)}`).join(" ")
+      + " " + days.map((d, i) => `${(days.length - 1 - i) * colW + colW / 2},${Y(days[days.length - 1 - i].lo).toFixed(1)}`).join(" ");
+    const avgHi = days.reduce((a, d) => a + (typeof d.hi === "number" ? d.hi : 0), 0) / days.length;
+    const avgLo = days.reduce((a, d) => a + (typeof d.lo === "number" ? d.lo : 0), 0) / days.length;
+    let svg = `<svg class="trend-svg" style="top:${headH}px" width="${innerW}" height="${chartH}" viewBox="0 0 ${innerW} ${chartH}" aria-hidden="true">`;
+    days.forEach((d, i) => {
+      const x = i * colW + colW / 2;
+      svg += `<line x1="${x}" x2="${x}" y1="2" y2="${chartH - 4}" stroke="rgba(140,155,180,0.16)" stroke-width="1"/>`;
+    });
+    svg += `<line x1="0" x2="${innerW}" y1="${Y(avgHi)}" y2="${Y(avgHi)}" stroke="rgba(140,155,180,0.45)" stroke-width="1" stroke-dasharray="5 4"/>`;
+    svg += `<line x1="0" x2="${innerW}" y1="${Y(avgLo)}" y2="${Y(avgLo)}" stroke="rgba(140,155,180,0.45)" stroke-width="1" stroke-dasharray="5 4"/>`;
+    svg += `<text x="${innerW - 8}" y="${Y(avgHi) - 6}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
+    svg += `<text x="${innerW - 8}" y="${Y(avgLo) + 16}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
+    svg += `<polygon points="${band}" fill="rgba(120,140,170,0.18)"/>`;
+    svg += `<polyline points="${line("hi")}" fill="none" stroke="#93A5BC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    svg += `<polyline points="${line("lo")}" fill="none" stroke="#93A5BC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    days.forEach((d, i) => {
+      const x = i * colW + colW / 2;
+      svg += `<text x="${x}" y="${Y(d.hi) - 8}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${d.hi}°</text>`;
+      svg += `<text x="${x}" y="${Y(d.lo) + 18}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${d.lo}°</text>`;
+    });
+    svg += `<g class="trend-guide" opacity="0" pointer-events="none"><line class="g-line" y1="0" y2="${chartH}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle class="g-hi" r="6" fill="#93A5BC" stroke="var(--bw-surface)" stroke-width="2"/><circle class="g-lo" r="6" fill="#93A5BC" stroke="var(--bw-surface)" stroke-width="2"/></g>`;
+    svg += `</svg>`;
+    const drop = `<svg width="13" height="16" viewBox="0 0 13 16" aria-hidden="true"><path d="M6.5 1C6.5 1 1.5 7.2 1.5 10.2a5 5 0 0 0 10 0C11.5 7.2 6.5 1 6.5 1z" fill="currentColor" opacity="0.75"/></svg>`;
+    const cols = days.map((d, i) => {
+      const dd = d.iso ? d.iso.slice(8, 10) + "/" + d.iso.slice(5, 7) : "";
+      const precipRow = d.precipProb != null && d.precipProb > 0
+        ? `<div class="day-precip-row">${drop}${Math.round(d.precipProb)} %</div>`
+        : `<div class="day-precip-row">&nbsp;</div>`;
+      return `<div class="trend-col day-col" style="width:${colW}px" role="button" tabindex="0" onclick="app.openDetail(${i})">
+        <div class="day-head" style="height:${headH}px">
+          <div class="day-name">${d.day}</div>
+          <div class="day-date">${dd}</div>
+          <div>${renderIcon(iconKeyFor(d.icon, true), 42)}</div>
+        </div>
+        <div style="height:${chartH}px"></div>
+        <div style="height:${dayPrecipH}px">${precipRow}</div>
+        <div class="day-night-row" style="height:${dayNightH}px">${renderIcon(iconKeyFor(d.icon, false), 32)}</div>
+      </div>`;
+    }).join("");
+    box.innerHTML = `<div class="trend-inner" style="width:${innerW}px">${svg}<div class="trend-cols">${cols}</div></div>`;
+  }
+
+  // Guidage au survol sur les tendances intégrées (barre + infobulle)
+  function setupTrendHover() {
+    const bind = (boxSel, tipSel, kind) => {
+      const box = $(boxSel);
+      const tip = $(tipSel);
+      if (!box || !tip) return;
+      const move = (e) => {
+        const data = state.data;
+        if (!data) return;
+        const rect = box.getBoundingClientRect();
+        const xIn = e.clientX - rect.left + box.scrollLeft;
+        let idx, colW;
+        if (kind === "hourly") {
+          colW = TREND.hourColW;
+          idx = Math.max(0, Math.min(data.hours.length - 1, Math.floor(xIn / colW)));
+          const h = data.hours[idx];
+          if (!h) return;
+          const guide = box.querySelector(".trend-guide");
+          const lineEl = box.querySelector(".g-line");
+          const dot = box.querySelector(".g-dot");
+          const Y = trendScale(data.hours.map((hh) => hh.temp), TREND.hourChartH);
+          const cx = idx * colW + colW / 2;
+          if (guide) guide.setAttribute("opacity", "1");
+          if (lineEl) { lineEl.setAttribute("x1", cx); lineEl.setAttribute("x2", cx); }
+          if (dot) { dot.setAttribute("cx", cx); dot.setAttribute("cy", Y(h.temp)); }
+          const hh2 = parseInt(String(h.iso || "").slice(11, 13), 10);
+          const isDayH = Number.isFinite(hh2) ? hh2 >= 7 && hh2 < 21 : true;
+          tip.innerHTML = `<div class="tt-title">${h.dateIso || ""} ${h.time}</div>`
+            + `<div class="tt-cond">${renderIcon(iconKeyFor(h.icon, isDayH), 20)} ${escapeHtml(cityConditionLabel(h.icon))}</div>`
+            + `<div class="tt-meta">${h.temp}°</div>`;
+          placeTooltip(tip, box.closest(".card") || box, e.clientX, e.clientY, -14);
+        } else {
+          colW = TREND.dayColW;
+          idx = Math.max(0, Math.min(data.days.length - 1, Math.floor(xIn / colW)));
+          const d = data.days[idx];
+          if (!d) return;
+          const guide = box.querySelector(".trend-guide");
+          const lineEl = box.querySelector(".g-line");
+          const ghi = box.querySelector(".g-hi");
+          const glo = box.querySelector(".g-lo");
+          const Y = trendScale(data.days.flatMap((dd) => [dd.hi, dd.lo]), TREND.dayChartH);
+          const cx = idx * colW + colW / 2;
+          if (guide) guide.setAttribute("opacity", "1");
+          if (lineEl) { lineEl.setAttribute("x1", cx); lineEl.setAttribute("x2", cx); }
+          if (ghi) { ghi.setAttribute("cx", cx); ghi.setAttribute("cy", Y(d.hi)); }
+          if (glo) { glo.setAttribute("cx", cx); glo.setAttribute("cy", Y(d.lo)); }
+          tip.innerHTML = `<div class="tt-title">${escapeHtml(d.day)} ${d.iso ? d.iso.slice(8, 10) + "/" + d.iso.slice(5, 7) : ""}</div>`
+            + `<div class="tt-cond">${renderIcon(iconKeyFor(d.icon, true), 20)} ${escapeHtml(d.condition)}</div>`
+            + `<div class="tt-meta">Max ${d.hi}° • Min ${d.lo}°${d.precipProb != null && d.precipProb > 0 ? " • Pluie " + Math.round(d.precipProb) + " %" : ""}</div>`;
+          placeTooltip(tip, box.closest(".card") || box, e.clientX, e.clientY, -14);
+        }
+      };
+      box.addEventListener("pointermove", move);
+      box.addEventListener("pointerdown", move);
+      box.addEventListener("pointerleave", () => hideTooltip(tip, box.querySelector(".trend-guide")));
+    };
+    bind("#hourlyScroll", "#hourlyTooltip", "hourly");
+    bind("#dailyList", "#dailyTooltip", "daily");
   }
 
 
@@ -531,6 +695,11 @@ const app = (() => {
     const m = /^(\d{1,2})h$/.exec(hourLabel || "");
     if (m) hl = String(Number(m[1])).padStart(2, "0") + ":00";
     openDetail(dayIndex, hl);
+  }
+
+  function openDetailMeasure(measureKey) {
+    state.detailMeasure = measureKey;
+    openDetail(0);
   }
 
   function setDetailDay(i) { state.detailDay = i; renderDetail(); }
@@ -812,6 +981,7 @@ const app = (() => {
     render();
     renderDrawer();
 
+    setupTrendHover();
     setupDailyChartHover();
     setupDetailChartHover();
 
@@ -842,7 +1012,7 @@ const app = (() => {
     });
   }
 
-  return { init, toggleDrawer, closeDrawer, selectCity, selectSearchedCity, refresh, toggleTheme, openDetail, openHour, setDetailDay, setMeasure, showHome };
+  return { init, toggleDrawer, closeDrawer, selectCity, selectSearchedCity, refresh, toggleTheme, openDetail, openDetailMeasure, openHour, setDetailDay, setMeasure, showHome };
 })();
 
 document.addEventListener("DOMContentLoaded", app.init);

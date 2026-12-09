@@ -261,6 +261,57 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
 /* ==========================================================================
    Utilitaires
    ========================================================================== */
+
+/* Boutons segmentés connectés (Material3Expressive, comme Breezy) */
+.segmented { display: flex; align-items: center; gap: 0; margin: 2px var(--margin-l) 10px var(--margin-l); }
+.seg {
+  height: 42px;
+  padding: 0 20px;
+  border: none;
+  background: var(--bw-surfaceVariant);
+  color: var(--bw-onSurfaceVariant);
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg:first-child { border-radius: 21px 6px 6px 21px; }
+.seg:nth-child(2) { border-radius: 6px 21px 21px 6px; margin-left: 2px; }
+.seg.active { background: var(--bw-primary); color: var(--bw-onPrimary); }
+.seg-more {
+  margin-left: auto;
+  width: 42px; height: 42px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: none; cursor: pointer;
+  color: var(--bw-onSurfaceVariant);
+  flex: none;
+}
+
+/* Tendances intégrées : colonnes défilantes + courbe SVG derrière */
+.trend-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bw-surfaceVariant) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.trend-scroll::-webkit-scrollbar { height: 6px; }
+.trend-scroll::-webkit-scrollbar-thumb { background: var(--bw-surfaceVariant); border-radius: 3px; }
+.trend-inner { position: relative; }
+.trend-svg { position: absolute; left: 0; display: block; pointer-events: none; }
+.trend-cols { display: flex; position: relative; z-index: 1; }
+.trend-col { flex: none; text-align: center; cursor: pointer; border-radius: 12px; }
+.trend-col:hover { background: rgba(120,140,170,0.12); }
+.trend-col .t-time { font-size: 15px; font-weight: 700; color: var(--bw-onSurfaceVariant); padding-top: 10px; }
+.trend-col.current .t-time { color: var(--bw-onSurface); }
+.trend-col .t-icon { margin-top: 8px; display: flex; justify-content: center; }
+.day-head { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 10px; }
+.day-name { font-size: 15px; font-weight: 700; color: var(--bw-onSurface); }
+.day-date { font-size: 12px; color: var(--bw-onSurfaceVariant); font-weight: 500; }
+.day-precip-row { display: flex; align-items: center; justify-content: center; gap: 3px; color: #6FA8E8; font-size: 13px; font-weight: 700; }
+.day-night-row { display: flex; justify-content: center; padding-top: 4px; }
+
 .hidden { display: none !important; }
 
 /* Infobulle de guidage sur les graphiques (survol / clic) */
