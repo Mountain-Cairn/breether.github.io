@@ -54,9 +54,10 @@ const BreetherWeatherView = (() => {
   let W = 0, H = 0, diag = 0;
   let kind = "cloudy", isDay = true;
   let parts = [], startedAt = performance.now(), raf = null, flash = null;
+  let bgCacheKey = "", bgGradient = null;
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     W = window.innerWidth; H = window.innerHeight;
     diag = Math.hypot(W, H);
     canvas.width = W * dpr; canvas.height = H * dpr;
@@ -205,9 +206,14 @@ const BreetherWeatherView = (() => {
 
   function drawBackground() {
     const [c1, c2, c3] = bgColors();
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, c1); g.addColorStop(0.5, c2); g.addColorStop(1, c3);
-    ctx.fillStyle = g;
+    const key = [kind, isDay, W, H, c1, c2, c3].join("|");
+    if (key !== bgCacheKey || !bgGradient) {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, c1); g.addColorStop(0.5, c2); g.addColorStop(1, c3);
+      bgGradient = g;
+      bgCacheKey = key;
+    }
+    ctx.fillStyle = bgGradient;
     ctx.fillRect(0, 0, W, H);
   }
 
@@ -362,11 +368,25 @@ const BreetherWeatherView = (() => {
     else if (kind === "hail") drawHail(dt);
   }
 
+  // Throttling : les nuages bougent de <1px/image (comme l'original Android
+  // en FRAME_RATE_LOW) ; pluie/neige/vent/sun restent fluides à 30 fps.
+  let lastDrawT = 0, lastMiniT = 0, lastSceneT = performance.now();
+  function sceneIntervalMs() {
+    return ["partly", "cloudy", "fog", "haze", "thunder"].includes(kind) ? 50 : 33;
+  }
+
   function frame(now) {
-    const dt = Math.min((now - lastT) / 1000, 0.05);
-    lastT = now;
-    drawScene(now, dt);
-    drawMinis(now, dt);
+    if (now - lastDrawT >= sceneIntervalMs()) {
+      const dt = Math.min((now - lastSceneT) / 1000, 0.1);
+      lastDrawT = now;
+      lastSceneT = now;
+      drawScene(now, dt);
+    }
+    if (now - lastMiniT >= 50) {
+      const dtm = Math.min((now - lastMiniT) / 1000, 0.1) || 0.05;
+      lastMiniT = now;
+      drawMinis(now, dtm);
+    }
     raf = requestAnimationFrame(frame);
   }
 
@@ -516,6 +536,11 @@ const BreetherWeatherView = (() => {
   }
 
   function drawMinis(t, dt) {
+    // Pause quand le tiroir est fermé (mobile) : miniatures visibles seulement
+    // tiroir ouvert ou permanent en grand écran.
+    const drawer = document.getElementById("drawer");
+    const visible = drawer && (drawer.classList.contains("open") || window.matchMedia("(min-width: 1024px)").matches);
+    if (!visible) return;
     minis.forEach((m) => {
       if (m.canvas.isConnected && m.canvas.clientWidth > 0) drawMini(m, t, dt);
     });

@@ -132,8 +132,7 @@ const app = (() => {
       "&current=temperature_2m,relative_humidity_2m,apparent_temperature," +
       "weather_code,is_day,pressure_msl,wind_speed_10m,uv_index,visibility," +
       "precipitation,european_aqi" +
-      "&hourly=temperature_2m,weather_code,wind_speed_10m,cloud_cover," +
-      "precipitation,relative_humidity_2m,pressure_msl,sunshine_duration" +
+      "&hourly=temperature_2m,weather_code" +
       "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise," +
       "sunset,precipitation_sum,uv_index_max" +
       "&forecast_days=16" +
@@ -307,7 +306,6 @@ const app = (() => {
       .map((d, i) => `<div class="day-card" role="button" tabindex="0" onclick="app.openDetail(${i})"><div class="day-name">${d.day}</div><div class="day-date">${d.iso ? d.iso.slice(8, 10) + "/" + d.iso.slice(5, 7) : ""}</div>${renderIcon(iconKeyFor(d.icon, true), 34)}<div class="day-range">${d.hi}° / ${d.lo}°</div><div class="day-precip">${d.precip != null ? d.precip + " mm" : ""}</div></div>`)
       .join("");
     $("#dailySubtitle").textContent = days[0] ? days[0].date : "";
-    $("#dailyChips").innerHTML = days.slice(0, 7).map((d, i) => `<div class="chip ${i === 0 ? "active" : ""}" onclick="app.openDetail(${i})">${d.day}</div>`).join("");
     drawDailyTempChart(days);
 
     // Précipitation
@@ -395,7 +393,7 @@ const app = (() => {
   ];
 
   function hourlyForDay(iso) {
-    const h = state.data?.hourly;
+    const h = state.data?.hourlyFull || state.data?.hourly;
     if (!h || !h.time) return [];
     const out = [];
     for (let i = 0; i < h.time.length; i++) {
@@ -416,7 +414,7 @@ const app = (() => {
   }
 
   function measureValue(point, measureKey) {
-    const h = state.data?.hourly;
+    const h = state.data?.hourlyFull || state.data?.hourly;
     if (!h || point.idx == null) return null;
     let v = h[measureKey]?.[point.idx];
     if (v == null) return null;
@@ -490,11 +488,34 @@ const app = (() => {
     window.scrollTo(0, 0);
   }
 
-  function openDetail(dayIndex, highlightLabel) {
+  // Séries horaires complètes chargées paresseusement à la 1re ouverture du détail
+  let detailFetchPromise = null;
+  function ensureDetailData() {
+    if (!state.data || state.data.hourlyFull) return Promise.resolve();
+    if (detailFetchPromise) return detailFetchPromise;
+    const city = cityByKey(state.cityKey);
+    const url = "https://api.open-meteo.com/v1/forecast"
+      + `?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}`
+      + "&hourly=temperature_2m,weather_code,wind_speed_10m,cloud_cover,precipitation,relative_humidity_2m,pressure_msl,sunshine_duration"
+      + "&daily=temperature_2m_max&forecast_days=16&timezone=auto";
+    detailFetchPromise = fetch(url)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+      .then((json) => { if (state.data) state.data.hourlyFull = json.hourly; })
+      .catch(() => { detailFetchPromise = null; });
+    return detailFetchPromise;
+  }
+
+  async function openDetail(dayIndex, highlightLabel) {
     state.detailDay = dayIndex || 0;
     state.detailHighlight = highlightLabel || null;
     setViewDetail(true);
     renderDetail();
+    if (state.data && !state.data.hourlyFull) {
+      const cap = $("#detailChartCaption");
+      if (cap) cap.textContent = "Chargement des données horaires…";
+      await ensureDetailData();
+      if (state.view === "detail") renderDetail();
+    }
   }
 
   function openHour(dateIso, hourLabel) {
@@ -511,14 +532,21 @@ const app = (() => {
   }
 
   function setDetailDay(i) { state.detailDay = i; renderDetail(); }
-  function setMeasure(key) { state.detailMeasure = key; renderDetail(); }
+  function setMeasure(key) {
+    state.detailMeasure = key;
+    renderDetail();
+    ensureDetailData().then(() => { if (state.view === "detail") renderDetail(); });
+  }
   function showHome() { setViewDetail(false); }
 
   function toggleDrawer() {
     const drawer = $("#drawer");
     const overlay = $("#overlay");
     const open = !drawer.classList.contains("open");
-    if (open) { drawer.classList.add("open"); overlay.classList.add("visible"); }
+    if (open) {
+      drawer.classList.add("open"); overlay.classList.add("visible");
+      initMinis();
+    }
     else { drawer.classList.remove("open"); overlay.classList.remove("visible"); }
   }
 
@@ -587,7 +615,9 @@ const app = (() => {
       const active = c.key === state.cityKey ? "active" : "";
       return `<div class="drawer-item ${active}" onclick="app.selectCity('${c.key}')"><canvas class="city-mini" data-city-key="${c.key}" aria-hidden="true"></canvas><div class="texts"><div class="name">${escapeHtml(cityLabel(c))}</div><div class="sub" data-mini-sub="${c.key}">${drawerSub(c)}</div></div></div>`;
     }).join("");
-    initMinis();
+    // Paresseux : miniatures seulement tiroir ouvert ou grand écran.
+    const wide = window.matchMedia("(min-width: 1024px)").matches;
+    if (wide || document.getElementById("drawer")?.classList.contains("open")) initMinis();
   }
 
   async function selectCity(key) {
