@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Breether — A Breezy Weather fork for the web</title>
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body>
 
@@ -26,6 +26,24 @@
   </symbol>
   <symbol id="ico-calendar" viewBox="0 0 24 24">
     <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ico-thermo" viewBox="0 0 24 24">
+    <path d="M15 13.5V5a3 3 0 1 0-6 0v8.5a4.5 4.5 0 1 0 6 0zM12 20a2 2 0 0 1-2-2c0-.83.5-1.54 1.21-1.85V5a.79.79 0 0 1 1.58 0v11.15c.71.31 1.21 1.02 1.21 1.85a2 2 0 0 1-2 2z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ico-grid" viewBox="0 0 24 24">
+    <circle cx="5" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="19" cy="5" r="1.6" fill="currentColor"/><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/><circle cx="19" cy="19" r="1.6" fill="currentColor"/>
+  </symbol>
+  <symbol id="ico-humidity" viewBox="0 0 24 24">
+    <path d="M12 2S5.5 9.3 5.5 13.2a6.5 6.5 0 0 0 13 0C18.5 9.3 12 2 12 2zm0 17.5a4 4 0 0 1-4-4c0-.5.1-1 .3-1.5C9.6 15.9 10.7 17 12 17s2.4-1.1 3.7-3c.2.5.3 1 .3 1.5a4 4 0 0 1-4 4z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ico-eye" viewBox="0 0 24 24">
+    <path d="M12 5C5 5 1.7 12 1.7 12S5 19 12 19s10.3-7 10.3-7S19 5 12 5zm0 11a4 4 0 1 1 4-4 4 4 0 0 1-4 4zm0-6.5a2.5 2.5 0 1 0 2.5 2.5A2.5 2.5 0 0 0 12 9.5z" fill="currentColor"/>
+  </symbol>
+  <symbol id="ico-allergy" viewBox="0 0 24 24">
+    <circle cx="12" cy="7" r="3.2" fill="currentColor"/><circle cx="17" cy="10.5" r="3.2" fill="currentColor"/><circle cx="15" cy="16.5" r="3.2" fill="currentColor"/><circle cx="9" cy="16.5" r="3.2" fill="currentColor"/><circle cx="7" cy="10.5" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>
+  </symbol>
+  <symbol id="ico-gauge" viewBox="0 0 24 24">
+    <path d="M4 16a8 8 0 1 1 16 0h-2.2A5.8 5.8 0 1 0 6.2 16H4zm8.9-.9 4.3-4.6 1.5 1.4-4.4 4.7a2.4 2.4 0 1 1-1.4-1.5z" fill="currentColor"/>
   </symbol>
   <symbol id="ico-schedule" viewBox="0 0 24 24">
     <path d="M11 19l-7-7 1.41-1.41L5 17.59V3h4v4l5.59-5.59L18 17.59l-7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -182,7 +200,7 @@
   <section class="tiles-grid" id="tilesGrid" aria-label="Indicateurs météo">
 
     <article class="tile">
-      <div class="tile-head"><svg width="18" height="18"><use href="#ico-precip"></use></svg> Précipitation</div>
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-rain"></use></svg> Précipitation</div>
       <div class="tile-value" id="tilePrecipVal">—</div>
       <div class="tile-sub" id="tilePrecipSub">—</div>
     </article>
@@ -195,7 +213,7 @@
 
     <article class="tile tile-blob" style="--blob:#14151C">
       <svg class="blob-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="blob-poly" points=""/></svg>
-      <div class="tile-head"><svg width="18" height="18"><use href="#ico-uv"></use></svg> Indice UV</div>
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-clear"></use></svg> Indice UV</div>
       <div class="tile-value" id="tileUvVal">—</div>
       <div class="uv-dots" id="tileUvDots"></div>
       <div class="tile-sub" id="tileUvLevel">—</div>
@@ -265,31 +283,72 @@
 </main>
 
 <!-- ============================ PAGE DÉTAIL (heure par heure) ============================ -->
-<section id="view-detail" class="hidden" aria-label="Détail heure par heure">
+<section id="view-detail" class="hidden" aria-label="Détail">
   <header class="detail-header">
     <button class="nav-back" onclick="app.showHome()" aria-label="Retour">
       <svg width="24" height="24"><use href="#ico-arrow-back"></use></svg>
     </button>
-    <div class="detail-title">
-      <div id="detailCity">—</div>
-      <div id="detailDate">—</div>
-    </div>
+    <div class="detail-title-center" id="detailMeasureTitle">Conditions</div>
+    <div style="width:48px"></div>
   </header>
 
   <div class="detail-days" id="detailDays" role="tablist" aria-label="Choisir un jour"></div>
 
-  <div class="detail-measure-bar">
-    <span class="measure-label">Graphique :</span>
-    <div class="measure-selector" id="measureSelector" role="tablist" aria-label="Choisir une mesure"></div>
+  <div class="detail-summary">
+    <div class="sum-block">
+      <div class="sum-label">Journée</div>
+      <div class="sum-value" id="sumDayTemp">—</div>
+      <div class="sum-ecart" id="sumDayEcart">Écart : —</div>
+    </div>
+    <div class="sum-block">
+      <div class="sum-label">Nuit <span class="sum-info">?</span></div>
+      <div class="sum-value" id="sumNightTemp">—</div>
+      <div class="sum-ecart" id="sumNightEcart">Écart : —</div>
+    </div>
   </div>
+
+  <div class="detail-conditions">
+    <div class="cond-side"><span id="condDayIcon"></span><span id="condDayLabel">—</span></div>
+    <div class="cond-side"><span id="condNightIcon"></span><span id="condNightLabel">—</span></div>
+  </div>
+
+  <div class="detail-parts" id="detailParts"></div>
 
   <div class="detail-chart-container">
     <div class="chart-tooltip" id="detailTooltip"></div>
     <svg id="detailChart" class="detail-chart" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Graphique horaire"></svg>
-    <div class="detail-chart-caption" id="detailChartCaption">—</div>
+  </div>
+
+  <div class="detail-mode-toggle" id="detailModeToggle">
+    <button type="button" class="mode-pill active" data-mode="real" onclick="app.setDataMode('real')">✓ Réel</button>
+    <button type="button" class="mode-pill" data-mode="feels" onclick="app.setDataMode('feels')">Ressenti</button>
+  </div>
+  <div class="detail-caption" id="detailChartCaption">La température réelle.</div>
+
+  <div class="degree-days">
+    <svg width="26" height="26" viewBox="0 0 24 24" style="flex:none;margin-top:2px"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z" fill="currentColor"/></svg>
+    <div>
+      <div class="dd-title">Degré-jour de chauffe <span class="sum-info">?</span></div>
+      <div class="dd-value" id="degreeDaysValue">—</div>
+    </div>
+  </div>
+
+  <h3 class="detail-section-title">Probabilité de précipitation</h3>
+  <div class="detail-precip-summary">
+    <div class="sum-block">
+      <div class="sum-label">Journée</div>
+      <div class="sum-value" id="sumPrecipDay">— %</div>
+    </div>
+    <div class="sum-block">
+      <div class="sum-label">Nuit</div>
+      <div class="sum-value" id="sumPrecipNight">— %</div>
+    </div>
   </div>
 
   <div class="detail-hours" id="detailHours"></div>
+
+  <div class="measure-menu hidden" id="measureMenu"></div>
+  <button class="measure-fab" id="measureFab" onclick="app.toggleMeasureMenu()" aria-label="Choisir une mesure"></button>
 </section>
 
 <!-- ============================ FAB ============================ -->
@@ -297,7 +356,7 @@
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/weather-view.js?v=15"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/weather-view.js?v=17"></script>
+<script src="js/app.js?v=17"></script>
 </body>
 </html>
