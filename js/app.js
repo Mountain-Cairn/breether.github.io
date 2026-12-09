@@ -658,6 +658,29 @@ const app = (() => {
     return Number(v);
   }
 
+  // Échelle de couleur absolue des températures (fidèle Breezy) :
+  // bleu nuit -> bleu -> turquoise -> vert -> jaune -> orange -> rouge
+  const TEMP_STOPS = [
+    [-15, [30, 64, 175]], [-8, [37, 99, 214]], [-2, [56, 152, 214]],
+    [3, [47, 179, 171]], [9, [53, 181, 88]], [16, [143, 195, 31]],
+    [22, [232, 200, 50]], [28, [240, 138, 36]], [35, [232, 69, 27]],
+  ];
+  function tempColorFor(v) {
+    if (!isFinite(v)) return "#4FA8C9";
+    const cs = TEMP_STOPS;
+    if (v <= cs[0][0]) return `rgb(${cs[0][1].join(",")})`;
+    if (v >= cs[cs.length - 1][0]) return `rgb(${cs[cs.length - 1][1].join(",")})`;
+    for (let i = 0; i < cs.length - 1; i++) {
+      const [v0, c0] = cs[i], [v1, c1] = cs[i + 1];
+      if (v >= v0 && v <= v1) {
+        const f = (v - v0) / (v1 - v0);
+        const rgb = c0.map((c, j) => Math.round(c + (c1[j] - c) * f));
+        return `rgb(${rgb.join(",")})`;
+      }
+    }
+    return "#4FA8C9";
+  }
+
   function drawHourlyChart(points, measure, highlightLabel) {
     const svg = $("#detailChart");
     if (!svg) return;
@@ -679,15 +702,32 @@ const app = (() => {
     points.forEach((p, i) => {
       if (i % 3 === 0) s += `<text x="${X(i)}" y="${H - m.bottom + 24}" text-anchor="middle" font-size="14" fill="var(--bw-onSurfaceVariant)">${p.label}</text>`;
     });
-    const pts = series.map((s2) => `${X(points.indexOf(s2.p)).toFixed(1)},${Y(s2.v).toFixed(1)}`).join(" ");
-    const area = pts + ` ${X(points.indexOf(series[series.length - 1].p))},${H - m.bottom} ${X(points.indexOf(series[0].p))},${H - m.bottom}`;
-    s += `<polygon points="${area}" fill="${measure.color}" opacity="0.14"/>`;
-    s += `<polyline points="${pts}" fill="none" stroke="${measure.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const isTemp = measure.key === "temperature_2m";
+    const ptOf = (s2) => ({ x: X(points.indexOf(s2.p)), y: Y(s2.v) });
+    if (isTemp) {
+      // Remplissage segmenté coloré par valeur (fidélité absolue)
+      for (let i = 0; i < series.length - 1; i++) {
+        const a = ptOf(series[i]), b = ptOf(series[i + 1]);
+        const col = tempColorFor((series[i].v + series[i + 1].v) / 2);
+        s += `<polygon points="${a.x},${a.y} ${b.x},${b.y} ${b.x},${H - m.bottom} ${a.x},${H - m.bottom}" fill="${col}" opacity="0.20"/>`;
+      }
+      for (let i = 0; i < series.length - 1; i++) {
+        const a = ptOf(series[i]), b = ptOf(series[i + 1]);
+        const col = tempColorFor((series[i].v + series[i + 1].v) / 2);
+        s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>`;
+      }
+    } else {
+      const pts = series.map((s2) => { const q = ptOf(s2); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(" ");
+      const area = pts + ` ${ptOf(series[series.length - 1]).x},${H - m.bottom} ${ptOf(series[0]).x},${H - m.bottom}`;
+      s += `<polygon points="${area}" fill="${measure.color}" opacity="0.16"/>`;
+      s += `<polyline points="${pts}" fill="none" stroke="${measure.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
     series.forEach((s2) => {
       const isHl = highlightLabel && s2.p.label === highlightLabel;
-      const cx = X(points.indexOf(s2.p)), cy = Y(s2.v);
-      s += `<circle cx="${cx}" cy="${cy}" r="${isHl ? 6 : 3.5}" fill="${measure.color}" stroke="var(--bw-surface)" stroke-width="2"/>`;
-      if (isHl) s += `<text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="14" font-weight="700" fill="${measure.color}">${measure.fmt(s2.v)}</text>`;
+      const q = ptOf(s2);
+      const dotCol = isTemp ? tempColorFor(s2.v) : measure.color;
+      s += `<circle cx="${q.x}" cy="${q.y}" r="${isHl ? 6 : 3.5}" fill="${dotCol}" stroke="var(--bw-surface)" stroke-width="2"/>`;
+      if (isHl) s += `<text x="${q.x}" y="${q.y - 12}" text-anchor="middle" font-size="14" font-weight="700" fill="${dotCol}">${measure.fmt(s2.v)}</text>`;
     });
     s += `<g id="detailGuide" opacity="0" pointer-events="none"><line id="detailGuideLine" y1="${m.top}" y2="${H - m.bottom}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle id="detailGuideDot" r="7" fill="${measure.color}" stroke="var(--bw-surface)" stroke-width="2.5"/></g>`;
     svg.innerHTML = s;
@@ -778,10 +818,6 @@ const app = (() => {
     $("#sumPrecipDay").textContent = dayProbs.length ? Math.round(Math.max(...dayProbs)) + " %" : (day.precipProb != null ? Math.round(day.precipProb) + " %" : "— %");
     $("#sumPrecipNight").textContent = nightProbs.length ? Math.round(Math.max(...nightProbs)) + " %" : "— %";
 
-    // Liste des 24 heures
-    $("#detailHours").innerHTML = points.map((p) =>
-      `<div class="detail-hour-row ${state.detailHighlight === p.label ? "highlight" : ""}"><span class="h-time">${p.label}</span>${renderIcon(iconKeyFor(p.icon, p.isDayHour), 26)}<span class="h-temp">${p.temp != null ? Math.round(p.temp) + "°" : "--"}</span><span class="h-meta">Vent ${p.wind != null ? Math.round(p.wind) + " km/h" : "--"} • Hum. ${p.humidity != null ? Math.round(p.humidity) + "%" : "--"}</span><span class="h-precip">${p.precip != null ? (Math.round(p.precip * 10) / 10) + " mm" : ""}</span></div>`).join("")
-      || `<div class="search-empty">Aucune donnée horaire pour ce jour.</div>`;
 
     // Bouton violet : icône de la mesure courante
     updateMeasureFab();
@@ -1034,7 +1070,11 @@ const app = (() => {
         const ln = document.getElementById("detailGuideLine");
         if (ln) { ln.setAttribute("x1", X); ln.setAttribute("x2", X); }
         const dot = document.getElementById("detailGuideDot");
-        if (dot) { dot.setAttribute("cx", X); dot.setAttribute("cy", Y(v)); }
+        if (dot) {
+          dot.setAttribute("cx", X); dot.setAttribute("cy", Y(v));
+          if (measure.key === "temperature_2m") dot.setAttribute("fill", tempColorFor(v));
+          else dot.setAttribute("fill", measure.color);
+        }
       }
       showInstantInfo(p);
       svg._hoverPoint = p;
