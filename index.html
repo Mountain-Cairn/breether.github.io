@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Breether — Météo, design Material</title>
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 
@@ -150,7 +150,10 @@
     </div>
     <div class="card-subtitle" id="dailySubtitle">—</div>
     <div class="chips" id="dailyChips"></div>
-    <div class="daily-list" id="dailyList"></div>
+    <div class="daily-scroll" id="dailyList"></div>
+    <div class="daily-chart-wrap">
+      <svg id="dailyTempChart" class="daily-temp-chart" viewBox="0 0 720 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Graphique des températures sur 16 jours"></svg>
+    </div>
   </article>
 
   <!-- Horaire -->
@@ -268,12 +271,39 @@
 
 </main>
 
+<!-- ============================ PAGE DÉTAIL (heure par heure) ============================ -->
+<section id="view-detail" class="hidden" aria-label="Détail heure par heure">
+  <header class="detail-header">
+    <button class="nav-back" onclick="app.showHome()" aria-label="Retour">
+      <svg width="24" height="24"><use href="#ico-arrow-back"></use></svg>
+    </button>
+    <div class="detail-title">
+      <div id="detailCity">—</div>
+      <div id="detailDate">—</div>
+    </div>
+  </header>
+
+  <div class="detail-days" id="detailDays" role="tablist" aria-label="Choisir un jour"></div>
+
+  <div class="detail-measure-bar">
+    <span class="measure-label">Graphique :</span>
+    <div class="measure-selector" id="measureSelector" role="tablist" aria-label="Choisir une mesure"></div>
+  </div>
+
+  <div class="detail-chart-container">
+    <svg id="detailChart" class="detail-chart" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Graphique horaire"></svg>
+    <div class="detail-chart-caption" id="detailChartCaption">—</div>
+  </div>
+
+  <div class="detail-hours" id="detailHours"></div>
+</section>
+
 <!-- ============================ FAB ============================ -->
 <button class="fab" id="fab" aria-label="Actualiser" onclick="app.refresh()">
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/weather-view.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/weather-view.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>

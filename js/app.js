@@ -163,6 +163,8 @@ const app = (() => {
       if (t < nowMs) continue;
       hours.push({
         time: (new Date(hourly.time[i]).getHours() % 12 || 12) + "h",
+        iso: hourly.time[i],
+        dateIso: String(hourly.time[i]).slice(0, 10),
         icon: codeToIcon(hourly.weather_code[i] ?? 3),
         temp: hourly.temperature_2m[i] != null ? Math.round(hourly.temperature_2m[i]) : "--",
       });
@@ -262,6 +264,7 @@ const app = (() => {
     state.data = data;
     state.loading = false;
     renderHome(data);
+    if (state.view === "detail") renderDetail();
   }
 
   function renderHome(data) {
@@ -294,17 +297,18 @@ const app = (() => {
     // Horaires
     const hours = data.hours;
     $("#hourlyScroll").innerHTML = hours
-      .map((h) => `<div class="hour-item"><div class="time">${h.time}</div>${renderIcon(h.icon, 28)}<div class="temp">${h.temp}°</div></div>`)
+      .map((h) => `<div class="hour-item" role="button" tabindex="0" onclick="app.openHour('${h.dateIso || ""}','${h.time}')"><div class="time">${h.time}</div>${renderIcon(h.icon, 28)}<div class="temp">${h.temp}°</div></div>`)
       .join("") || `<div style="padding:10px;color:var(--bw-onSurfaceVariant)">Aucune donnée horaire</div>`;
     $("#hourlySubtitle").textContent = hours.length ? "Aujourd'hui, jusqu'à " + hours[hours.length - 1].time : "";
 
-    // Quotidien
-    const days = data.days.slice(0, 7);
+    // Quotidien : cartes horizontales (comme les heures) + graphique temp.
+    const days = data.days;
     $("#dailyList").innerHTML = days
-      .map((d) => `<div class="daily-item"><div class="day">${d.day}</div><div class="date">${d.date}</div>${renderIcon(d.icon, 32)}<div class="range">${d.hi}° / ${d.lo}°</div><div class="condition">${d.condition}</div></div>`)
+      .map((d, i) => `<div class="day-card" role="button" tabindex="0" onclick="app.openDetail(${i})"><div class="day-name">${d.day}</div><div class="day-date">${d.iso ? d.iso.slice(8, 10) + "/" + d.iso.slice(5, 7) : ""}</div>${renderIcon(iconKeyFor(d.icon, true), 34)}<div class="day-range">${d.hi}° / ${d.lo}°</div><div class="day-precip">${d.precip != null ? d.precip + " mm" : ""}</div></div>`)
       .join("");
     $("#dailySubtitle").textContent = days[0] ? days[0].date : "";
-    $("#dailyChips").innerHTML = `<div class="chip active">Aujourd'hui</div>` + days.slice(1).map((d) => `<div class="chip">${d.day}</div>`).join("");
+    $("#dailyChips").innerHTML = days.slice(0, 7).map((d, i) => `<div class="chip ${i === 0 ? "active" : ""}" onclick="app.openDetail(${i})">${d.day}</div>`).join("");
+    drawDailyTempChart(days);
 
     // Précipitation
     $("#precipValue").textContent = data.precip;
@@ -344,6 +348,172 @@ const app = (() => {
     $("#detailCloudCover").textContent = "--%";
   }
 
+
+  // --- Graphique des températures des 16 jours (courbes max/min + bande) --
+  function drawDailyTempChart(days) {
+    const svg = $("#dailyTempChart");
+    if (!svg || !days || !days.length) return;
+    const W = 720, H = 170, m = { top: 16, right: 14, bottom: 26, left: 38 };
+    const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
+    const vals = days.flatMap((d) => [d.hi, d.lo]).filter((v) => typeof v === "number");
+    if (!vals.length) { svg.innerHTML = ""; return; }
+    let vmin = Math.min(...vals), vmax = Math.max(...vals);
+    const pad = Math.max(1, (vmax - vmin) * 0.18);
+    vmin -= pad; vmax += pad;
+    const X = (i) => m.left + (i / Math.max(1, days.length - 1)) * iw;
+    const Y = (v) => H - m.bottom - ((v - vmin) / (vmax - vmin)) * ih;
+    const line = (key) => days.map((d, i) => `${X(i).toFixed(1)},${Y(d[key]).toFixed(1)}`).join(" ");
+    const band = days.map((d, i) => `${X(i).toFixed(1)},${Y(d.hi).toFixed(1)}`).join(" ")
+      + " " + days.map((d, i) => `${X(days.length - 1 - i).toFixed(1)},${Y(days[days.length - 1 - i].lo).toFixed(1)}`).join(" ");
+    let s = "";
+    for (let gIdx = 0; gIdx <= 3; gIdx++) {
+      const v = vmin + (vmax - vmin) * gIdx / 3, y = Y(v);
+      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${y}" y2="${y}" stroke="rgba(16,0,0,0.08)" stroke-width="1"/><text x="${m.left - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--bw-onSurfaceVariant)">${Math.round(v)}°</text>`;
+    }
+    s += `<polygon points="${band}" fill="rgba(32,93,175,0.16)"/>`;
+    s += `<polyline points="${line("hi")}" fill="none" stroke="#E85D26" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<polyline points="${line("lo")}" fill="none" stroke="#3D7EC9" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    days.forEach((d, i) => {
+      s += `<circle cx="${X(i)}" cy="${Y(d.hi)}" r="3" fill="#E85D26"/><circle cx="${X(i)}" cy="${Y(d.lo)}" r="3" fill="#3D7EC9"/>`;
+      if (i % 2 === 0) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--bw-onSurfaceVariant)">${d.day}</text>`;
+      if (i % 2 === 0) s += `<text x="${X(i)}" y="${Y(d.hi) - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="#E85D26">${d.hi}°</text>`;
+    });
+    svg.innerHTML = s;
+  }
+
+  // ==========================================================================
+  // Page détail : graphiques heure par heure d'un jour choisi
+  // ==========================================================================
+  const MEASURES = [
+    { key: "temperature_2m", label: "Température", unit: "°C", color: "#E85D26", fmt: (v) => Math.round(v) + "°" },
+    { key: "wind_speed_10m", label: "Vent", unit: "km/h", color: "#3D7EC9", fmt: (v) => Math.round(v) + " km/h" },
+    { key: "cloud_cover", label: "Nuages", unit: "%", color: "#7E94A8", fmt: (v) => Math.round(v) + " %" },
+    { key: "precipitation", label: "Pluie", unit: "mm", color: "#3D7EC9", fmt: (v) => (Math.round(v * 10) / 10) + " mm" },
+    { key: "relative_humidity_2m", label: "Humidité", unit: "%", color: "#4CAF50", fmt: (v) => Math.round(v) + " %" },
+    { key: "pressure_msl", label: "Pression", unit: "hPa", color: "#7986CB", fmt: (v) => Math.round(v) + " hPa" },
+    { key: "sunshine_duration", label: "Soleil", unit: "h", color: "#E8A317", fmt: (v) => (Math.round(v / 360) / 10) + " h" },
+  ];
+
+  function hourlyForDay(iso) {
+    const h = state.data?.hourly;
+    if (!h || !h.time) return [];
+    const out = [];
+    for (let i = 0; i < h.time.length; i++) {
+      if (!String(h.time[i]).startsWith(iso)) continue;
+      const d = new Date(h.time[i]);
+      out.push({
+        label: String(d.getHours()).padStart(2, "0") + ":00",
+        idx: i,
+        icon: codeToIcon(h.weather_code?.[i] ?? 3),
+        isDayHour: d.getHours() >= 7 && d.getHours() < 21,
+        temp: h.temperature_2m?.[i],
+        wind: h.wind_speed_10m?.[i],
+        precip: h.precipitation?.[i],
+        humidity: h.relative_humidity_2m?.[i],
+      });
+    }
+    return out;
+  }
+
+  function measureValue(point, measureKey) {
+    const h = state.data?.hourly;
+    if (!h || point.idx == null) return null;
+    let v = h[measureKey]?.[point.idx];
+    if (v == null) return null;
+    if (measureKey === "sunshine_duration") v = v / 3600;
+    return Number(v);
+  }
+
+  function drawHourlyChart(points, measure, highlightLabel) {
+    const svg = $("#detailChart");
+    if (!svg) return;
+    const W = 1000, H = 320, m = { top: 28, right: 36, bottom: 46, left: 56 };
+    const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
+    const series = points.map((p) => ({ p, v: measureValue(p, measure.key) })).filter((s) => isFinite(s.v));
+    if (!series.length) { svg.innerHTML = ""; return; }
+    const vals = series.map((s) => s.v);
+    let vmin = Math.min(...vals), vmax = Math.max(...vals);
+    const pad = Math.max((vmax - vmin) * 0.15, Math.abs(vmax) * 0.08, 0.5);
+    vmin -= pad; vmax += pad;
+    const X = (i) => m.left + (i / Math.max(1, points.length - 1)) * iw;
+    const Y = (v) => H - m.bottom - ((v - vmin) / (vmax - vmin)) * ih;
+    let s = "";
+    for (let gIdx = 0; gIdx <= 4; gIdx++) {
+      const v = vmin + (vmax - vmin) * gIdx / 4, y = Y(v);
+      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${y}" y2="${y}" stroke="rgba(16,0,0,0.08)"/><text x="${m.left - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--bw-onSurfaceVariant)">${Math.round(v)}</text>`;
+    }
+    points.forEach((p, i) => {
+      if (i % 3 === 0) s += `<text x="${X(i)}" y="${H - m.bottom + 20}" text-anchor="middle" font-size="12" fill="var(--bw-onSurfaceVariant)">${p.label}</text>`;
+    });
+    const pts = series.map((s2) => `${X(points.indexOf(s2.p)).toFixed(1)},${Y(s2.v).toFixed(1)}`).join(" ");
+    const area = pts + ` ${X(points.indexOf(series[series.length - 1].p))},${H - m.bottom} ${X(points.indexOf(series[0].p))},${H - m.bottom}`;
+    s += `<polygon points="${area}" fill="${measure.color}" opacity="0.14"/>`;
+    s += `<polyline points="${pts}" fill="none" stroke="${measure.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    series.forEach((s2) => {
+      const isHl = highlightLabel && s2.p.label === highlightLabel;
+      const cx = X(points.indexOf(s2.p)), cy = Y(s2.v);
+      s += `<circle cx="${cx}" cy="${cy}" r="${isHl ? 6 : 3.5}" fill="${measure.color}" stroke="var(--bw-surface)" stroke-width="2"/>`;
+      if (isHl) s += `<text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="14" font-weight="700" fill="${measure.color}">${measure.fmt(s2.v)}</text>`;
+    });
+    svg.innerHTML = s;
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    $("#detailChartCaption").textContent = `${measure.label} • min ${measure.fmt(Math.min(...vals))} • moy ${measure.fmt(avg)} • max ${measure.fmt(Math.max(...vals))}`;
+  }
+
+  function renderDetail() {
+    const data = state.data;
+    if (!data) return;
+    const dayIdx = Math.min(state.detailDay || 0, Math.max(0, data.days.length - 1));
+    const day = data.days[dayIdx];
+    if (!day) return;
+    $("#detailCity").textContent = cityLabel({ name: data.name, country: data.country });
+    $("#detailDate").textContent = day.date + " • " + day.condition + " • " + day.hi + "° / " + day.lo + "°";
+    $("#detailDays").innerHTML = data.days.map((d, i) =>
+      `<button type="button" class="detail-day-chip ${i === dayIdx ? "active" : ""}" onclick="app.setDetailDay(${i})">${d.day} ${d.hi}°/${d.lo}°</button>`).join("");
+    const measure = MEASURES.find((mm) => mm.key === state.detailMeasure) || MEASURES[0];
+    $("#measureSelector").innerHTML = MEASURES.map((mm) =>
+      `<button type="button" class="measure-chip ${mm.key === measure.key ? "active" : ""}" onclick="app.setMeasure('${mm.key}')">${mm.label}</button>`).join("");
+    const points = hourlyForDay(day.iso);
+    drawHourlyChart(points, measure, state.detailHighlight || null);
+    $("#detailHours").innerHTML = points.map((p) =>
+      `<div class="detail-hour-row ${state.detailHighlight === p.label ? "highlight" : ""}"><span class="h-time">${p.label}</span>${renderIcon(iconKeyFor(p.icon, p.isDayHour), 26)}<span class="h-temp">${p.temp != null ? Math.round(p.temp) + "°" : "--"}</span><span class="h-meta">Vent ${p.wind != null ? Math.round(p.wind) + " km/h" : "--"} • Hum. ${p.humidity != null ? Math.round(p.humidity) + "%" : "--"}</span><span class="h-precip">${p.precip != null ? (Math.round(p.precip * 10) / 10) + " mm" : ""}</span></div>`).join("")
+      || `<div class="search-empty">Aucune donnée horaire pour ce jour.</div>`;
+  }
+
+  function setViewDetail(show) {
+    state.view = show ? "detail" : "home";
+    $("#view-detail").classList.toggle("hidden", !show);
+    ["#hero", "#cardsStack", ".toolbar", "#fab"].forEach((sel) => {
+      const el = document.querySelector(sel);
+      if (el) el.classList.toggle("hidden", show);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function openDetail(dayIndex, highlightLabel) {
+    state.detailDay = dayIndex || 0;
+    state.detailHighlight = highlightLabel || null;
+    setViewDetail(true);
+    renderDetail();
+  }
+
+  function openHour(dateIso, hourLabel) {
+    const data = state.data;
+    let dayIndex = 0;
+    if (data && dateIso) {
+      const found = data.days.findIndex((d) => d.iso === dateIso);
+      if (found >= 0) dayIndex = found;
+    }
+    let hl = null;
+    const m = /^(\d{1,2})h$/.exec(hourLabel || "");
+    if (m) hl = String(Number(m[1])).padStart(2, "0") + ":00";
+    openDetail(dayIndex, hl);
+  }
+
+  function setDetailDay(i) { state.detailDay = i; renderDetail(); }
+  function setMeasure(key) { state.detailMeasure = key; renderDetail(); }
+  function showHome() { setViewDetail(false); }
+
   function toggleDrawer() {
     const drawer = $("#drawer");
     const overlay = $("#overlay");
@@ -365,12 +535,59 @@ const app = (() => {
     return "--°";
   }
 
+  // --- Miniatures animées des villes (petit MaterialWeatherView par carte) -
+  const miniCache = {};
+
+  async function fetchMini(city) {
+    if (miniCache[city.key]) return miniCache[city.key];
+    if (city.key === state.cityKey && state.data && state.data.temp !== "--") {
+      miniCache[city.key] = { condition: state.data.condition, isDay: state.data.isDay !== false, temp: state.data.temp };
+      return miniCache[city.key];
+    }
+    try {
+      const url = "https://api.open-meteo.com/v1/forecast"
+        + `?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}`
+        + "&current=temperature_2m,weather_code,is_day&timezone=auto";
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const json = await resp.json();
+      const cur = json.current || {};
+      miniCache[city.key] = {
+        condition: codeToIcon(cur.weather_code ?? 3),
+        isDay: cur.is_day != null ? cur.is_day === 1 : true,
+        temp: cur.temperature_2m != null ? Math.round(cur.temperature_2m) : "--",
+      };
+    } catch (e) {
+      miniCache[city.key] = { condition: "cloudy", isDay: true, temp: "--" };
+    }
+    return miniCache[city.key];
+  }
+
+  async function initMinis() {
+    const canvases = document.querySelectorAll(".city-mini");
+    for (const cvs of canvases) {
+      const key = cvs.getAttribute("data-city-key");
+      const city = allCities().find((c) => c.key === key);
+      if (!city) continue;
+      const mini = await fetchMini(city);
+      const bgKind = mini.condition === "thunder" ? "thunderstorm" : mini.condition;
+      if (window.BreetherWeatherView && BreetherWeatherView.registerMini) {
+        BreetherWeatherView.registerMini(cvs, bgKind, mini.isDay);
+      }
+      const sub = document.querySelector(`[data-mini-sub="${key}"]`);
+      if (sub && mini.temp !== "--") {
+        sub.textContent = `${cityConditionLabel(mini.condition)} • ${mini.temp}°`;
+      }
+    }
+  }
+
   function renderDrawer() {
     const list = $("#drawerList");
     list.innerHTML = allCities().map((c) => {
       const active = c.key === state.cityKey ? "active" : "";
-      return `<div class="drawer-item ${active}" onclick="app.selectCity('${c.key}')"><div><div class="name">${escapeHtml(cityLabel(c))}</div><div class="sub">${drawerSub(c)}</div></div></div>`;
+      return `<div class="drawer-item ${active}" onclick="app.selectCity('${c.key}')"><canvas class="city-mini" data-city-key="${c.key}" aria-hidden="true"></canvas><div class="texts"><div class="name">${escapeHtml(cityLabel(c))}</div><div class="sub" data-mini-sub="${c.key}">${drawerSub(c)}</div></div></div>`;
     }).join("");
+    initMinis();
   }
 
   async function selectCity(key) {
@@ -474,7 +691,7 @@ const app = (() => {
     });
   }
 
-  return { init, toggleDrawer, closeDrawer, selectCity, selectSearchedCity, refresh, toggleTheme };
+  return { init, toggleDrawer, closeDrawer, selectCity, selectSearchedCity, refresh, toggleTheme, openDetail, openHour, setDetailDay, setMeasure, showHome };
 })();
 
 document.addEventListener("DOMContentLoaded", app.init);

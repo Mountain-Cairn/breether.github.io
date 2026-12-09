@@ -20,7 +20,7 @@ const BreetherWeatherView = (() => {
   const canvas = document.getElementById("weatherCanvas");
   const ctx = canvas?.getContext("2d");
   if (!canvas || !ctx) {
-    window.BreetherWeatherView = { setCondition() {}, getState: () => ({ kind: "cloudy", isDay: true }) };
+    window.BreetherWeatherView = { setCondition() {}, registerMini() {}, getState: () => ({ kind: "cloudy", isDay: true }) };
     return window.BreetherWeatherView;
   }
 
@@ -65,9 +65,9 @@ const BreetherWeatherView = (() => {
     build();
   }
 
-  function bgColors() {
-    const n = !isDay;
-    switch (kind) {
+  function bgColorsFor(k, day) {
+    const n = !day;
+    switch (k) {
       case "clear": return n ? GRADIENTS.clearNight : GRADIENTS.clearDay;
       case "partly": return n ? GRADIENTS.partlyNight : GRADIENTS.partly;
       case "cloudy": return n ? GRADIENTS.cloudyNight : GRADIENTS.cloudy;
@@ -81,6 +81,10 @@ const BreetherWeatherView = (() => {
       case "hail": return GRADIENTS.hail;
       default: return GRADIENTS.cloudy;
     }
+  }
+
+  function bgColors() {
+    return bgColorsFor(kind, isDay);
   }
 
   // ---- Fabriques de particules (constantes Android) ----
@@ -362,6 +366,7 @@ const BreetherWeatherView = (() => {
     const dt = Math.min((now - lastT) / 1000, 0.05);
     lastT = now;
     drawScene(now, dt);
+    drawMinis(now, dt);
     raf = requestAnimationFrame(frame);
   }
 
@@ -387,7 +392,136 @@ const BreetherWeatherView = (() => {
   if (!reduced) raf = requestAnimationFrame(frame);
   else drawScene(performance.now(), 0);
 
-  const api = { setCondition, getState: () => ({ kind, isDay }) };
+  // ==========================================================================
+  // Miniatures animées (cartes villes du tiroir) — même esprit implementors,
+  // version légère sur petits canvas, pilotée par la même boucle RAF.
+  // ==========================================================================
+  const minis = new Map();
+
+  function miniParticles(mkind, day, w, h) {
+    const arr = [];
+    const R = (a, b) => a + Math.random() * (b - a);
+    if (mkind === "clear" && day) {
+      arr.push({ sun: true });
+    } else if (mkind === "clear" && !day) {
+      for (let i = 0; i < 16; i++) arr.push({ star: true, x: R(0, w), y: R(0, h * 0.7), r: R(0.6, 1.6), dur: R(2000, 4500), phase: Math.random() });
+    } else if (["partly", "cloudy", "fog", "haze", "thunder"].includes(mkind)) {
+      const cols = { partly: day ? "#CBF5FF" : "#97A8CA", cloudy: day ? "#A0B3BF" : "#5F686C", fog: day ? "#93B9FF" : "#2A5476", haze: day ? "#FFDDA1" : "#4D3314", thunder: day ? "#AB90DB" : "#2C1C4D" };
+      for (let i = 0; i < 4; i++) arr.push({ cloud: true, x: R(-10, w), y: R(6, h * 0.75), r: R(w * 0.22, w * 0.4), sr: R(1.1, 1.2), dur: R(7000, 10500), phase: Math.random(), color: cols[mkind] || "#FFFFFF", alpha: mkind === "partly" ? 0.35 : 0.3 });
+      if (!day && mkind === "partly") for (let i = 0; i < 10; i++) arr.push({ star: true, x: R(0, w), y: R(0, h * 0.6), r: R(0.6, 1.4), dur: R(2500, 5000), phase: Math.random() });
+    } else if (mkind === "rain" || mkind === "sleet" || mkind === "thunderstorm") {
+      const n = mkind === "sleet" ? 12 : 20;
+      for (let i = 0; i < n; i++) arr.push({ drop: true, x: R(0, w), y: R(-h, h), wdt: R(1, 2), hgt: R(7, 13), speed: R(120, 210), color: i % 3 ? "#80C5FF" : "#FFFFFF" });
+      if (mkind === "thunderstorm") arr.push({ flashMini: true, next: performance.now() + R(2000, 6000), start: 0 });
+    } else if (mkind === "snow") {
+      for (let i = 0; i < 16; i++) arr.push({ flake: true, x: R(0, w), y: R(-h, h), r: R(1, 2.6), speed: R(14, 30), phase: R(0, 6.28) });
+    } else if (mkind === "wind") {
+      for (let i = 0; i < 18; i++) arr.push({ windLine: true, x: R(0, w), y: R(0, h), len: R(12, 34), speed: R(40, 90) });
+    } else if (mkind === "hail") {
+      for (let i = 0; i < 14; i++) arr.push({ hailP: true, x: R(0, w), y: R(-h, h), r: R(1.4, 3), speed: R(90, 150) });
+    }
+    return arr;
+  }
+
+  function drawMini(m, t, dt) {
+    const cvs = m.canvas;
+    const w = cvs.width, h = cvs.height;
+    if (!w || !h) return;
+    const g = cvs.getContext("2d");
+    if (!g) return;
+    const [c1, c2, c3] = bgColorsFor(m.kind, m.isDay);
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, c1); grad.addColorStop(0.5, c2); grad.addColorStop(1, c3);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+    const el = t - m.startedAt;
+    for (const p of m.parts) {
+      if (p.sun) {
+        g.save();
+        g.translate(w, 0.5 * w);
+        g.fillStyle = "#FFFFFF";
+        [0.16, 0.08, 0.04].forEach((a, i) => {
+          g.globalAlpha = a;
+          const u = (0.5 * 0.47 * w) * [1, 1.7794, 3.0594][i];
+          const ang = (90 / (3000 + 1000 * i)) * el;
+          for (let k = 0; k < 4; k++) {
+            g.save(); g.rotate((ang + k * 22.5) * Math.PI / 180);
+            g.fillRect(-u, -u, u * 2, u * 2); g.restore();
+          }
+        });
+        g.restore(); g.globalAlpha = 1;
+      } else if (p.cloud) {
+        const pr = ((el / p.dur + p.phase) % 1);
+        const scale = pr < 0.5 ? 1 + (p.sr - 1) * pr * 2 : p.sr - (p.sr - 1) * (pr - 0.5) * 2;
+        g.globalAlpha = p.alpha;
+        g.fillStyle = p.color;
+        g.beginPath(); g.arc(p.x + Math.sin(el * 0.00007) * 8, p.y, p.r * scale, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 1;
+      } else if (p.star) {
+        const pr = ((el / p.dur + p.phase) % 1);
+        g.globalAlpha = pr < 0.5 ? pr * 2 : (1 - pr) * 2;
+        g.fillStyle = "#FFFFFF";
+        g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = 1;
+      } else if (p.drop) {
+        p.y += p.speed * dt; p.x -= p.speed * 0.14 * dt;
+        if (p.y > h + p.hgt) { p.y = -p.hgt; p.x = Math.random() * w; }
+        g.save(); g.translate(w / 2, h / 2); g.rotate(8 * Math.PI / 180); g.translate(-w / 2, -h / 2);
+        g.globalAlpha = 0.85; g.fillStyle = p.color;
+        g.beginPath();
+        if (g.roundRect) g.roundRect(p.x, p.y, p.wdt, p.hgt, p.wdt / 2); else g.rect(p.x, p.y, p.wdt, p.hgt);
+        g.fill(); g.restore(); g.globalAlpha = 1;
+      } else if (p.flake) {
+        p.y += p.speed * dt; p.x += Math.sin(el * 0.001 + p.phase) * 0.4;
+        if (p.y > h + 4) { p.y = -4; p.x = Math.random() * w; }
+        g.globalAlpha = 0.9; g.fillStyle = "#FFFFFF";
+        g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+      } else if (p.windLine) {
+        p.x += p.speed * dt;
+        if (p.x > w + p.len) { p.x = -p.len; p.y = Math.random() * h; }
+        g.globalAlpha = 0.55; g.fillStyle = "#F0C894";
+        g.fillRect(p.x, p.y, p.len, 1.6); g.globalAlpha = 1;
+      } else if (p.hailP) {
+        p.y += p.speed * dt;
+        if (p.y > h + 6) { p.y = -6; p.x = Math.random() * w; }
+        g.globalAlpha = 0.9; g.fillStyle = "#B9DEFF";
+        g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+      } else if (p.flashMini) {
+        if (t > p.next) { p.start = t; p.next = t + 2000 + Math.random() * 5000; }
+        const e2 = t - p.start;
+        if (p.start && e2 < 300) {
+          let a = 0;
+          if (e2 < 75) a = e2 / 75; else if (e2 < 150) a = 1 - (e2 - 75) / 75;
+          else if (e2 < 225) a = (e2 - 150) / 75; else a = 1 - (e2 - 225) / 75;
+          g.fillStyle = "rgba(81,67,168," + (a * 0.66).toFixed(3) + ")";
+          g.fillRect(0, 0, w, h);
+        }
+      }
+    }
+  }
+
+  function registerMini(cvs, mkind, day) {
+    if (!cvs) return;
+    const key = mkind + "|" + (day ? "day" : "night");
+    const prev = minis.get(cvs);
+    if (prev && prev.key === key) return;
+    const W2 = 152, H2 = 112;
+    cvs.width = W2; cvs.height = H2;
+    minis.set(cvs, {
+      canvas: cvs, kind: mkind, isDay: day !== false, key,
+      parts: miniParticles(mkind, day !== false, W2, H2),
+      startedAt: performance.now(),
+    });
+    if (!reduced && raf === null) { lastT = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+
+  function drawMinis(t, dt) {
+    minis.forEach((m) => {
+      if (m.canvas.isConnected && m.canvas.clientWidth > 0) drawMini(m, t, dt);
+    });
+  }
+
+  const api = { setCondition, registerMini, getState: () => ({ kind, isDay }) };
   // Exposition explicite : `const` seul ne crée pas window.BreetherWeatherView,
   // et app.js teste window.BreetherWeatherView avant d'appeler setCondition.
   window.BreetherWeatherView = api;

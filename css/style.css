@@ -329,3 +329,188 @@ body.weather-dark-text .quick-info-value { color: #FFFFFF; }
 .wicon.wind { color: #6271B7; }
 body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
 .hour-item .wicon, .daily-item .wicon { flex: none; }
+
+/* ==========================================================================
+   Tiroir permanent en grand écran (≥1024px) — le contenu est décalé
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .drawer { width: 300px; max-width: 300px; transform: none !important; }
+  .overlay { display: none !important; }
+  .toolbar, .hero, .cards-stack, #view-detail { margin-left: 300px; }
+  .toolbar .nav-list { display: none; }
+}
+
+/* Miniatures animées des villes dans le tiroir */
+.drawer-item { gap: 12px; }
+.city-mini {
+  width: 76px;
+  height: 56px;
+  border-radius: 14px;
+  flex: none;
+  background: var(--bw-surfaceVariant);
+  box-shadow: inset 0 0 0 1px rgba(16, 0, 0, 0.06);
+}
+.drawer-item .texts { flex: 1; min-width: 0; }
+
+/* ==========================================================================
+   Jours en horizontal (comme les heures) + graphique de températures
+   ========================================================================== */
+.daily-scroll {
+  display: flex;
+  gap: 10px;
+  padding: 0 var(--margin-l) 8px var(--margin-l);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bw-surfaceVariant) transparent;
+}
+.daily-scroll::-webkit-scrollbar { height: 6px; }
+.daily-scroll::-webkit-scrollbar-thumb { background: var(--bw-surfaceVariant); border-radius: 3px; }
+.day-card {
+  flex: 0 0 auto;
+  width: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 6px;
+  border-radius: var(--radius-l);
+  background: var(--bw-surfaceVariant);
+  scroll-snap-align: center;
+  cursor: pointer;
+  transition: background 0.2s;
+  text-align: center;
+}
+.day-card:hover { background: var(--bw-primaryContainer); }
+.day-card.selected { background: var(--bw-primaryContainer); box-shadow: inset 0 0 0 2px var(--bw-primary); }
+.day-card .day-name { font-size: 13px; font-weight: 700; color: var(--bw-onSurface); }
+.day-card .day-date { font-size: 11px; color: var(--bw-onSurfaceVariant); font-weight: 500; }
+.day-card .day-range { font-size: 14px; font-weight: 700; color: var(--bw-onSurface); }
+.day-card .day-precip { font-size: 11px; color: var(--bw-onSurfaceVariant); font-weight: 600; }
+.daily-chart-wrap { padding: 4px var(--margin-l) var(--margin-l) var(--margin-l); }
+.daily-temp-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--bw-surfaceVariant);
+  border-radius: var(--radius-l);
+}
+
+/* ==========================================================================
+   Page détail heure par heure
+   ========================================================================== */
+#view-detail { padding-bottom: var(--margin-l); min-height: 100vh; }
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px var(--margin-n);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bw-surface);
+  border-bottom: 1px solid var(--bw-outline);
+}
+.nav-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--bw-onSurface);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  flex: none;
+}
+.nav-back:hover { background: var(--bw-surfaceVariant); }
+.detail-title { flex: 1; min-width: 0; }
+.detail-title #detailCity { font-size: 20px; font-weight: 600; color: var(--bw-onSurface); }
+.detail-title #detailDate { font-size: 14px; color: var(--bw-onSurfaceVariant); }
+.detail-days {
+  display: flex;
+  gap: 6px;
+  padding: 12px var(--margin-n);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.detail-day-chip {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  border: 1px solid var(--bw-outline);
+  background: var(--bw-surfaceVariant);
+  color: var(--bw-onSurface);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.detail-day-chip.active { background: var(--bw-primary); color: var(--bw-onPrimary); border-color: var(--bw-primary); }
+.detail-measure-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px var(--margin-n) 10px var(--margin-n);
+}
+.measure-label { font-size: 14px; font-weight: 600; color: var(--bw-onSurfaceVariant); flex: none; }
+.measure-selector {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  flex: 1;
+  scrollbar-width: none;
+}
+.measure-selector::-webkit-scrollbar { display: none; }
+.measure-chip {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  border: 1px solid var(--bw-outline);
+  background: var(--bw-surfaceVariant);
+  color: var(--bw-onSurface);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  font-family: inherit;
+}
+.measure-chip.active { background: var(--bw-primary); color: var(--bw-onPrimary); border-color: var(--bw-primary); }
+.detail-chart-container { padding: 0 var(--margin-n); }
+.detail-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--bw-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 2px 8px var(--bw-shadow);
+}
+.detail-chart-caption { font-size: 13px; color: var(--bw-onSurfaceVariant); font-weight: 600; padding: 8px 4px 0 4px; }
+.detail-hours {
+  padding: var(--margin-n);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.detail-hour-row {
+  display: grid;
+  grid-template-columns: 52px 36px 1fr 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-l);
+  background: var(--bw-surface);
+  border: 1px solid var(--bw-outline);
+  font-size: 14px;
+  color: var(--bw-onSurface);
+}
+.detail-hour-row.highlight { background: var(--bw-primaryContainer); box-shadow: inset 0 0 0 2px var(--bw-primary); }
+.detail-hour-row .h-time { font-weight: 700; }
+.detail-hour-row .h-temp { font-weight: 800; }
+.detail-hour-row .h-meta { color: var(--bw-onSurfaceVariant); font-size: 13px; font-weight: 600; }
+.detail-hour-row .h-precip { color: var(--bw-onSurfaceVariant); font-size: 13px; font-weight: 600; text-align: right; }
+.hidden { display: none !important; }
