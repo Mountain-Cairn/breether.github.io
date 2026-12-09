@@ -785,6 +785,7 @@ const app = (() => {
 
     // Bouton violet : icône de la mesure courante
     updateMeasureFab();
+    syncDetailInstant();
   }
 
   // --- Menu cascade des mesures (bouton violet bas-droite) -----------------
@@ -833,6 +834,10 @@ const app = (() => {
 
   function setViewDetail(show) {
     state.view = show ? "detail" : "home";
+    document.body.classList.toggle("detail-open", show);
+    if (window.BreetherWeatherView && BreetherWeatherView.setPaused) {
+      BreetherWeatherView.setPaused(show);
+    }
     $("#view-detail").classList.toggle("hidden", !show);
     ["#hero", "#cardsStack", ".toolbar", "#fab"].forEach((sel) => {
       const el = document.querySelector(sel);
@@ -965,10 +970,40 @@ const app = (() => {
     svg.addEventListener("click", () => { if (svg._hoverIndex != null) openDetail(svg._hoverIndex); });
   }
 
+  // Sélection façon Breezy : pas de bulle — la valeur s'affiche en grand
+  // en haut (heure + valeur + condition), une ligne guide la courbe.
+  function showInstantInfo(p) {
+    const data = state.data;
+    if (!data || !p) return;
+    const measure = MEASURES.find((mm) => mm.key === state.detailMeasure) || MEASURES[0];
+    const v = measureValue(p, measure.key);
+    const tEl = $("#instantTime"), vEl = $("#instantValue"), iEl = $("#instantIcon"), lEl = $("#instantLabel");
+    if (tEl) tEl.textContent = p.label;
+    if (vEl) vEl.textContent = measure.key === "temperature_2m" && isFinite(v) ? fmtFr1(v) + "°" : (isFinite(v) ? measure.fmt(v) : "--");
+    if (iEl) iEl.innerHTML = renderIcon(iconKeyFor(p.icon, p.isDayHour), 38);
+    if (lEl) lEl.textContent = cityConditionLabel(p.icon);
+    const inst = $("#detailInstant"), wrap = $("#detailSummaryWrap");
+    if (inst) inst.classList.remove("hidden");
+    if (wrap) wrap.classList.add("hidden");
+  }
+
+  function hideInstantInfo() {
+    const inst = $("#detailInstant"), wrap = $("#detailSummaryWrap");
+    if (inst) inst.classList.add("hidden");
+    if (wrap) wrap.classList.remove("hidden");
+  }
+
+  function syncDetailInstant() {
+    if (state.view !== "detail" || !state.detailHighlight || !state.data) { hideInstantInfo(); return; }
+    const day = state.data.days[Math.min(state.detailDay || 0, state.data.days.length - 1)];
+    if (!day) { hideInstantInfo(); return; }
+    const p = hourlyForDay(day.iso).find((pp) => pp.label === state.detailHighlight);
+    if (p) showInstantInfo(p); else hideInstantInfo();
+  }
+
   function setupDetailChartHover() {
     const svg = $("#detailChart");
-    const tip = $("#detailTooltip");
-    if (!svg || !tip) return;
+    if (!svg) return;
     const W = 1000, H = 400, m = { top: 36, right: 40, bottom: 56, left: 64 };
     const iw = W - m.left - m.right;
     const move = (e) => {
@@ -986,6 +1021,7 @@ const app = (() => {
       const p = points[i];
       const X = m.left + (i / Math.max(1, n - 1)) * iw;
       const vals2 = points.map((pp) => measureValue(pp, measure.key)).filter((v) => isFinite(v));
+      if (!vals2.length) return;
       let vmin = Math.min(...vals2), vmax = Math.max(...vals2);
       const pad = Math.max((vmax - vmin) * 0.15, Math.abs(vmax) * 0.08, 0.5);
       vmin -= pad; vmax += pad;
@@ -1000,17 +1036,21 @@ const app = (() => {
         const dot = document.getElementById("detailGuideDot");
         if (dot) { dot.setAttribute("cx", X); dot.setAttribute("cy", Y(v)); }
       }
-      tip.innerHTML = `<div class="tt-title">${p.label}</div>`
-        + `<div class="tt-cond">${renderIcon(iconKeyFor(p.icon, p.isDayHour), 20)} ${escapeHtml(cityConditionLabel(p.icon))}</div>`
-        + `<div class="tt-meta">${measure.label} : ${isFinite(v) ? measure.fmt(v) : "--"}${p.temp != null ? " • " + Math.round(p.temp) + "°" : ""}${p.wind != null ? " • Vent " + Math.round(p.wind) + " km/h" : ""}${p.precip != null ? " • Pluie " + (Math.round(p.precip * 10) / 10) + " mm" : ""}</div>`;
-      placeTooltip(tip, svg.parentElement, pt.clientX, pt.clientY, -14);
+      showInstantInfo(p);
       svg._hoverPoint = p;
     };
     svg.addEventListener("pointermove", move);
     svg.addEventListener("pointerdown", move);
-    svg.addEventListener("pointerleave", () => hideTooltip(tip, document.getElementById("detailGuide")));
+    svg.addEventListener("pointerleave", () => {
+      const guide = document.getElementById("detailGuide");
+      if (guide) guide.setAttribute("opacity", "0");
+      syncDetailInstant();
+    });
     svg.addEventListener("click", () => {
-      if (svg._hoverPoint) { state.detailHighlight = svg._hoverPoint.label; renderDetail(); }
+      if (svg._hoverPoint) {
+        state.detailHighlight = svg._hoverPoint.label;
+        renderDetail();
+      }
     });
   }
 

@@ -20,7 +20,7 @@ const BreetherWeatherView = (() => {
   const canvas = document.getElementById("weatherCanvas");
   const ctx = canvas?.getContext("2d");
   if (!canvas || !ctx) {
-    window.BreetherWeatherView = { setCondition() {}, registerMini() {}, getState: () => ({ kind: "cloudy", isDay: true }) };
+    window.BreetherWeatherView = { setCondition() {}, registerMini() {}, setPaused() {}, getState: () => ({ kind: "cloudy", isDay: true }) };
     return window.BreetherWeatherView;
   }
 
@@ -371,11 +371,13 @@ const BreetherWeatherView = (() => {
   // Throttling : les nuages bougent de <1px/image (comme l'original Android
   // en FRAME_RATE_LOW) ; pluie/neige/vent/sun restent fluides à 30 fps.
   let lastDrawT = 0, lastMiniT = 0, lastSceneT = performance.now();
+  let paused = false;
   function sceneIntervalMs() {
     return ["partly", "cloudy", "fog", "haze", "thunder"].includes(kind) ? 50 : 33;
   }
 
   function frame(now) {
+    if (paused) { raf = null; return; }
     if (now - lastDrawT >= sceneIntervalMs()) {
       const dt = Math.min((now - lastSceneT) / 1000, 0.1);
       lastDrawT = now;
@@ -546,7 +548,19 @@ const BreetherWeatherView = (() => {
     });
   }
 
-  const api = { setCondition, registerMini, getState: () => ({ kind, isDay }) };
+  function setPaused(p) {
+    paused = !!p;
+    if (paused) {
+      if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+    } else if (!reduced && raf === null) {
+      lastT = performance.now();
+      lastDrawT = 0;
+      lastSceneT = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  }
+
+  const api = { setCondition, registerMini, setPaused, getState: () => ({ kind, isDay }) };
   // Exposition explicite : `const` seul ne crée pas window.BreetherWeatherView,
   // et app.js teste window.BreetherWeatherView avant d'appeler setCondition.
   window.BreetherWeatherView = api;

@@ -790,3 +790,14 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
   from { opacity: 0; transform: translateY(10px) scale(0.92); }
   to { opacity: 1; transform: none; }
 }
+
+/* Page détail : fond uni (aucune animation derrière, comme la capture) */
+body.detail-open { background: var(--bw-surface); }
+[data-theme="dark"] body.detail-open { background: #0E0F16; }
+body.detail-open #weatherCanvas { display: none; }
+#view-detail { background: var(--bw-surface); min-height: 100vh; }
+[data-theme="dark"] #view-detail { background: #0E0F16; }
+.detail-instant { padding: 12px var(--margin-l) 2px var(--margin-l); }
+.instant-time { font-size: 15px; font-weight: 600; color: var(--bw-onSurfaceVariant); }
+.instant-value { font-size: 40px; font-weight: 800; color: var(--bw-onSurface); line-height: 1.2; }
+.instant-cond { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: var(--bw-onSurface); margin-top: 2px; }
