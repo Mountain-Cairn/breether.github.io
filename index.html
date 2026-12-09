@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Breether — Météo, design Material</title>
+<title>Breether — A Breezy Weather fork for the web</title>
 <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
@@ -87,6 +87,10 @@
 <div class="overlay" id="overlay" onclick="app.closeDrawer()"></div>
 <aside class="drawer" id="drawer" role="navigation" aria-label="Villes">
   <div class="drawer-header">
+    <div class="drawer-brand">
+  <div class="drawer-brand-name">Breether</div>
+  <div class="drawer-brand-subtitle">Un fork web de Breezy Weather</div>
+    </div>
     <h2>Villes</h2>
     <div class="city-search">
       <input type="search" id="citySearch" placeholder="Rechercher une ville…" autocomplete="off" aria-label="Rechercher une ville">
@@ -101,7 +105,7 @@
   <div class="hero-content">
     <div class="refresh" id="heroRefresh">
       <svg width="16" height="16"><use href="#ico-time"></use></svg>
-      <span id="heroRefreshText">Mise à jour…</span>
+      <span id="heroRefreshText">Mis à jour…</span>
     </div>
     <div id="heroIcon"></div>
     <div class="city" id="heroCity">Chargement…</div>
