@@ -268,16 +268,18 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
 .empty-state .emoji { font-size: 48px; display: block; margin-bottom: 12px; }
 .wicon { display: inline-block; vertical-align: middle; }
 .wicon svg { display: block; }
-.wicon.sun svg { fill: var(--bw-tertiary); }
+.wicon.clear svg { fill: var(--bw-tertiary); }
 .wicon.moon svg { fill: #f0c419; }
-.wicon.cloud svg { fill: #b9c6d4; }
+.wicon.cloudy svg { fill: #b9c6d4; }
+.wicon.partly svg { fill: #ffd54f; }
+.wicon.partly-night svg { fill: #f0c419; }
 .wicon.rain svg { fill: #4a90d9; }
 .wicon.snow svg { fill: #e3f2fd; }
+.wicon.sleet svg { fill: #4a90d9; }
 .wicon.thunder svg { fill: #9aa0a6; }
 .wicon.fog svg { fill: #cfd8dc; }
 .wicon.haze svg { fill: #b0b7c3; }
 .wicon.wind svg { fill: #6271B7; }
-.wicon.umbrella svg { fill: #4a90d9; }
 [data-theme="dark"] .hour-item, [data-theme="dark"] .daily-item { background: var(--bw-surfaceVariant); }
 [data-theme="dark"] .chip { background: var(--bw-surfaceVariant); border-color: var(--bw-outline); color: var(--bw-onSurface); }
 [data-theme="dark"] .quick-info-item { background: var(--bw-surfaceVariant); }
