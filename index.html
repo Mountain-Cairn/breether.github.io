@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Breether — A Breezy Weather fork for the web</title>
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
 
@@ -155,7 +155,8 @@
     <div class="card-subtitle" id="dailySubtitle">—</div>
     <div class="daily-scroll" id="dailyList"></div>
     <div class="daily-chart-wrap">
-      <svg id="dailyTempChart" class="daily-temp-chart" viewBox="0 0 720 170" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Graphique des températures sur 16 jours"></svg>
+      <div class="chart-tooltip" id="dailyTooltip"></div>
+      <svg id="dailyTempChart" class="daily-temp-chart" viewBox="0 0 720 230" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Graphique des températures sur 16 jours"></svg>
     </div>
   </article>
 
@@ -294,7 +295,8 @@
   </div>
 
   <div class="detail-chart-container">
-    <svg id="detailChart" class="detail-chart" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Graphique horaire"></svg>
+    <div class="chart-tooltip" id="detailTooltip"></div>
+    <svg id="detailChart" class="detail-chart" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Graphique horaire"></svg>
     <div class="detail-chart-caption" id="detailChartCaption">—</div>
   </div>
 
@@ -306,7 +308,7 @@
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/weather-view.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
+<script src="js/weather-view.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>

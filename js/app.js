@@ -351,7 +351,7 @@ const app = (() => {
   function drawDailyTempChart(days) {
     const svg = $("#dailyTempChart");
     if (!svg || !days || !days.length) return;
-    const W = 720, H = 170, m = { top: 16, right: 14, bottom: 26, left: 38 };
+    const W = 720, H = 230, m = { top: 20, right: 16, bottom: 32, left: 44 };
     const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
     const vals = days.flatMap((d) => [d.hi, d.lo]).filter((v) => typeof v === "number");
     if (!vals.length) { svg.innerHTML = ""; return; }
@@ -366,16 +366,17 @@ const app = (() => {
     let s = "";
     for (let gIdx = 0; gIdx <= 3; gIdx++) {
       const v = vmin + (vmax - vmin) * gIdx / 3, y = Y(v);
-      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${y}" y2="${y}" stroke="rgba(16,0,0,0.08)" stroke-width="1"/><text x="${m.left - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--bw-onSurfaceVariant)">${Math.round(v)}°</text>`;
+      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${y}" y2="${y}" stroke="rgba(16,0,0,0.08)" stroke-width="1"/><text x="${m.left - 6}" y="${y + 5}" text-anchor="end" font-size="13" fill="var(--bw-onSurfaceVariant)">${Math.round(v)}°</text>`;
     }
     s += `<polygon points="${band}" fill="rgba(32,93,175,0.16)"/>`;
-    s += `<polyline points="${line("hi")}" fill="none" stroke="#E85D26" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-    s += `<polyline points="${line("lo")}" fill="none" stroke="#3D7EC9" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<polyline points="${line("hi")}" fill="none" stroke="#E85D26" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<polyline points="${line("lo")}" fill="none" stroke="#3D7EC9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
     days.forEach((d, i) => {
       s += `<circle cx="${X(i)}" cy="${Y(d.hi)}" r="3" fill="#E85D26"/><circle cx="${X(i)}" cy="${Y(d.lo)}" r="3" fill="#3D7EC9"/>`;
       if (i % 2 === 0) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--bw-onSurfaceVariant)">${d.day}</text>`;
       if (i % 2 === 0) s += `<text x="${X(i)}" y="${Y(d.hi) - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="#E85D26">${d.hi}°</text>`;
     });
+    s += `<g id="dailyGuide" opacity="0" pointer-events="none"><line id="dailyGuideLine" y1="${m.top}" y2="${H - m.bottom}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle id="dailyGuideHi" r="6" fill="#E85D26" stroke="var(--bw-surface)" stroke-width="2"/><circle id="dailyGuideLo" r="6" fill="#3D7EC9" stroke="var(--bw-surface)" stroke-width="2"/></g>`;
     svg.innerHTML = s;
   }
 
@@ -425,7 +426,7 @@ const app = (() => {
   function drawHourlyChart(points, measure, highlightLabel) {
     const svg = $("#detailChart");
     if (!svg) return;
-    const W = 1000, H = 320, m = { top: 28, right: 36, bottom: 46, left: 56 };
+    const W = 1000, H = 400, m = { top: 36, right: 40, bottom: 56, left: 64 };
     const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
     const series = points.map((p) => ({ p, v: measureValue(p, measure.key) })).filter((s) => isFinite(s.v));
     if (!series.length) { svg.innerHTML = ""; return; }
@@ -438,10 +439,10 @@ const app = (() => {
     let s = "";
     for (let gIdx = 0; gIdx <= 4; gIdx++) {
       const v = vmin + (vmax - vmin) * gIdx / 4, y = Y(v);
-      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${y}" y2="${y}" stroke="rgba(16,0,0,0.08)"/><text x="${m.left - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--bw-onSurfaceVariant)">${Math.round(v)}</text>`;
+      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${y}" y2="${y}" stroke="rgba(16,0,0,0.08)"/><text x="${m.left - 8}" y="${y + 5}" text-anchor="end" font-size="14" fill="var(--bw-onSurfaceVariant)">${Math.round(v)}</text>`;
     }
     points.forEach((p, i) => {
-      if (i % 3 === 0) s += `<text x="${X(i)}" y="${H - m.bottom + 20}" text-anchor="middle" font-size="12" fill="var(--bw-onSurfaceVariant)">${p.label}</text>`;
+      if (i % 3 === 0) s += `<text x="${X(i)}" y="${H - m.bottom + 24}" text-anchor="middle" font-size="14" fill="var(--bw-onSurfaceVariant)">${p.label}</text>`;
     });
     const pts = series.map((s2) => `${X(points.indexOf(s2.p)).toFixed(1)},${Y(s2.v).toFixed(1)}`).join(" ");
     const area = pts + ` ${X(points.indexOf(series[series.length - 1].p))},${H - m.bottom} ${X(points.indexOf(series[0].p))},${H - m.bottom}`;
@@ -453,6 +454,7 @@ const app = (() => {
       s += `<circle cx="${cx}" cy="${cy}" r="${isHl ? 6 : 3.5}" fill="${measure.color}" stroke="var(--bw-surface)" stroke-width="2"/>`;
       if (isHl) s += `<text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="14" font-weight="700" fill="${measure.color}">${measure.fmt(s2.v)}</text>`;
     });
+    s += `<g id="detailGuide" opacity="0" pointer-events="none"><line id="detailGuideLine" y1="${m.top}" y2="${H - m.bottom}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle id="detailGuideDot" r="7" fill="${measure.color}" stroke="var(--bw-surface)" stroke-width="2.5"/></g>`;
     svg.innerHTML = s;
     const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
     $("#detailChartCaption").textContent = `${measure.label} • min ${measure.fmt(Math.min(...vals))} • moy ${measure.fmt(avg)} • max ${measure.fmt(Math.max(...vals))}`;
@@ -538,6 +540,122 @@ const app = (() => {
     ensureDetailData().then(() => { if (state.view === "detail") renderDetail(); });
   }
   function showHome() { setViewDetail(false); }
+
+
+  // --- Guidage interactif des graphiques (survol / tactile / clic) --------
+  function svgPoint(svg, e, vw, vh) {
+    const r = svg.getBoundingClientRect();
+    if (!r.width) return null;
+    return {
+      x: (e.clientX - r.left) / r.width * vw,
+      y: (e.clientY - r.top) / r.height * vh,
+      clientX: e.clientX, clientY: e.clientY, rect: r,
+    };
+  }
+
+  function placeTooltip(tip, anchorEl, clientX, clientY, dy) {
+    const wrap = anchorEl.getBoundingClientRect();
+    const x = Math.max(80, Math.min(clientX - wrap.left, wrap.width - 80));
+    tip.style.left = x + "px";
+    tip.style.top = (clientY - wrap.top + (dy || 0)) + "px";
+    tip.classList.add("visible");
+  }
+
+  function hideTooltip(tip, guide) {
+    tip.classList.remove("visible");
+    if (guide) guide.setAttribute("opacity", "0");
+  }
+
+  function setupDailyChartHover() {
+    const svg = $("#dailyTempChart");
+    const tip = $("#dailyTooltip");
+    if (!svg || !tip) return;
+    const W = 720, H = 230, m = { top: 20, right: 16, bottom: 32, left: 44 };
+    const iw = W - m.left - m.right;
+    const move = (e) => {
+      const data = state.data;
+      if (!data || !data.days.length) return;
+      const pt = svgPoint(svg, e, W, H);
+      if (!pt) return;
+      const n = data.days.length;
+      const i = Math.max(0, Math.min(n - 1, Math.round((pt.x - m.left) / iw * (n - 1))));
+      const d = data.days[i];
+      const X = m.left + (i / Math.max(1, n - 1)) * iw;
+      const vals = data.days.flatMap((dd) => [dd.hi, dd.lo]).filter((v) => typeof v === "number");
+      let vmin = Math.min(...vals), vmax = Math.max(...vals);
+      const pad = Math.max(1, (vmax - vmin) * 0.18); vmin -= pad; vmax += pad;
+      const ih = H - m.top - m.bottom;
+      const Y = (v) => H - m.bottom - ((v - vmin) / (vmax - vmin)) * ih;
+      const guide = document.getElementById("dailyGuide");
+      if (guide) {
+        guide.setAttribute("opacity", "1");
+        const ln = document.getElementById("dailyGuideLine");
+        if (ln) { ln.setAttribute("x1", X); ln.setAttribute("x2", X); }
+        const hi = document.getElementById("dailyGuideHi");
+        if (hi) { hi.setAttribute("cx", X); hi.setAttribute("cy", Y(d.hi)); }
+        const lo = document.getElementById("dailyGuideLo");
+        if (lo) { lo.setAttribute("cx", X); lo.setAttribute("cy", Y(d.lo)); }
+      }
+      tip.innerHTML = `<div class="tt-title">${escapeHtml(d.day)} ${d.iso ? d.iso.slice(8, 10) + "/" + d.iso.slice(5, 7) : ""}</div>`
+        + `<div class="tt-cond">${renderIcon(iconKeyFor(d.icon, true), 20)} ${escapeHtml(d.condition)}</div>`
+        + `<div class="tt-meta">Max ${d.hi}° • Min ${d.lo}°${d.precip != null ? " • Pluie " + d.precip + " mm" : ""}</div>`;
+      placeTooltip(tip, svg.parentElement, pt.clientX, pt.clientY, -14);
+      svg._hoverIndex = i;
+    };
+    svg.addEventListener("pointermove", move);
+    svg.addEventListener("pointerdown", move);
+    svg.addEventListener("pointerleave", () => hideTooltip(tip, document.getElementById("dailyGuide")));
+    svg.addEventListener("click", () => { if (svg._hoverIndex != null) openDetail(svg._hoverIndex); });
+  }
+
+  function setupDetailChartHover() {
+    const svg = $("#detailChart");
+    const tip = $("#detailTooltip");
+    if (!svg || !tip) return;
+    const W = 1000, H = 400, m = { top: 36, right: 40, bottom: 56, left: 64 };
+    const iw = W - m.left - m.right;
+    const move = (e) => {
+      const data = state.data;
+      if (!data) return;
+      const day = data.days[Math.min(state.detailDay || 0, data.days.length - 1)];
+      if (!day) return;
+      const points = hourlyForDay(day.iso);
+      if (!points.length) return;
+      const measure = MEASURES.find((mm) => mm.key === state.detailMeasure) || MEASURES[0];
+      const pt = svgPoint(svg, e, W, H);
+      if (!pt) return;
+      const n = points.length;
+      const i = Math.max(0, Math.min(n - 1, Math.round((pt.x - m.left) / iw * (n - 1))));
+      const p = points[i];
+      const X = m.left + (i / Math.max(1, n - 1)) * iw;
+      const vals2 = points.map((pp) => measureValue(pp, measure.key)).filter((v) => isFinite(v));
+      let vmin = Math.min(...vals2), vmax = Math.max(...vals2);
+      const pad = Math.max((vmax - vmin) * 0.15, Math.abs(vmax) * 0.08, 0.5);
+      vmin -= pad; vmax += pad;
+      const ih = H - m.top - m.bottom;
+      const Y = (v) => H - m.bottom - ((v - vmin) / (vmax - vmin)) * ih;
+      const v = measureValue(p, measure.key);
+      const guide = document.getElementById("detailGuide");
+      if (guide && isFinite(v)) {
+        guide.setAttribute("opacity", "1");
+        const ln = document.getElementById("detailGuideLine");
+        if (ln) { ln.setAttribute("x1", X); ln.setAttribute("x2", X); }
+        const dot = document.getElementById("detailGuideDot");
+        if (dot) { dot.setAttribute("cx", X); dot.setAttribute("cy", Y(v)); }
+      }
+      tip.innerHTML = `<div class="tt-title">${p.label}</div>`
+        + `<div class="tt-cond">${renderIcon(iconKeyFor(p.icon, p.isDayHour), 20)} ${escapeHtml(cityConditionLabel(p.icon))}</div>`
+        + `<div class="tt-meta">${measure.label} : ${isFinite(v) ? measure.fmt(v) : "--"}${p.temp != null ? " • " + Math.round(p.temp) + "°" : ""}${p.wind != null ? " • Vent " + Math.round(p.wind) + " km/h" : ""}${p.precip != null ? " • Pluie " + (Math.round(p.precip * 10) / 10) + " mm" : ""}</div>`;
+      placeTooltip(tip, svg.parentElement, pt.clientX, pt.clientY, -14);
+      svg._hoverPoint = p;
+    };
+    svg.addEventListener("pointermove", move);
+    svg.addEventListener("pointerdown", move);
+    svg.addEventListener("pointerleave", () => hideTooltip(tip, document.getElementById("detailGuide")));
+    svg.addEventListener("click", () => {
+      if (svg._hoverPoint) { state.detailHighlight = svg._hoverPoint.label; renderDetail(); }
+    });
+  }
 
   function toggleDrawer() {
     const drawer = $("#drawer");
@@ -693,6 +811,9 @@ const app = (() => {
     loadTheme();
     render();
     renderDrawer();
+
+    setupDailyChartHover();
+    setupDetailChartHover();
 
     const searchInput = $("#citySearch");
     if (searchInput) {
