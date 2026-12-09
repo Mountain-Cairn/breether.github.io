@@ -77,12 +77,15 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
    ========================================================================== */
 .hero { position: relative; padding: 24px var(--margin-n) 32px var(--margin-n); text-align: center; overflow: hidden; border-bottom-left-radius: var(--radius-xl); border-bottom-right-radius: var(--radius-xl); color: var(--bw-onSurface); min-height: 260px; }
 .hero > * { position: relative; z-index: 2; }
-.hero .refresh { font-size: var(--fs-time); font-weight: 500; opacity: 0.85; display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.hero .refresh { font-size: 15px; font-weight: 500; opacity: 0.85; display: flex; align-items: center; gap: 6px; }
 .hero .city { font-size: var(--fs-title); font-weight: 500; margin-bottom: 2px; }
-.hero .temp { font-size: var(--fs-display); font-weight: 700; letter-spacing: -0.02em; line-height: 1; margin: 4px 0; }
-.hero .condition { font-size: 20px; font-weight: 500; margin-bottom: 4px; opacity: 0.95; }
-.hero .range { font-size: 18px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
-.hero .feels-like { font-size: var(--fs-content); font-weight: 500; opacity: 0.9; margin-top: 2px; }
+.hero .temp { font-size: clamp(104px, 34vw, 140px); font-weight: 800; letter-spacing: -0.02em; line-height: 0.95; margin: 2px 0 0 0; display: flex; justify-content: center; align-items: flex-start; }
+.hero .temp-unit { font-size: 0.34em; font-weight: 600; margin-left: 0.06em; margin-top: 0.16em; }
+.hero-refresh-row { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 20px; }
+.hero-timezone { font-size: 14px; font-weight: 500; opacity: 0.8; }
+.hero .condition { font-size: 21px; font-weight: 400; margin-bottom: 2px; opacity: 0.95; }
+.hero .range { font-size: 16px; font-weight: 400; opacity: 0.78; margin-top: 6px; }
+.hero .feels-like { font-size: 20px; font-weight: 300; opacity: 0.92; margin-top: 14px; }
 .hero #heroIcon svg { width: 56px; height: 56px; fill: currentColor; opacity: 0.9; margin: 6px auto 0; display: block; }
 .hero--clear-night .hero-content *, .hero--thunder .hero-content * { color: #FFFFFF !important; }
 .hero--clear-night .refresh svg, .hero--thunder .refresh svg { fill: #FFFFFF !important; }

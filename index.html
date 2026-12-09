@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Breether — A Breezy Weather fork for the web</title>
-<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body>
 
@@ -103,16 +103,17 @@
 <!-- ============================ HERO ============================ -->
 <section class="hero" id="hero">
   <div class="hero-content">
-    <div class="refresh" id="heroRefresh">
-      <svg width="16" height="16"><use href="#ico-time"></use></svg>
-      <span id="heroRefreshText">Mis à jour…</span>
+    <div class="hero-refresh-row">
+      <div class="refresh" id="heroRefresh">
+        <svg width="16" height="16"><use href="#ico-time"></use></svg>
+        <span id="heroRefreshText">Mis à jour…</span>
+      </div>
+      <span class="hero-timezone" id="heroTimezone"></span>
     </div>
-    <div id="heroIcon"></div>
-    <div class="city" id="heroCity">Chargement…</div>
-    <div class="temp" id="heroTemp">—°</div>
     <div class="condition" id="heroCondition">—</div>
-    <div class="range" id="heroRange">Jour —° • Nuit —°</div>
+    <div class="temp"><span id="heroTempValue">—</span><span class="temp-unit">°C</span></div>
     <div class="feels-like" id="heroFeels">Ressenti —°</div>
+    <div class="range" id="heroRange">Nuit —° • Jour —°</div>
     <div class="quick-info" id="quickInfo">
       <div class="quick-info-item">
         <span class="quick-info-label">Feels like</span>
@@ -296,7 +297,7 @@
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/weather-view.js?v=14"></script>
-<script src="js/app.js?v=14"></script>
+<script src="js/weather-view.js?v=15"></script>
+<script src="js/app.js?v=15"></script>
 </body>
 </html>

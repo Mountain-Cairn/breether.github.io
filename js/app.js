@@ -194,6 +194,7 @@ const app = (() => {
     return {
       name: city.name,
       country: city.country,
+      timezone: raw.timezone || "",
       condition,
       isDay,
       temp,
@@ -270,6 +271,18 @@ const app = (() => {
     if (state.view === "detail") renderDetail();
   }
 
+  // Fuseau de la ville au format GMT±HH:MM (ex. GMT+01:00), via Intl
+  function gmtLabel(tz) {
+    if (!tz) return "";
+    try {
+      const parts = new Intl.DateTimeFormat("fr-FR", { timeZone: tz, timeZoneName: "longOffset" }).formatToParts(new Date());
+      const found = parts.find((p) => p.type === "timeZoneName");
+      return found ? found.value.replace("UTC", "GMT") : tz;
+    } catch (e) {
+      return tz;
+    }
+  }
+
   function renderHome(data) {
     const isDay = data.isDay !== false;
 
@@ -280,16 +293,19 @@ const app = (() => {
     }
 
     $("#toolbarTitle").textContent = data.name;
-    $("#heroCity").textContent = data.name;
-    $("#heroTemp").innerHTML = data.temp + '<span style="font-size:24px;font-weight:500;opacity:0.85">°C</span>';
+    const tempEl = $("#heroTempValue");
+    if (tempEl) tempEl.textContent = data.temp;
     $("#heroCondition").textContent = cityConditionLabel(data.condition);
-    $("#heroRange").textContent = "Jour " + data.tempMax + "° • Nuit " + data.tempMin + "°";
+    $("#heroRange").textContent = isDay
+      ? "Jour : " + data.tempMax + "° • Nuit : " + data.tempMin + "°"
+      : "Nuit : " + data.tempMin + "° • Jour : " + data.tempMax + "°";
+    const tzEl = $("#heroTimezone");
+    if (tzEl) tzEl.textContent = gmtLabel(data.timezone);
     $("#heroFeels").textContent = "Ressenti " + data.feelsLike + "°";
 
     const ago = Math.max(1, Math.floor(Math.random() * 8) + 2);
     $("#heroRefreshText").textContent = "Mise à jour il y a " + ago + " min";
 
-    $("#heroIcon").innerHTML = renderIcon(iconKeyFor(data.condition, isDay), 56);
 
     // Quick info
     $("#qiFeels").textContent = data.feelsLike + "°";
