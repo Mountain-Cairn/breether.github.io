@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Breether — A Breezy Weather fork for the web</title>
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
 
@@ -177,108 +177,89 @@
 
   <!-- Horaire -->
 
-  <!-- Précipitation -->
-  <article class="card precip-card">
-    <div class="card-header">
-      <svg class="icon" width="24" height="24"><use href="#ico-precip"></use></svg>
-      <div class="title">Précipitation</div>
-    </div>
-    <div class="card-body">
-      <div class="precip-value" id="precipValue">—</div>
-      <div class="precip-desc" id="precipDesc">—</div>
-    </div>
-  </article>
+  <!-- Tuiles météo (grille 2 colonnes, rangée horizontale en grand écran) -->
+  <section class="tiles-grid" id="tilesGrid" aria-label="Indicateurs météo">
 
-  <!-- Qualité de l'air -->
-  <article class="card aqi-card">
-    <div class="card-header">
-      <svg class="icon" width="24" height="24"><use href="#ico-humidity"></use></svg>
-      <div class="title">Qualité de l'air</div>
-    </div>
-    <div class="card-subtitle" id="aqiSubtitle">—</div>
-    <div class="aqi-wrap">
-      <svg class="aqi-svg" viewBox="0 0 100 100">
-        <circle class="aqi-circle-bg" cx="50" cy="50" r="38"/>
-        <circle class="aqi-circle" id="aqiCircle" cx="50" cy="50" r="38" stroke-dasharray="238" stroke-dashoffset="238"/>
+    <article class="tile">
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-precip"></use></svg> Précipitation</div>
+      <div class="tile-value" id="tilePrecipVal">—</div>
+      <div class="tile-sub" id="tilePrecipSub">—</div>
+    </article>
+
+    <article class="tile tile-gold">
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-humidity"></use></svg> Humidité</div>
+      <div class="tile-value" id="tileHumidityVal">—</div>
+      <span class="dew-pill"><span id="tileDew">—°</span> Point de rosée</span>
+    </article>
+
+    <article class="tile tile-blob" style="--blob:#14151C">
+      <svg class="blob-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="blob-poly" points=""/></svg>
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-uv"></use></svg> Indice UV</div>
+      <div class="tile-value" id="tileUvVal">—</div>
+      <div class="uv-dots" id="tileUvDots"></div>
+      <div class="tile-sub" id="tileUvLevel">—</div>
+    </article>
+
+    <article class="tile tile-dark tile-circle">
+      <svg class="vent-blob" viewBox="0 0 100 100" aria-hidden="true"><path d="M62 8 C84 14 96 32 92 54 C88 78 66 94 42 90 C18 86 4 66 10 44 C16 22 40 4 62 8 Z" fill="#6B7280"/></svg>
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-wind"></use></svg> Vent</div>
+      <div class="tile-value"><span id="tileWindVal">—</span> <small>km/h</small></div>
+      <div class="tile-sub" id="tileGust">Rafales : —</div>
+    </article>
+
+    <article class="tile tile-blob" style="--blob:#8A6D1F">
+      <svg class="blob-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="blob-poly" points=""/></svg>
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-eye"></use></svg> Visibilité</div>
+      <div class="tile-value"><span id="tileVisVal">—</span> <small>km</small></div>
+      <div class="tile-sub" id="tileVisLevel">—</div>
+    </article>
+
+    <article class="tile tile-dark tile-circle">
+      <svg class="tile-gauge" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="3"/>
+        <circle id="tileAqiArc" cx="50" cy="50" r="45" fill="none" stroke="#00E59B" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 283" transform="rotate(-90 50 50)"/>
       </svg>
-      <div class="aqi-value" id="aqiValue">--</div>
-      <div class="aqi-level" id="aqiLevel">--</div>
-      <div class="aqi-badge" id="aqiBadge">--</div>
-    </div>
-  </article>
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-gauge"></use></svg> Qual. de l'air</div>
+      <div class="tile-value" id="tileAqiVal">—</div>
+      <div class="tile-sub" id="tileAqiLevel">—</div>
+    </article>
 
-  <!-- Pollen -->
-  <article class="card pollen-card">
-    <div class="card-header">
-      <svg class="icon" width="24" height="24"><use href="#ico-allergy"></use></svg>
-      <div class="title">Pollen</div>
-    </div>
-    <div class="card-body" id="pollenBody">
-      <div class="pollen-item">
-        <svg width="20" height="20"><use href="#ico-circle"></use></svg>
-        <div class="pollen-text">
-          <div class="pollen-title">Grass</div>
-          <div class="pollen-content">—</div>
-        </div>
-      </div>
-      <div class="pollen-item">
-        <svg width="20" height="20"><use href="#ico-circle"></use></svg>
-        <div class="pollen-text">
-          <div class="pollen-title">Ragweed</div>
-          <div class="pollen-content">—</div>
-        </div>
-      </div>
-    </div>
-  </article>
+    <article class="tile">
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-allergy"></use></svg> Pollen</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span class="pollen-dot"></span><span style="font-weight:600">Aucun</span></div>
+    </article>
 
-  <!-- Soleil et lune -->
-  <article class="card astro-card">
-    <div class="card-header">
-      <svg class="icon" width="24" height="24"><use href="#ico-sun"></use></svg>
-      <div class="title">Soleil et lune</div>
-    </div>
-    <div class="card-subtitle" id="astroSubtitle">—</div>
-    <div class="astro-row">
-      <div class="astro-col">
-        <div class="astro-time" id="astroSunrise">--:--</div>
-        <div class="astro-label">Lever du soleil</div>
-      </div>
-      <div class="astro-col">
-        <div class="astro-time" id="astroSunset">--:--</div>
-        <div class="astro-label">Coucher du soleil</div>
-      </div>
-    </div>
-    <div class="moon-phase">
-      <svg class="moon-icon wicon moon" width="40" height="40"><use href="#ico-moon"></use></svg>
-      <div class="moon-text" id="moonText">—</div>
-    </div>
-  </article>
+    <article class="tile tile-dark tile-circle">
+      <svg class="tile-gauge" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="3"/>
+        <circle id="tilePressureArc" cx="50" cy="50" r="45" fill="none" stroke="#2E6DB4" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 283" transform="rotate(-90 50 50)"/>
+      </svg>
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-gauge"></use></svg> Pression</div>
+      <div class="tile-value"><span id="tilePressureVal">—</span> <small>atm</small></div>
+      <div class="tile-sub" id="tilePressureSub">—</div>
+    </article>
 
-  <!-- Détails -->
-  <article class="card details-card">
-    <div class="card-header">
-      <svg class="icon" width="24" height="24"><use href="#ico-gauge"></use></svg>
-      <div class="title">Détails</div>
-    </div>
-    <div class="details-list">
-      <div class="detail-row">
-        <span class="detail-label">Pression</span>
-        <span class="detail-value" id="detailPressure">—</span>
-      </div>
-      <div class="detail-row">
-        <span class="detail-label">Visibilité</span>
-        <span class="detail-value" id="detailVisibility">—</span>
-      </div>
-      <div class="detail-row">
-        <span class="detail-label">Point de rosée</span>
-        <span class="detail-value" id="detailDewPoint">—</span>
-      </div>
-      <div class="detail-row">
-        <span class="detail-label">Couverture nuageuse</span>
-        <span class="detail-value" id="detailCloudCover">—</span>
-      </div>
-    </div>
-  </article>
+    <article class="tile">
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-sun"></use></svg> Soleil</div>
+      <svg viewBox="0 0 100 62" style="width:82%;margin-top:4px" aria-hidden="true">
+        <path d="M6 58 A44 44 0 0 1 94 58" fill="none" stroke="var(--bw-onSurfaceVariant)" stroke-width="2" opacity="0.55"/>
+        <line x1="2" x2="98" y1="58" y2="58" stroke="var(--bw-onSurfaceVariant)" stroke-width="1" opacity="0.4"/>
+        <circle id="sunDot" cx="50" cy="14" r="5" fill="#E8A317"/>
+      </svg>
+      <div class="tile-times"><span>Lever <b id="tileSunrise">--:--</b></span><span>Coucher <b id="tileSunset">--:--</b></span></div>
+    </article>
+
+    <article class="tile">
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-moon"></use></svg> Lune</div>
+      <svg viewBox="0 0 100 62" style="width:82%;margin-top:4px" aria-hidden="true">
+        <path d="M6 58 A44 44 0 0 1 94 58" fill="none" stroke="var(--bw-onSurfaceVariant)" stroke-width="2" opacity="0.55"/>
+        <line x1="2" x2="98" y1="58" y2="58" stroke="var(--bw-onSurfaceVariant)" stroke-width="1" opacity="0.4"/>
+        <circle id="moonDot" cx="50" cy="14" r="5" fill="#B9CBE8"/>
+      </svg>
+      <div class="tile-sub" id="tileMoonText">—</div>
+    </article>
+
+  </section>
 
 </main>
 
@@ -315,7 +296,7 @@
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/weather-view.js?v=13"></script>
-<script src="js/app.js?v=13"></script>
+<script src="js/weather-view.js?v=14"></script>
+<script src="js/app.js?v=14"></script>
 </body>
 </html>

@@ -131,7 +131,7 @@ const app = (() => {
       `?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}` +
       "&current=temperature_2m,relative_humidity_2m,apparent_temperature," +
       "weather_code,is_day,pressure_msl,wind_speed_10m,uv_index,visibility," +
-      "precipitation,european_aqi" +
+      "precipitation,european_aqi,dew_point_2m,wind_gusts_10m" +
       "&hourly=temperature_2m,weather_code" +
       "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise," +
       "sunset,precipitation_sum,precipitation_probability_max,uv_index_max" +
@@ -205,6 +205,9 @@ const app = (() => {
       sunset: sunset ? sunset.slice(11, 16) : "--:--",
       moon: "Lune",
       wind: cur.wind_speed_10m != null ? Math.round(cur.wind_speed_10m) + " km/h" : "--",
+      windVal: cur.wind_speed_10m != null ? Math.round(cur.wind_speed_10m) : null,
+      gusts: cur.wind_gusts_10m != null ? Math.round(cur.wind_gusts_10m) : null,
+      dewPoint: cur.dew_point_2m != null ? Math.round(cur.dew_point_2m) : null,
       humidity: cur.relative_humidity_2m != null ? cur.relative_humidity_2m + "%" : "--",
       pressure: cur.pressure_msl != null ? cur.pressure_msl + " hPa" : "--",
       uv: cur.uv_index != null ? Math.round(cur.uv_index) : "--",
@@ -301,42 +304,86 @@ const app = (() => {
     // Quotidien : tendance intégrée (colonnes + courbes + pluie + nuit)
     renderDailyTrend(data.days);
 
-    // Précipitation
-    $("#precipValue").textContent = data.precip;
-    $("#precipDesc").textContent = "Précipitation totale du jour";
-
-    // AQI
-    const info = aqiInfo(data.aqi);
-    const offset = 238 - (238 * Math.min(data.aqi, 300)) / 300;
-    $("#aqiValue").textContent = data.aqi;
-    $("#aqiLevel").textContent = info.label;
-    $("#aqiBadge").textContent = "IQA " + data.aqi;
-    if (info.color === "transparent") {
-      $("#aqiBadge").style.background = "transparent";
-      $("#aqiBadge").style.color = "var(--bw-onSurface)";
-      $("#aqiBadge").style.border = "1px solid var(--bw-outline)";
-    } else {
-      $("#aqiBadge").style.background = info.color;
-      $("#aqiBadge").style.color = "#fff";
-      $("#aqiBadge").style.border = "none";
-    }
-    $("#aqiCircle").style.stroke = info.color === "transparent" ? "var(--bw-surfaceVariant)" : info.color;
-    $("#aqiCircle").style.strokeDashoffset = offset;
-    $("#aqiSubtitle").textContent = "Qualité de l'air • " + data.name;
-
     // Alerte
     $("#alertCard").style.display = "none";
 
-    // Astronomie
-    $("#astroSunrise").textContent = data.sunrise;
-    $("#astroSunset").textContent = data.sunset;
-    $("#moonText").textContent = data.moon;
+    // --- Tuiles météo -----------------------------------------------------
+    const CIRC = 283; // 2*pi*45 (jauges viewBox 100)
+    const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
 
-    // Détails
-    $("#detailPressure").textContent = data.pressure;
-    $("#detailVisibility").textContent = data.visibility;
-    $("#detailDewPoint").textContent = "--°";
-    $("#detailCloudCover").textContent = "--%";
+    // Précipitation
+    setText("tilePrecipVal", data.precip);
+    setText("tilePrecipSub", data.days[0] && data.days[0].precip != null ? "Total du jour " + data.days[0].precip + " mm" : "—");
+
+    // Humidité + point de rosée
+    setText("tileHumidityVal", data.humidity);
+    setText("tileDew", data.dewPoint != null ? data.dewPoint + "°" : "—°");
+
+    // Indice UV : valeur, pastilles de niveau, libellé
+    const uvNum = typeof data.uv === "number" ? data.uv : null;
+    setText("tileUvVal", uvNum != null ? uvNum : "—");
+    const uvLabel = uvNum == null ? "—" : uvNum <= 2 ? "Faible" : uvNum <= 5 ? "Modéré" : uvNum <= 7 ? "Élevé" : uvNum <= 10 ? "Très élevé" : "Extrême";
+    setText("tileUvLevel", uvLabel);
+    const uvDotsEl = document.getElementById("tileUvDots");
+    if (uvDotsEl) {
+      const uvCols = ["#00E59B", "#FFC302", "#FF712B", "#E52F35", "#99004C"];
+      const lit = uvNum == null ? 0 : uvNum <= 2 ? 1 : uvNum <= 5 ? 2 : uvNum <= 7 ? 3 : uvNum <= 10 ? 4 : 5;
+      uvDotsEl.innerHTML = uvCols.map((c, i) =>
+        `<span class="uv-dot" style="${i < lit ? "background:" + c : ""}"></span>`).join("");
+    }
+
+    // Vent + rafales
+    setText("tileWindVal", data.windVal != null ? data.windVal : "—");
+    if (data.gusts != null) setText("tileGust", "Rafales : " + data.gusts + " km/h");
+
+    // Visibilité
+    const visKm = data.visibility && data.visibility !== "--" ? parseFloat(String(data.visibility)) : null;
+    setText("tileVisVal", data.visibility && data.visibility !== "--" ? String(data.visibility).replace(" km", "") : "—");
+    setText("tileVisLevel", visKm == null ? "—" : visKm >= 10 ? "Bonne" : visKm >= 4 ? "Modérée" : visKm >= 1 ? "Faible" : "Très faible");
+
+    // Qualité de l'air : jauge circulaire colorée selon le niveau
+    const info = aqiInfo(data.aqi);
+    setText("tileAqiVal", data.aqi);
+    setText("tileAqiLevel", info.label);
+    const aqiArc = document.getElementById("tileAqiArc");
+    if (aqiArc) {
+      aqiArc.setAttribute("stroke", info.color === "transparent" ? "rgba(255,255,255,0.25)" : info.color);
+      aqiArc.setAttribute("stroke-dasharray", `${Math.round(CIRC * Math.min(data.aqi || 0, 300) / 300)} ${CIRC}`);
+    }
+
+    // Pression : jauge bleue 980-1050 hPa, valeur en atm
+    const hpa = data.pressure && data.pressure !== "--" ? parseFloat(String(data.pressure)) : null;
+    setText("tilePressureVal", hpa ? (hpa / 1013.25).toFixed(2).replace(".", ",") : "—");
+    setText("tilePressureSub", data.pressure);
+    const pArc = document.getElementById("tilePressureArc");
+    if (pArc && hpa) {
+      const frac = Math.max(0, Math.min(1, (hpa - 980) / 70));
+      pArc.setAttribute("stroke-dasharray", `${Math.round(CIRC * frac)} ${CIRC}`);
+    }
+
+    // Soleil : position du soleil sur son arc selon l'heure locale de la ville
+    setText("tileSunrise", data.sunrise);
+    setText("tileSunset", data.sunset);
+    const toMin = (s) => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+    const sr = toMin(data.sunrise), ss = toMin(data.sunset);
+    const nowDate = new Date();
+    const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+    const sunDot = document.getElementById("sunDot");
+    if (sunDot && sr != null && ss != null && ss > sr) {
+      const p = Math.max(0, Math.min(1, (nowMin - sr) / (ss - sr)));
+      const ang = Math.PI * (1 - p);
+      sunDot.setAttribute("cx", (50 + 44 * Math.cos(ang)).toFixed(1));
+      sunDot.setAttribute("cy", (58 - 44 * Math.sin(ang)).toFixed(1));
+    }
+    // Lune : phase + marqueur sur l'arc
+    setText("tileMoonText", data.moon);
+    const moonDot = document.getElementById("moonDot");
+    if (moonDot) {
+      const mp = ((nowDate.getDate() % 30) / 30);
+      const ang = Math.PI * (1 - mp);
+      moonDot.setAttribute("cx", (50 + 44 * Math.cos(ang)).toFixed(1));
+      moonDot.setAttribute("cy", (58 - 44 * Math.sin(ang)).toFixed(1));
+    }
   }
 
 
@@ -826,6 +873,21 @@ const app = (() => {
     });
   }
 
+  // Blobs festonnés des tuiles UV/Visibilité (polygone à créneaux, style Breezy)
+  function buildBlobs() {
+    document.querySelectorAll(".blob-poly").forEach((poly) => {
+      const pts = [];
+      const N = 36;
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2;
+        const r = i % 2 ? 45.5 : 50;
+        pts.push(`${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`);
+      }
+      poly.setAttribute("points", pts.join(" "));
+      poly.setAttribute("stroke-linejoin", "round");
+    });
+  }
+
   function toggleDrawer() {
     const drawer = $("#drawer");
     const overlay = $("#overlay");
@@ -981,6 +1043,7 @@ const app = (() => {
     render();
     renderDrawer();
 
+    buildBlobs();
     setupTrendHover();
     setupDailyChartHover();
     setupDetailChartHover();

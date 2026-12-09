@@ -312,6 +312,74 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
 .day-precip-row { display: flex; align-items: center; justify-content: center; gap: 3px; color: #6FA8E8; font-size: 13px; font-weight: 700; }
 .day-night-row { display: flex; justify-content: center; padding-top: 4px; }
 
+
+/* Tuiles météo (grille 2 colonnes ; rangée horizontale en grand écran) */
+.tiles-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 0 var(--margin-n) var(--margin-n) var(--margin-n);
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .tiles-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.tile {
+  aspect-ratio: 1 / 1;
+  border-radius: 28px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 14px;
+  text-align: center;
+  background: var(--bw-surface);
+  border: 1px solid var(--bw-outline);
+  box-shadow: 0 2px 8px var(--bw-shadow);
+}
+.tile-dark { background: #14151C; color: #FFFFFF; border: none; }
+.tile-circle { border-radius: 50%; }
+.tile-gold { background: linear-gradient(160deg, #C9A227, #8A6D1F); color: #FFFFFF; border: none; }
+.tile-blob { background: transparent; border: none; box-shadow: none; color: #FFFFFF; }
+.blob-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.blob-poly { fill: var(--blob, #14151C); }
+.tile > *:not(.blob-bg):not(.tile-gauge):not(.vent-blob) { position: relative; z-index: 1; }
+.tile-head { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; opacity: 0.92; color: inherit; }
+.tile-value { font-size: 44px; font-weight: 800; line-height: 1.08; }
+.tile-value small { font-size: 18px; font-weight: 600; opacity: 0.75; }
+.tile-sub { font-size: 14px; font-weight: 600; opacity: 0.75; }
+.dew-pill {
+  margin-top: 8px;
+  background: #E8C84A;
+  color: #3A2E05;
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.uv-dots { display: flex; gap: 6px; margin: 6px 0 2px; }
+.uv-dot { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,0.18); }
+.tile-gauge { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.vent-blob { position: absolute; right: -16%; top: 6%; width: 82%; opacity: 0.55; z-index: 0; }
+.pollen-dot { width: 18px; height: 18px; border-radius: 50%; background: #9AA0A6; display: inline-block; }
+.tile-times { display: flex; gap: 16px; font-size: 12px; font-weight: 600; opacity: 0.85; margin-top: 2px; }
+@media (min-width: 1024px) {
+  /* Grand écran : les tuiles se suivent à la queue leu leu (rangée horizontale) */
+  .tiles-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 18px;
+    scrollbar-width: thin;
+  }
+  .tiles-grid .tile { flex: 0 0 238px; width: 238px; }
+}
+
 .hidden { display: none !important; }
 
 /* Infobulle de guidage sur les graphiques (survol / clic) */
