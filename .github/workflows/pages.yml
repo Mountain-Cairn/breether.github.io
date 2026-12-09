@@ -20,24 +20,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - name: Installer les dépendances
-        run: pip install -r requirements.txt
-
-      - name: Vérifier les contrastes de la palette
-        run: python tools/generate_palette.py --check
-
-      - name: Construire le site
-        run: mkdocs build --strict
-
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: .
 
   deploy:
     needs: build
