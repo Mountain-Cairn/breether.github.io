@@ -681,10 +681,12 @@ const app = (() => {
     return "#4FA8C9";
   }
 
-  function drawHourlyChart(points, measure, highlightLabel) {
-    const svg = $("#detailChart");
+  function drawHourlyChart(points, measure, highlightLabel, svgEl) {
+    const svg = svgEl || $("#detailChart");
     if (!svg) return;
-    const W = 1000, H = 400, m = { top: 36, right: 40, bottom: 56, left: 64 };
+    const vb = String(svg.getAttribute("viewBox") || "").trim().split(/\s+/).map(Number);
+    const W = 1000, H = vb[3] > 0 ? vb[3] : 400;
+    const m = { top: H * 0.09, right: 40, bottom: H * 0.14, left: 64 };
     const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
     const series = points.map((p) => ({ p, v: measureValue(p, measure.key) })).filter((s) => isFinite(s.v));
     if (!series.length) { svg.innerHTML = ""; return; }
@@ -703,6 +705,13 @@ const app = (() => {
       if (i % 3 === 0) s += `<text x="${X(i)}" y="${H - m.bottom + 24}" text-anchor="middle" font-size="14" fill="var(--bw-onSurfaceVariant)">${p.label}</text>`;
     });
     const isTemp = measure.key === "temperature_2m";
+    if (isTemp && state.data?.days?.length) {
+      const dall = state.data.days;
+      const avgHi = dall.reduce((a, d) => a + (typeof d.hi === "number" ? d.hi : 0), 0) / dall.length;
+      const avgLo = dall.reduce((a, d) => a + (typeof d.lo === "number" ? d.lo : 0), 0) / dall.length;
+      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${Y(avgHi)}" y2="${Y(avgHi)}" stroke="rgba(160,170,190,0.5)" stroke-width="1" stroke-dasharray="5 4"/><text x="${m.left + 4}" y="${Y(avgHi) - 6}" font-size="13" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
+      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${Y(avgLo)}" y2="${Y(avgLo)}" stroke="rgba(160,170,190,0.5)" stroke-width="1" stroke-dasharray="5 4"/><text x="${m.left + 4}" y="${Y(avgLo) + 18}" font-size="13" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
+    }
     const ptOf = (s2) => ({ x: X(points.indexOf(s2.p)), y: Y(s2.v) });
     if (isTemp) {
       // Remplissage segmenté coloré par valeur (fidélité absolue)
@@ -731,8 +740,10 @@ const app = (() => {
     });
     s += `<g id="detailGuide" opacity="0" pointer-events="none"><line id="detailGuideLine" y1="${m.top}" y2="${H - m.bottom}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle id="detailGuideDot" r="7" fill="${measure.color}" stroke="var(--bw-surface)" stroke-width="2.5"/></g>`;
     svg.innerHTML = s;
-    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-    $("#detailChartCaption").textContent = `${measure.label} • min ${measure.fmt(Math.min(...vals))} • moy ${measure.fmt(avg)} • max ${measure.fmt(Math.max(...vals))}`;
+    if (!svgEl) {
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      $("#detailChartCaption").textContent = `${measure.label} • min ${measure.fmt(Math.min(...vals))} • moy ${measure.fmt(avg)} • max ${measure.fmt(Math.max(...vals))}`;
+    }
   }
 
   function fmtFr1(v) {
@@ -804,12 +815,13 @@ const app = (() => {
     }
 
     // Degré-jour de chauffe : base 18°C sur la moyenne du jour
+    // Degré-jour (formule générique EU, doc DAY_DETAILS.md) :
+    // moyenne (min+max)/2 ; <15 -> 18-moy (chauffe), >24 -> moy-21 (froid)
     const ddEl = $("#degreeDaysValue");
     if (ddEl) {
-      if (temps.length) {
-        const avgT = temps.reduce((a, b) => a + b, 0) / temps.length;
-        ddEl.textContent = fmtFr1(Math.max(0, 18 - avgT)) + " °C";
-      } else ddEl.textContent = "—";
+      const meanT = (typeof day.hi === "number" && typeof day.lo === "number") ? (day.hi + day.lo) / 2 : null;
+      const dd = meanT == null ? null : meanT < 15 ? 18 - meanT : meanT > 24 ? meanT - 21 : 0;
+      ddEl.textContent = dd != null ? fmtFr1(dd) + " °C" : "—";
     }
 
     // Probabilité de précipitation journée / nuit (max horaire)
@@ -818,6 +830,38 @@ const app = (() => {
     $("#sumPrecipDay").textContent = dayProbs.length ? Math.round(Math.max(...dayProbs)) + " %" : (day.precipProb != null ? Math.round(day.precipProb) + " %" : "— %");
     $("#sumPrecipNight").textContent = nightProbs.length ? Math.round(Math.max(...nightProbs)) + " %" : "— %";
 
+
+    // Sections empilées façon Breezy : une par mesure (résumé + graphique)
+    const extraKeys = ["wind_speed_10m", "relative_humidity_2m", "pressure_msl", "cloud_cover", "uv_index", "visibility"];
+    const extraBox = $("#detailExtraSections");
+    if (extraBox) {
+      extraBox.innerHTML = extraKeys.map((k) => {
+        const mm = MEASURES.find((x) => x.key === k);
+        if (!mm) return "";
+        return `<h3 class="detail-section-title">${mm.title}</h3>`
+          + `<div class="detail-precip-summary"><div class="sum-block"><div class="sum-label">Journée</div><div class="sum-value" id="pp-${k}-day">—</div></div>`
+          + `<div class="sum-block"><div class="sum-label">Nuit</div><div class="sum-value" id="pp-${k}-night">—</div></div></div>`
+          + `<div class="detail-chart-container"><svg class="detail-chart detail-chart-small" id="chart-${k}" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid meet"></svg></div>`;
+      }).join("");
+      extraKeys.forEach((k) => {
+        const mm = MEASURES.find((x) => x.key === k);
+        if (!mm) return;
+        const svgEl = document.getElementById("chart-" + k);
+        drawHourlyChart(points, mm, null, svgEl);
+        const dayVals = points.filter((p) => { const h = parseInt(p.label, 10); return h >= 6 && h < 19; }).map((p) => measureValue(p, k)).filter(isFinite);
+        const nightVals = points.filter((p) => { const h = parseInt(p.label, 10); return (h < 6 || h >= 19) && isFinite(measureValue(p, k)); }).map((p) => measureValue(p, k)).filter(isFinite);
+        const agg = (arr) => {
+          if (!arr.length) return "—";
+          const isMax = k === "wind_speed_10m" || k === "uv_index";
+          const v = isMax ? Math.max(...arr) : arr.reduce((a, b) => a + b, 0) / arr.length;
+          return mm.fmt(v);
+        };
+        const dEl = document.getElementById("pp-" + k + "-day");
+        const nEl = document.getElementById("pp-" + k + "-night");
+        if (dEl) dEl.textContent = agg(dayVals);
+        if (nEl) nEl.textContent = agg(nightVals);
+      });
+    }
 
     // Bouton violet : icône de la mesure courante
     updateMeasureFab();
@@ -1109,6 +1153,22 @@ const app = (() => {
     });
   }
 
+  // Horloge locale de la ville affichée (tuile Clock, doc HOMEPAGE.md)
+  function updateClock() {
+    const el = $("#tileClock");
+    if (!el) return;
+    const tz = state.data?.timezone || undefined;
+    try {
+      const fmt = new Intl.DateTimeFormat("fr-FR", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+      el.textContent = fmt.format(new Date());
+    } catch (e) {
+      const d = new Date();
+      el.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":");
+    }
+    const sub = $("#tileClockSub");
+    if (sub) sub.textContent = gmtLabel(tz) || (tz || "");
+  }
+
   function toggleDrawer() {
     const drawer = $("#drawer");
     const overlay = $("#overlay");
@@ -1266,6 +1326,15 @@ const app = (() => {
 
     buildBlobs();
     setupTrendHover();
+
+    // Toutes les tuiles sont tapables -> page détail de la mesure (doc Breezy)
+    const tileMeasures = ["precipitation", "relative_humidity_2m", "uv_index", "wind_speed_10m", "visibility", "__aqi", "__pollen", "pressure_msl", "sunshine_duration", "sunshine_duration", null];
+    document.querySelectorAll("#tilesGrid .tile").forEach((tile, i) => {
+      const mk = tileMeasures[i];
+      if (mk) tile.addEventListener("click", () => app.openDetailMeasure(mk));
+    });
+    updateClock();
+    setInterval(updateClock, 1000);
     setupDailyChartHover();
     setupDetailChartHover();
 

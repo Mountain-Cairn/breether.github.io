@@ -726,7 +726,7 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
   cursor: pointer;
   font-family: inherit;
 }
-.mode-pill.active { background: #D8CCF5; color: #4A3A8A; }
+.mode-pill.active { background: #A8C7FF; color: #001B3F; }
 .detail-caption { padding: 6px var(--margin-n) 0 var(--margin-n); color: var(--bw-onSurfaceVariant); font-size: 13px; font-weight: 500; }
 .degree-days { display: flex; gap: 10px; align-items: flex-start; padding: 16px var(--margin-n) 6px var(--margin-n); color: var(--bw-onSurface); }
 .degree-days .dd-title { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 6px; }
@@ -741,7 +741,7 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
   width: 64px;
   height: 64px;
   border-radius: 20px;
-  background: linear-gradient(145deg, #6D5BD0, #4A3A9A);
+  background: linear-gradient(145deg, #0E5A8A, #083F63);
   color: #FFFFFF;
   border: none;
   box-shadow: 0 8px 20px rgba(0,0,0,0.35);
@@ -751,7 +751,7 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
   cursor: pointer;
   z-index: 70;
 }
-.measure-fab.open { background: #D8CCF5; color: #4A3A8A; border-radius: 50%; }
+.measure-fab.open { background: #9ED3F5; color: #0B3D5C; border-radius: 50%; }
 .measure-fab svg { width: 28px; height: 28px; }
 .measure-menu {
   position: fixed;
@@ -771,7 +771,7 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
   display: flex;
   align-items: center;
   gap: 10px;
-  background: linear-gradient(145deg, #6D5BD0, #4A3A9A);
+  background: linear-gradient(145deg, #0E5A8A, #083F63);
   color: #FFFFFF;
   border: none;
   border-radius: 999px;
@@ -784,7 +784,7 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
   animation: pillIn 0.22s ease both;
   white-space: nowrap;
 }
-.measure-pill.active { background: #D8CCF5; color: #3B2A72; }
+.measure-pill.active { background: #9ED3F5; color: #0B3D5C; }
 .measure-pill svg { flex: none; }
 @keyframes pillIn {
   from { opacity: 0; transform: translateY(10px) scale(0.92); }
@@ -801,3 +801,14 @@ body.detail-open #weatherCanvas { display: none; }
 .instant-time { font-size: 15px; font-weight: 600; color: var(--bw-onSurfaceVariant); }
 .instant-value { font-size: 40px; font-weight: 800; color: var(--bw-onSurface); line-height: 1.2; }
 .instant-cond { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: var(--bw-onSurface); margin-top: 2px; }
+
+/* Tuiles tapables (doc Breezy : « All blocks can be tapped ») */
+.tile { cursor: pointer; }
+.app-footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--bw-onSurfaceVariant);
+  opacity: 0.8;
+  padding: 2px var(--margin-l) var(--margin-l) var(--margin-l);
+}
+.detail-chart-small { margin-top: 4px; }

@@ -278,7 +278,15 @@
       <div class="tile-sub" id="tileMoonText">—</div>
     </article>
 
+    <article class="tile tile-dark">
+      <div class="tile-head"><svg width="18" height="18"><use href="#ico-time"></use></svg> Heure locale</div>
+      <div class="tile-value" id="tileClock" style="font-size:34px">--:--:--</div>
+      <div class="tile-sub" id="tileClockSub">—</div>
+    </article>
+
   </section>
+
+  <div class="app-footer">Données météo : Open-Meteo — Breether, fork web de Breezy Weather</div>
 
 </main>
 
@@ -352,6 +360,8 @@
     </div>
   </div>
 
+
+  <div id="detailExtraSections"></div>
 
   <div class="measure-menu hidden" id="measureMenu"></div>
   <button class="measure-fab" id="measureFab" onclick="app.toggleMeasureMenu()" aria-label="Choisir une mesure"></button>
