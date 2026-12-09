@@ -289,3 +289,46 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
 .toolbar .nav-list, .toolbar .nav-close { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; color: var(--bw-onSurface); background: transparent; border: none; cursor: pointer; font-size: 24px; }
 .toolbar .nav-list:hover, .toolbar .nav-close:hover { background: var(--bw-surfaceVariant); }
 .toolbar .title { font-size: var(--fs-title); font-weight: 500; letter-spacing: 0.01em; color: var(--bw-onSurface); }
+
+/* ==========================================================================
+   MaterialWeatherView (canvas) — fond animé plein écran derrière l'UI
+   ========================================================================== */
+#weatherCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+body { background: transparent; }
+body > *:not(#weatherCanvas):not(.drawer):not(.overlay):not(.fab) { position: relative; z-index: 1; }
+.toolbar, .fab { z-index: 50; }
+.drawer { z-index: 100; }
+.overlay { z-index: 99; }
+.hero::before, .hero--clear-day::before, .hero--clear-night::before,
+.hero--cloudy::before, .hero--rain::before, .hero--thunder::before,
+.hero--snow::before, .hero--fog::before, .hero--haze::before,
+.hero--wind::before, .hero--sleet::before, .hero--hail::before,
+.hero--default::before { background: transparent; }
+.hero { background: transparent; }
+body.weather-dark-text .hero-content,
+body.weather-dark-text .toolbar .title,
+body.weather-dark-text .toolbar .nav-list,
+body.weather-dark-text .toolbar .nav-close { color: #FFFFFF; }
+body.weather-dark-text .quick-info-item { background: rgba(255,255,255,0.18); }
+body.weather-dark-text .quick-info-label { color: rgba(255,255,255,0.75); }
+body.weather-dark-text .quick-info-value { color: #FFFFFF; }
+
+/* Icônes Geometric : taille explicite + couleur par condition */
+.wicon { display: inline-block; vertical-align: middle; flex: none; }
+.wicon.clear { color: #B57E00; }
+.wicon.moon, .wicon.partly-night { color: #E3B705; }
+.wicon.cloudy { color: #7E94A8; }
+.wicon.partly { color: #E8A317; }
+.wicon.rain, .wicon.sleet { color: #3D7EC9; }
+.wicon.snow { color: #9DB8CC; }
+.wicon.thunder { color: #8A7CA8; }
+.wicon.fog { color: #9AA5B1; }
+.wicon.haze { color: #C9A86A; }
+.wicon.wind { color: #6271B7; }
+body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
+.hour-item .wicon, .daily-item .wicon { flex: none; }

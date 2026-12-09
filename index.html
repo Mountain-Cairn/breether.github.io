@@ -8,6 +8,8 @@
 </head>
 <body>
 
+<canvas id="weatherCanvas" aria-hidden="true"></canvas>
+
 <!-- ============================ ICÔNES SVG (Geometric — Breezy Weather) ============================ -->
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
   <symbol id="ico-list" viewBox="0 0 24 24">
@@ -92,12 +94,12 @@
 
 <!-- ============================ HERO ============================ -->
 <section class="hero" id="hero">
-  <div class="weather-elements" id="weatherElements"></div>
   <div class="hero-content">
     <div class="refresh" id="heroRefresh">
       <svg width="16" height="16"><use href="#ico-time"></use></svg>
       <span id="heroRefreshText">Mise à jour…</span>
     </div>
+    <div id="heroIcon"></div>
     <div class="city" id="heroCity">Chargement…</div>
     <div class="temp" id="heroTemp">—°</div>
     <div class="condition" id="heroCondition">—</div>
@@ -264,9 +266,10 @@
 
 <!-- ============================ FAB ============================ -->
 <button class="fab" id="fab" aria-label="Actualiser" onclick="app.refresh()">
-  <svg class="refresh-icon" width="24" height="24"><use href="#ico-refresh"></use></svg>
+  <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
+<script src="js/weather-view.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
