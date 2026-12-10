@@ -1370,7 +1370,7 @@ const app = (() => {
       }
       box.innerHTML = results.map((r, i) => {
         const sub = [r.admin1, r.country].filter((v, idx, a) => v && a.indexOf(v) === idx).join(", ");
-        return `<button type="button" class="search-result" onclick="app.selectSearchedCity(${i})"><span class="name">${escapeHtml(r.name)}</span><span class="sub">${escapeHtml(sub)}</span></button>`;
+        return `<button type="button" class="search-result" data-select-index="${i}"><span class="name">${escapeHtml(r.name)}</span><span class="sub">${escapeHtml(sub)}</span></button>`;
       }).join("");
     } catch (err) {
       if (seq !== state.searchSeq) return;
@@ -1409,7 +1409,7 @@ const app = (() => {
     document.body.classList.add("welcome-leaving");
     setTimeout(() => {
       const w = $("#welcome");
-      if (w) w.classList.add("hidden");
+      if (w) { w.classList.add("hidden"); w.style.display = "none"; }
       document.body.classList.remove("welcome-active", "welcome-leaving");
     }, 650);
   }
@@ -1422,9 +1422,23 @@ const app = (() => {
     fab.classList.remove("refreshing");
   }
 
+  function setupResultDelegation() {
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-select-index]");
+      if (!btn) return;
+      e.preventDefault();
+      selectSearchedCity(Number(btn.getAttribute("data-select-index")));
+    });
+  }
+
   function init() {
     loadTheme();
-    if (!cityByKey(state.cityKey)) document.body.classList.add("welcome-active");
+    if (!cityByKey(state.cityKey)) {
+      document.body.classList.add("welcome-active");
+    } else {
+      const w0 = $("#welcome");
+      if (w0) w0.classList.add("hidden");
+    }
     render();
     renderDrawer();
 
@@ -1439,6 +1453,7 @@ const app = (() => {
     }
 
     buildBlobs();
+    setupResultDelegation();
     setupTrendHover();
     setupDetailSwipe();
 

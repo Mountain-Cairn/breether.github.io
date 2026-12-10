@@ -999,6 +999,8 @@ body.radar-open #weatherCanvas { display: none; }
   overflow-y: auto;
 }
 body.welcome-active { overflow: hidden; }
+/* Sans ville sélectionnée, la bienvenue ne doit jamais couvrir l'écran */
+body:not(.welcome-active) #welcome { display: none; }
 .welcome-inner {
   display: flex;
   flex-direction: column;

@@ -227,6 +227,8 @@ const BreetherRadar = (() => {
   }
 
   function init() {
+    const card = document.getElementById("radarCard");
+    if (card) card.addEventListener("click", () => open());
     setupPan();
     const slider = document.getElementById("radarSlider");
     if (slider) slider.addEventListener("input", () => setFrame(Number(slider.value)));
