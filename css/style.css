@@ -476,6 +476,7 @@ body.weather-dark-text .quick-info-value { color: #FFFFFF; }
 .wicon.haze { color: #C9A86A; }
 .wicon.wind { color: #6271B7; }
 body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
+.weather-png { object-fit: contain; vertical-align: middle; }
 .hour-item .wicon, .daily-item .wicon { flex: none; }
 
 /* ==========================================================================

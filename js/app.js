@@ -264,8 +264,29 @@ const app = (() => {
     return GEOMETRIC_PATHS[cond] ? cond : "cloudy";
   }
 
+  // Icônes météo d'origine Breezy Weather (PNG du commit 6a6fc07, dossier drawable)
+  const PNG_ICONS = {
+    clear: "weather_clear_day",
+    moon: "weather_clear_night",
+    partly: "weather_partly_cloudy_day",
+    "partly-night": "weather_partly_cloudy_night",
+    cloudy: "weather_cloudy",
+    rain: "weather_rain",
+    thunder: "weather_thunderstorm",
+    snow: "weather_snow",
+    sleet: "weather_sleet",
+    fog: "weather_fog",
+    haze: "weather_haze",
+    wind: "weather_wind",
+    hail: "weather_hail",
+  };
+
   function renderIcon(klass, size = 24) {
     const key = GEOMETRIC_PATHS[klass] ? klass : "cloudy";
+    const file = PNG_ICONS[key];
+    if (file) {
+      return `<img class="wicon ${key} weather-png" src="assets/icons/${file}.png" width="${size}" height="${size}" alt="" loading="lazy">`;
+    }
     return '<svg class="wicon ' + key + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + GEOMETRIC_PATHS[key] + '" fill="currentColor"/></svg>';
   }
 
