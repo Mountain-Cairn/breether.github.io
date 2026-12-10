@@ -9,14 +9,23 @@ const app = (() => {
   const CITY_KEY = "breether-city";
   const CUSTOM_CITY_KEY = "breether-custom-city";
 
-  const CITIES = [
-    { key: "paris", name: "Paris", country: "France", lat: 48.8566, lon: 2.3522 },
-    { key: "lyon", name: "Lyon", country: "France", lat: 45.7640, lon: 4.8357 },
-    { key: "marseille", name: "Marseille", country: "France", lat: 43.2965, lon: 5.3698 },
-    { key: "london", name: "Londres", country: "Royaume-Uni", lat: 51.5074, lon: -0.1278 },
-    { key: "newyork", name: "New York", country: "États-Unis", lat: 40.7128, lon: -74.0060 },
-    { key: "tokyo", name: "Tokyo", country: "Japon", lat: 35.6762, lon: 139.6503 },
-  ];
+  // Aucune ville préchoisie : seules les villes cherchées (historique) existent.
+  const CITIES = [];
+  const HISTORY_KEY = "breether-city-history";
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveHistory() {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyCities)); } catch (e) {}
+  }
 
   const WEATHER_CODE_MAP = {
     0: "clear", 1: "partly", 2: "partly", 3: "cloudy",
@@ -73,6 +82,11 @@ const app = (() => {
   }
 
   let customCity = loadCustomCity();
+  let historyCities = loadHistory();
+  if (customCity && !historyCities.some((c) => Math.abs(c.lat - customCity.lat) < 0.0001 && Math.abs(c.lon - customCity.lon) < 0.0001)) {
+    historyCities.unshift(customCity);
+    saveHistory();
+  }
 
   let state = {
     cityKey: localStorage.getItem(CITY_KEY) || "paris",
@@ -83,7 +97,7 @@ const app = (() => {
     searchResults: [],
     searchSeq: 0,
   };
-  if (state.cityKey === "custom" && !customCity) state.cityKey = "paris";
+  if (!cityByKey(state.cityKey) && customCity) state.cityKey = "custom";
 
   function loadTheme() {
     const saved = localStorage.getItem(THEME_KEY);
@@ -105,12 +119,11 @@ const app = (() => {
 
   function cityByKey(key) {
     if (key === "custom" && customCity) return customCity;
-    return CITIES.find((c) => c.key === key) || CITIES[0];
+    return historyCities.find((c) => c.key === key) || CITIES.find((c) => c.key === key) || null;
   }
 
   function allCities() {
-    const list = customCity ? [customCity] : [];
-    return list.concat(CITIES);
+    return historyCities.slice();
   }
 
   function cityLabel(c) {
@@ -292,6 +305,7 @@ const app = (() => {
 
   async function render() {
     const city = cityByKey(state.cityKey);
+    if (!city) return;
     state.loading = true;
     let data;
     try {
@@ -517,9 +531,9 @@ const app = (() => {
     const innerW = days.length * colW;
     const Y = trendScale(days.flatMap((d) => [d.hi, d.lo]), chartH);
     const dVals = days.flatMap((d) => [d.hi, d.lo]).filter((v) => typeof v === "number");
-    const line = (key) => days.map((d, i) => `${i * colW + colW / 2},${Y(d[key]).toFixed(1)}`).join(" ");
-    const band = days.map((d, i) => `${i * colW + colW / 2},${Y(d.hi).toFixed(1)}`).join(" ")
-      + " " + days.map((d, i) => `${(days.length - 1 - i) * colW + colW / 2},${Y(days[days.length - 1 - i].lo).toFixed(1)}`).join(" ");
+    const line = (key) => days.map((d, i) => ({ d, i })).filter((x) => typeof x.d[key] === "number").map((x) => `${x.i * colW + colW / 2},${Y(x.d[key]).toFixed(1)}`).join(" ");
+    const band = days.map((d, i) => ({ d, i })).filter((x) => typeof x.d.hi === "number" && typeof x.d.lo === "number").map((x) => `${x.i * colW + colW / 2},${Y(x.d.hi).toFixed(1)}`).join(" ")
+      + " " + days.map((d, i) => ({ d, i })).filter((x) => typeof x.d.lo === "number").map((x) => `${(days.length - 1 - x.i) * colW + colW / 2},${Y(x.d.lo).toFixed(1)}`).join(" ");
     const avgHi = days.reduce((a, d) => a + (typeof d.hi === "number" ? d.hi : 0), 0) / days.length;
     const avgLo = days.reduce((a, d) => a + (typeof d.lo === "number" ? d.lo : 0), 0) / days.length;
     let svg = `<svg class="trend-svg" style="top:${headH}px" width="${innerW}" height="${chartH}" viewBox="0 0 ${innerW} ${chartH}" aria-hidden="true">`;
@@ -540,6 +554,7 @@ const app = (() => {
     svg += `<polyline points="${line("lo")}" fill="none" stroke="#93A5BC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
     days.forEach((d, i) => {
       const x = i * colW + colW / 2;
+      if (typeof d.hi !== "number" || typeof d.lo !== "number") return;
       svg += `<text x="${x}" y="${Y(d.hi) - 8}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${d.hi}°</text>`;
       svg += `<text x="${x}" y="${Math.min(Y(d.lo) + 18, chartH - 4)}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${d.lo}°</text>`;
     });
@@ -1317,17 +1332,19 @@ const app = (() => {
   }
 
   async function selectCity(key) {
+    if (!cityByKey(key)) return;
     state.cityKey = key;
     localStorage.setItem(CITY_KEY, key);
     closeDrawer();
+    dismissWelcome();
     await render();
     renderDrawer();
   }
 
   // --- Recherche de villes (géocodage Open-Meteo) -------------------------
-  async function searchCities(query) {
+  async function searchCities(query, boxEl) {
     const q = query.trim();
-    const box = $("#searchResults");
+    const box = boxEl || $("#searchResults");
     if (!box) return;
     if (q.length < 2) { box.innerHTML = ""; state.searchResults = []; return; }
     const seq = ++state.searchSeq;
@@ -1364,17 +1381,33 @@ const app = (() => {
   async function selectSearchedCity(index) {
     const r = state.searchResults[index];
     if (!r) return;
-    customCity = { key: "custom", name: r.name, country: r.country, lat: r.lat, lon: r.lon };
-    localStorage.setItem(CUSTOM_CITY_KEY, JSON.stringify(customCity));
-    state.cityKey = "custom";
-    localStorage.setItem(CITY_KEY, "custom");
-    const input = $("#citySearch");
-    if (input) input.value = "";
-    const box = $("#searchResults");
-    if (box) box.innerHTML = "";
+    const entry = { key: "c" + Date.now(), name: r.name, country: r.country, lat: r.lat, lon: r.lon };
+    customCity = entry;
+    localStorage.setItem(CUSTOM_CITY_KEY, JSON.stringify(entry));
+    historyCities = historyCities.filter((c) => !(Math.abs(c.lat - r.lat) < 0.0001 && Math.abs(c.lon - r.lon) < 0.0001));
+    historyCities.unshift(entry);
+    historyCities = historyCities.slice(0, 8);
+    saveHistory();
+    state.cityKey = entry.key;
+    localStorage.setItem(CITY_KEY, entry.key);
+    ["#citySearch", "#welcomeSearch"].forEach((sel) => { const el = $(sel); if (el) el.value = ""; });
+    ["#searchResults", "#welcomeResults"].forEach((sel) => { const el = $(sel); if (el) el.innerHTML = ""; });
     closeDrawer();
+    dismissWelcome();
     await render();
     renderDrawer();
+  }
+
+  // Sortie de la page de bienvenue : glissement (mobile) ou rétraction en
+  // tiroir (grand écran, l'overlay se replie sur le tiroir permanent).
+  function dismissWelcome() {
+    if (!document.body.classList.contains("welcome-active")) return;
+    document.body.classList.add("welcome-leaving");
+    setTimeout(() => {
+      const w = $("#welcome");
+      if (w) w.classList.add("hidden");
+      document.body.classList.remove("welcome-active", "welcome-leaving");
+    }, 650);
   }
 
   async function refresh() {
@@ -1387,8 +1420,19 @@ const app = (() => {
 
   function init() {
     loadTheme();
+    if (!cityByKey(state.cityKey)) document.body.classList.add("welcome-active");
     render();
     renderDrawer();
+
+    const welcomeInput = $("#welcomeSearch");
+    if (welcomeInput) {
+      let welcomeTimer = null;
+      welcomeInput.addEventListener("input", () => {
+        clearTimeout(welcomeTimer);
+        const q = welcomeInput.value;
+        welcomeTimer = setTimeout(() => searchCities(q, $("#welcomeResults")), 300);
+      });
+    }
 
     buildBlobs();
     setupTrendHover();

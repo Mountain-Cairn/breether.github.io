@@ -21,7 +21,7 @@ const BreetherRadar = (() => {
   function fetchFrames() {
     if (frames.length) return Promise.resolve();
     if (framesPromise) return framesPromise;
-    framesPromise = fetch("https://api.rainviewer.com/public/weather-maps.json")
+    return framesPromise = fetch("https://api.rainviewer.com/public/weather-maps.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
       .then((json) => {
         const radar = json?.radar || {};
