@@ -595,7 +595,7 @@ const app = (() => {
           tip.innerHTML = `<div class="tt-title">${h.dateIso || ""} ${h.time}</div>`
             + `<div class="tt-cond">${renderIcon(iconKeyFor(h.icon, isDayH), 20)} ${escapeHtml(cityConditionLabel(h.icon))}</div>`
             + `<div class="tt-meta">${h.temp}°</div>`;
-          placeTooltipFixed(tip, e.clientX, e.clientY, -14);
+          tip.classList.remove("visible");
         } else {
           colW = TREND.dayColW;
           idx = Math.max(0, Math.min(data.days.length - 1, Math.floor(xIn / colW)));
@@ -614,7 +614,7 @@ const app = (() => {
           tip.innerHTML = `<div class="tt-title">${escapeHtml(d.day)} ${d.iso ? d.iso.slice(8, 10) + "/" + d.iso.slice(5, 7) : ""}</div>`
             + `<div class="tt-cond">${renderIcon(iconKeyFor(d.icon, true), 20)} ${escapeHtml(d.condition)}</div>`
             + `<div class="tt-meta">Max ${d.hi}° • Min ${d.lo}°${d.precipProb != null && d.precipProb > 0 ? " • Pluie " + Math.round(d.precipProb) + " %" : ""}</div>`;
-          placeTooltipFixed(tip, e.clientX, e.clientY, -14);
+          tip.classList.remove("visible");
         }
       };
       box.addEventListener("pointermove", move);

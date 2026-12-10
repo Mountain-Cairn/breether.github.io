@@ -447,7 +447,7 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
   pointer-events: none;
 }
 body { background: transparent; }
-body > *:not(#weatherCanvas):not(.drawer):not(.overlay):not(.fab) { position: relative; z-index: 1; }
+body > *:not(#weatherCanvas):not(#view-radar):not(.drawer):not(.overlay):not(.fab) { position: relative; z-index: 1; }
 .toolbar, .fab { z-index: 50; }
 .drawer { z-index: 100; }
 .overlay { z-index: 99; }
