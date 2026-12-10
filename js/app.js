@@ -444,14 +444,14 @@ const app = (() => {
   // courbe dessinée derrière, dans les zones horaires/quotidiennes.
   // ==========================================================================
   const TREND = {
-    hourColW: 74, hourHeadH: 94, hourChartH: 98,
-    dayColW: 84, dayHeadH: 112, dayChartH: 126, dayPrecipH: 28, dayNightH: 44,
+    hourColW: 74, hourHeadH: 94, hourChartH: 114,
+    dayColW: 84, dayHeadH: 112, dayChartH: 140, dayPrecipH: 28, dayNightH: 44,
   };
 
   function trendScale(values, chartH) {
     const nums = values.filter((v) => typeof v === "number");
     let vmin = Math.min(...nums), vmax = Math.max(...nums);
-    const pad = Math.max(1.2, (vmax - vmin) * 0.22);
+    const pad = Math.max(2.2, (vmax - vmin) * 0.25);
     vmin -= pad; vmax += pad;
     return (v) => chartH - 12 - ((v - vmin) / (vmax - vmin)) * (chartH - 34);
   }
@@ -468,6 +468,7 @@ const app = (() => {
     const availW = box.clientWidth || 0;
     const colW = Math.max(minColW, availW > 0 ? Math.floor(availW / hours.length) : minColW);
     const innerW = hours.length * colW;
+    const hVals = hours.map((h) => h.temp).filter((v) => typeof v === "number");
     const Y = trendScale(hours.map((h) => h.temp), chartH);
     const pts = hours.map((h, i) => `${i * colW + colW / 2},${Y(h.temp).toFixed(1)}`).join(" ");
     const avg = hours.reduce((a, h) => a + (typeof h.temp === "number" ? h.temp : 0), 0) / hours.length;
@@ -479,10 +480,14 @@ const app = (() => {
     });
     svg += `<line x1="0" x2="${innerW}" y1="${ny}" y2="${ny}" stroke="rgba(140,155,180,0.45)" stroke-width="1" stroke-dasharray="5 4"/>`;
     svg += `<text x="${innerW - 8}" y="${ny - 6}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
+    if (hVals.length) {
+      svg += `<text x="6" y="15" font-size="12" font-weight="700" style="fill:var(--bw-onSurfaceVariant)">${Math.max(...hVals)}°</text>`;
+      svg += `<text x="6" y="${chartH - 6}" font-size="12" font-weight="700" style="fill:var(--bw-onSurfaceVariant)">${Math.min(...hVals)}°</text>`;
+    }
     svg += `<polyline points="${pts}" fill="none" stroke="#6E8CAE" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
     hours.forEach((h, i) => {
       const x = i * colW + colW / 2;
-      svg += `<text x="${x}" y="${Y(h.temp) + 20}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${h.temp}°</text>`;
+      svg += `<text x="${x}" y="${Math.min(Y(h.temp) + 20, chartH - 4)}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${h.temp}°</text>`;
     });
     svg += `<g class="trend-guide" opacity="0" pointer-events="none"><line class="g-line" y1="0" y2="${chartH}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle class="g-dot" r="6" fill="#93A5BC" stroke="var(--bw-surface)" stroke-width="2"/></g>`;
     svg += `</svg>`;
@@ -510,6 +515,7 @@ const app = (() => {
     const colW = Math.max(minColW, availW2 > 0 ? Math.floor(availW2 / days.length) : minColW);
     const innerW = days.length * colW;
     const Y = trendScale(days.flatMap((d) => [d.hi, d.lo]), chartH);
+    const dVals = days.flatMap((d) => [d.hi, d.lo]).filter((v) => typeof v === "number");
     const line = (key) => days.map((d, i) => `${i * colW + colW / 2},${Y(d[key]).toFixed(1)}`).join(" ");
     const band = days.map((d, i) => `${i * colW + colW / 2},${Y(d.hi).toFixed(1)}`).join(" ")
       + " " + days.map((d, i) => `${(days.length - 1 - i) * colW + colW / 2},${Y(days[days.length - 1 - i].lo).toFixed(1)}`).join(" ");
@@ -524,13 +530,17 @@ const app = (() => {
     svg += `<line x1="0" x2="${innerW}" y1="${Y(avgLo)}" y2="${Y(avgLo)}" stroke="rgba(140,155,180,0.45)" stroke-width="1" stroke-dasharray="5 4"/>`;
     svg += `<text x="${innerW - 8}" y="${Y(avgHi) - 6}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
     svg += `<text x="${innerW - 8}" y="${Y(avgLo) + 16}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
+    if (dVals.length) {
+      svg += `<text x="6" y="15" font-size="12" font-weight="700" style="fill:var(--bw-onSurfaceVariant)">${Math.max(...dVals)}°</text>`;
+      svg += `<text x="6" y="${chartH - 6}" font-size="12" font-weight="700" style="fill:var(--bw-onSurfaceVariant)">${Math.min(...dVals)}°</text>`;
+    }
     svg += `<polygon points="${band}" fill="rgba(120,140,170,0.18)"/>`;
     svg += `<polyline points="${line("hi")}" fill="none" stroke="#93A5BC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
     svg += `<polyline points="${line("lo")}" fill="none" stroke="#93A5BC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
     days.forEach((d, i) => {
       const x = i * colW + colW / 2;
       svg += `<text x="${x}" y="${Y(d.hi) - 8}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${d.hi}°</text>`;
-      svg += `<text x="${x}" y="${Y(d.lo) + 18}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${d.lo}°</text>`;
+      svg += `<text x="${x}" y="${Math.min(Y(d.lo) + 18, chartH - 4)}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${d.lo}°</text>`;
     });
     svg += `<g class="trend-guide" opacity="0" pointer-events="none"><line class="g-line" y1="0" y2="${chartH}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle class="g-hi" r="6" fill="#93A5BC" stroke="var(--bw-surface)" stroke-width="2"/><circle class="g-lo" r="6" fill="#93A5BC" stroke="var(--bw-surface)" stroke-width="2"/></g>`;
     svg += `</svg>`;
@@ -584,7 +594,7 @@ const app = (() => {
           tip.innerHTML = `<div class="tt-title">${h.dateIso || ""} ${h.time}</div>`
             + `<div class="tt-cond">${renderIcon(iconKeyFor(h.icon, isDayH), 20)} ${escapeHtml(cityConditionLabel(h.icon))}</div>`
             + `<div class="tt-meta">${h.temp}°</div>`;
-          placeTooltip(tip, box.closest(".card") || box, e.clientX, e.clientY, -14);
+          placeTooltipFixed(tip, e.clientX, e.clientY, -14);
         } else {
           colW = TREND.dayColW;
           idx = Math.max(0, Math.min(data.days.length - 1, Math.floor(xIn / colW)));
@@ -603,7 +613,7 @@ const app = (() => {
           tip.innerHTML = `<div class="tt-title">${escapeHtml(d.day)} ${d.iso ? d.iso.slice(8, 10) + "/" + d.iso.slice(5, 7) : ""}</div>`
             + `<div class="tt-cond">${renderIcon(iconKeyFor(d.icon, true), 20)} ${escapeHtml(d.condition)}</div>`
             + `<div class="tt-meta">Max ${d.hi}° • Min ${d.lo}°${d.precipProb != null && d.precipProb > 0 ? " • Pluie " + Math.round(d.precipProb) + " %" : ""}</div>`;
-          placeTooltip(tip, box.closest(".card") || box, e.clientX, e.clientY, -14);
+          placeTooltipFixed(tip, e.clientX, e.clientY, -14);
         }
       };
       box.addEventListener("pointermove", move);
@@ -1045,6 +1055,15 @@ const app = (() => {
     const x = Math.max(80, Math.min(clientX - wrap.left, wrap.width - 80));
     tip.style.left = x + "px";
     tip.style.top = (clientY - wrap.top + (dy || 0)) + "px";
+    tip.classList.add("visible");
+  }
+
+  // Infobulle en position fixe : jamais tronquée par l'overflow de la carte
+  function placeTooltipFixed(tip, clientX, clientY, dy) {
+    tip.style.position = "fixed";
+    tip.style.left = Math.max(70, Math.min(clientX, window.innerWidth - 70)) + "px";
+    tip.style.top = (clientY + (dy || 0)) + "px";
+    tip.style.zIndex = "90";
     tip.classList.add("visible");
   }
 
