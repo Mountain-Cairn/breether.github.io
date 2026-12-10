@@ -230,7 +230,7 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
   border: 1px solid var(--bw-outline);
   background: var(--bw-surfaceVariant);
   color: var(--bw-onSurface);
-  font-size: 15px;
+  font-size: 16px;
   font-family: inherit;
   outline: none;
 }
@@ -487,7 +487,7 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
 @media (min-width: 1024px) {
   .drawer { width: 300px; max-width: 300px; transform: none !important; }
   .overlay { display: none !important; }
-  .toolbar, .hero, .cards-stack, #view-detail { margin-left: 300px; }
+  .toolbar, .hero, .cards-stack, #view-detail { margin-left: 300px; max-width: 920px; }
   .toolbar .nav-list { display: none; }
 }
 

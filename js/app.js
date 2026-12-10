@@ -662,16 +662,16 @@ const app = (() => {
   // Page détail : graphiques heure par heure d'un jour choisi
   // ==========================================================================
   const MEASURES = [
-    { key: "temperature_2m", label: "Température", title: "Conditions", icon: "ico-thermo", unit: "°C", color: "#4FA8C9", fmt: (v) => Math.round(v) + "°" },
-    { key: "wind_speed_10m", label: "Vent", title: "Vent", icon: "ico-wind", unit: "km/h", color: "#3D7EC9", fmt: (v) => Math.round(v) + " km/h" },
-    { key: "__aqi", label: "Qualité de l'air", title: "Qualité de l'air", icon: "ico-grid", unit: "", color: "#E8A317", fmt: (v) => String(v) },
-    { key: "__pollen", label: "Pollen", title: "Pollen", icon: "ico-allergy", unit: "", color: "#9AA0A6", fmt: (v) => String(v) },
-    { key: "uv_index", label: "Indice UV", title: "Indice UV", icon: "ico-clear", unit: "", color: "#E8A317", fmt: (v) => (Math.round(v * 10) / 10) + "" },
-    { key: "precipitation", label: "Précipitation", title: "Précipitation", icon: "ico-rain", unit: "mm", color: "#3D7EC9", fmt: (v) => (Math.round(v * 10) / 10) + " mm" },
-    { key: "relative_humidity_2m", label: "Humidité", title: "Humidité", icon: "ico-humidity", unit: "%", color: "#4CAF50", fmt: (v) => Math.round(v) + " %" },
-    { key: "pressure_msl", label: "Pression", title: "Pression", icon: "ico-gauge", unit: "hPa", color: "#7986CB", fmt: (v) => Math.round(v) + " hPa" },
-    { key: "cloud_cover", label: "Couverture nuageuse", title: "Couverture nuageuse", icon: "ico-cloudy", unit: "%", color: "#7E94A8", fmt: (v) => Math.round(v) + " %" },
-    { key: "visibility", label: "Visibilité", title: "Visibilité", icon: "ico-eye", unit: "km", color: "#B5892E", fmt: (v) => (Math.round(v / 100) / 10) + " km" },
+    { key: "temperature_2m", label: "Température", title: "Conditions", icon: "ico-menu-device_thermostat", unit: "°C", color: "#4FA8C9", fmt: (v) => Math.round(v) + "°" },
+    { key: "wind_speed_10m", label: "Vent", title: "Vent", icon: "ico-menu-wind", unit: "km/h", color: "#3D7EC9", fmt: (v) => Math.round(v) + " km/h" },
+    { key: "__aqi", label: "Qualité de l'air", title: "Qualité de l'air", icon: "ico-haze", unit: "", color: "#E8A317", fmt: (v) => String(v) },
+    { key: "__pollen", label: "Pollen", title: "Pollen", icon: "ico-menu-allergy", unit: "", color: "#9AA0A6", fmt: (v) => String(v) },
+    { key: "uv_index", label: "Indice UV", title: "Indice UV", icon: "ico-menu-uv", unit: "", color: "#E8A317", fmt: (v) => (Math.round(v * 10) / 10) + "" },
+    { key: "precipitation", label: "Précipitation", title: "Précipitation", icon: "ico-menu-precipitation", unit: "mm", color: "#3D7EC9", fmt: (v) => (Math.round(v * 10) / 10) + " mm" },
+    { key: "relative_humidity_2m", label: "Humidité", title: "Humidité", icon: "ico-menu-humidity_percentage", unit: "%", color: "#4CAF50", fmt: (v) => Math.round(v) + " %" },
+    { key: "pressure_msl", label: "Pression", title: "Pression", icon: "ico-menu-gauge", unit: "hPa", color: "#7986CB", fmt: (v) => Math.round(v) + " hPa" },
+    { key: "cloud_cover", label: "Couverture nuageuse", title: "Couverture nuageuse", icon: "ico-menu-cloud", unit: "%", color: "#7E94A8", fmt: (v) => Math.round(v) + " %" },
+    { key: "visibility", label: "Visibilité", title: "Visibilité", icon: "ico-menu-eye", unit: "km", color: "#B5892E", fmt: (v) => (Math.round(v / 100) / 10) + " km" },
     { key: "sunshine_duration", label: "Soleil & lune", title: "Soleil & lune", icon: "ico-moon", unit: "h", color: "#E8A317", fmt: (v) => (Math.round(v / 360) / 10) + " h" },
   ];
 
@@ -886,38 +886,6 @@ const app = (() => {
     $("#sumPrecipNight").textContent = nightProbs.length ? Math.round(Math.max(...nightProbs)) + " %" : "— %";
 
 
-    // Sections empilées façon Breezy : une par mesure (résumé + graphique)
-    const extraKeys = ["wind_speed_10m", "relative_humidity_2m", "pressure_msl", "cloud_cover", "uv_index", "visibility"];
-    const extraBox = $("#detailExtraSections");
-    if (extraBox) {
-      extraBox.innerHTML = extraKeys.map((k) => {
-        const mm = MEASURES.find((x) => x.key === k);
-        if (!mm) return "";
-        return `<h3 class="detail-section-title">${mm.title}</h3>`
-          + `<div class="detail-precip-summary"><div class="sum-block"><div class="sum-label">Journée</div><div class="sum-value" id="pp-${k}-day">—</div></div>`
-          + `<div class="sum-block"><div class="sum-label">Nuit</div><div class="sum-value" id="pp-${k}-night">—</div></div></div>`
-          + `<div class="detail-chart-container"><svg class="detail-chart detail-chart-small" id="chart-${k}" viewBox="0 0 1000 260" preserveAspectRatio="xMidYMid meet"></svg></div>`;
-      }).join("");
-      extraKeys.forEach((k) => {
-        const mm = MEASURES.find((x) => x.key === k);
-        if (!mm) return;
-        const svgEl = document.getElementById("chart-" + k);
-        drawHourlyChart(points, mm, null, svgEl);
-        const dayVals = points.filter((p) => { const h = parseInt(p.label, 10); return h >= 6 && h < 19; }).map((p) => measureValue(p, k)).filter(isFinite);
-        const nightVals = points.filter((p) => { const h = parseInt(p.label, 10); return (h < 6 || h >= 19) && isFinite(measureValue(p, k)); }).map((p) => measureValue(p, k)).filter(isFinite);
-        const agg = (arr) => {
-          if (!arr.length) return "—";
-          const isMax = k === "wind_speed_10m" || k === "uv_index";
-          const v = isMax ? Math.max(...arr) : arr.reduce((a, b) => a + b, 0) / arr.length;
-          return mm.fmt(v);
-        };
-        const dEl = document.getElementById("pp-" + k + "-day");
-        const nEl = document.getElementById("pp-" + k + "-night");
-        if (dEl) dEl.textContent = agg(dayVals);
-        if (nEl) nEl.textContent = agg(nightVals);
-      });
-    }
-
     // Bouton violet : icône de la mesure courante
     updateMeasureFab();
     syncDetailInstant();
@@ -941,10 +909,22 @@ const app = (() => {
     }
   }
 
+  // Comme l'officiel (toDetailScreenList) : le menu ne propose que les
+  // mesures réellement disponibles dans les données chargées.
+  function availableMeasures() {
+    const full = state.data?.hourlyFull;
+    return MEASURES.filter((mm) => {
+      if (mm.key.startsWith("__")) return false;
+      if (mm.key === "temperature_2m") return true;
+      if (full) return Array.isArray(full[mm.key]);
+      return true;
+    });
+  }
+
   function renderMeasureMenu() {
     const menu = $("#measureMenu");
     if (!menu) return;
-    menu.innerHTML = MEASURES.map((mm, i) => {
+    menu.innerHTML = availableMeasures().map((mm, i) => {
       const active = mm.key === (state.detailMeasure || "temperature_2m") ? "active" : "";
       return `<button type="button" class="measure-pill ${active}" style="margin-right:${i * 5}px;animation-delay:${i * 35}ms" onclick="app.setMeasure('${mm.key}')">${measureIconSvg(mm.icon || "ico-thermo", 20)}<span>${mm.title || mm.label}</span></button>`;
     }).join("");
@@ -1233,6 +1213,27 @@ const app = (() => {
     if (sub) sub.textContent = gmtLabel(tz) || (tz || "");
   }
 
+  // Swipe horizontal entre jours sur la page détail (équivalent HorizontalPager)
+  function setupDetailSwipe() {
+    const zone = $("#view-detail");
+    if (!zone) return;
+    let startX = null;
+    zone.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button") || e.target.closest("input") || e.target.closest("a")) return;
+      startX = e.clientX;
+    });
+    zone.addEventListener("pointerup", (e) => {
+      if (startX == null) return;
+      const dx = e.clientX - startX;
+      startX = null;
+      if (Math.abs(dx) < 56 || !state.data) return;
+      const cur = state.detailDay || 0;
+      if (dx < 0 && cur < state.data.days.length - 1) setDetailDay(cur + 1);
+      else if (dx > 0 && cur > 0) setDetailDay(cur - 1);
+    });
+    zone.addEventListener("pointercancel", () => { startX = null; });
+  }
+
   function toggleDrawer() {
     const drawer = $("#drawer");
     const overlay = $("#overlay");
@@ -1390,6 +1391,7 @@ const app = (() => {
 
     buildBlobs();
     setupTrendHover();
+    setupDetailSwipe();
 
     // Toutes les tuiles sont tapables -> page détail de la mesure (doc Breezy)
     const tileMeasures = ["precipitation", "relative_humidity_2m", "uv_index", "wind_speed_10m", "visibility", "__aqi", "__pollen", "pressure_msl", "sunshine_duration", "sunshine_duration", null];

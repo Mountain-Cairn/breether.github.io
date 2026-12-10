@@ -57,8 +57,11 @@ const BreetherWeatherView = (() => {
   let bgCacheKey = "", bgGradient = null;
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-    W = window.innerWidth; H = window.innerHeight;
+    const vv = window.visualViewport;
+    const vw = vv ? vv.width : window.innerWidth;
+    const vh = vv ? vv.height : window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, vw > 1024 ? 1 : 1.25);
+    W = Math.round(vw); H = Math.round(vh);
     diag = Math.hypot(W, H);
     canvas.width = W * dpr; canvas.height = H * dpr;
     canvas.style.width = W + "px"; canvas.style.height = H + "px";
@@ -410,6 +413,11 @@ const BreetherWeatherView = (() => {
   }
 
   window.addEventListener("resize", resize);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) setPaused(true);
+    else setPaused(document.body.classList.contains("detail-open"));
+  });
   resize();
   if (!reduced) raf = requestAnimationFrame(frame);
   else drawScene(performance.now(), 0);
