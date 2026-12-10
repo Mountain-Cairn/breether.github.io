@@ -759,6 +759,7 @@ const app = (() => {
         feels: h.apparent_temperature?.[i],
         wind: h.wind_speed_10m?.[i],
         gusts: h.wind_gusts_10m?.[i],
+        dir: h.wind_direction_10m?.[i],
         dew: h.dew_point_2m?.[i],
         precip: h.precipitation?.[i],
         prob: h.precipitation_probability?.[i],
@@ -920,6 +921,19 @@ const app = (() => {
       s += `<polyline points="${pts}" fill="none" stroke="${measure.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
       drawSecondary();
     }
+    if (measure.key === "wind_speed_10m") {
+      const bfNames = ["Calme", "Très légère brise", "Légère brise", "Petite brise", "Jolie brise", "Bonne brise", "Vent frais", "Grand frais", "Coup de vent", "Fort coup de vent", "Tempête", "Violente tempête", "Ouragan"];
+      const bfLimits = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118];
+      bfLimits.forEach((limKmH, bi) => {
+        const yB = Y(limKmH);
+        if (yB < m.top || yB > H - m.bottom) return;
+        s += `<line x1="${m.left}" x2="${W - m.right}" y1="${yB}" y2="${yB}" stroke="rgba(160,170,190,0.35)" stroke-width="1" stroke-dasharray="3 4"/>`;
+        const yMid = (Y(bi === 0 ? 0 : bfLimits[bi - 1]) + yB) / 2;
+        if (yMid > m.top + 6 && yMid < H - m.bottom - 4) {
+          s += `<text x="${m.left + 6}" y="${yMid + 4}" font-size="12" style="fill:var(--bw-onSurfaceVariant)">${bfNames[bi]}</text>`;
+        }
+      });
+    }
     series.forEach((s2) => {
       const isHl = highlightLabel && s2.p.label === highlightLabel;
       const q = ptOf(s2);
@@ -981,33 +995,121 @@ const app = (() => {
       return `<button type="button" class="detail-day-col ${i === dayIdx ? "active" : ""}" onclick="app.setDetailDay(${i})"><span class="dd-label">${label}</span><span class="dd-num">${num}</span><span class="dd-month">${month}</span></button>`;
     }).join("");
 
-    // Résumés Journée / Nuit en demi-journées Breezy (06-18 / 18-06)
-    const temps = points.map((p) => p.temp).filter((v) => typeof v === "number");
-    const dayTemps = points.filter((p) => { const h = parseInt(p.label, 10); return h >= 6 && h < 18 && typeof p.temp === "number"; }).map((p) => p.temp);
-    const nightTemps = points.filter((p) => { const h = parseInt(p.label, 10); return h >= 18 && typeof p.temp === "number"; }).map((p) => p.temp);
-    const nextDay = data.days[dayIdx + 1];
-    if (nextDay) hourlyForDay(nextDay.iso).forEach((p) => { if (parseInt(p.label, 10) < 6 && typeof p.temp === "number") nightTemps.push(p.temp); });
-    const dayMax = dayTemps.length ? Math.max(...dayTemps) : day.hi;
-    const nightMin = nightTemps.length ? Math.min(...nightTemps) : day.lo;
-    const avgHi = data.days.reduce((a, d) => a + (typeof d.hi === "number" ? d.hi : 0), 0) / data.days.length;
-    const avgLo = data.days.reduce((a, d) => a + (typeof d.lo === "number" ? d.lo : 0), 0) / data.days.length;
-    $("#sumDayTemp").textContent = (typeof dayMax === "number" ? fmtFr1(dayMax) : dayMax) + "°";
-    $("#sumNightTemp").textContent = (typeof nightMin === "number" ? fmtFr1(nightMin) : nightMin) + "°";
-    $("#sumDayEcart").textContent = fmtEcart(dayMax - avgHi);
-    $("#sumNightEcart").textContent = fmtEcart(nightMin - avgLo);
+    // Résumés Journée / Nuit : valeurs SPÉCIFIQUES à la mesure affichée
+    // (l'officiel n'affiche des températures que sur l'écran Conditions —
+    // Vent montre des km/h + rafales, UV un indice max, etc.)
+    const isCond = measure.key === "temperature_2m";
+    const nextDayPts = data.days[dayIdx + 1] ? hourlyForDay(data.days[dayIdx + 1].iso) : [];
+    const inDay = (p) => { const h = parseInt(p.label, 10); return h >= 6 && h < 18; };
+    const dayPtsM = points.filter(inDay);
+    const nightPtsM = points.filter((p) => !inDay(p)).concat(nextDayPts.filter((p) => parseInt(p.label, 10) < 6));
+    const valsOf = (arr, key) => arr.map((p) => measureValue(p, key)).filter(isFinite);
+    const aggOf = (arr, key) => {
+      const vs = valsOf(arr, key);
+      if (!vs.length) return null;
+      return (key === "wind_speed_10m" || key === "uv_index") ? Math.max(...vs) : vs.reduce((a, b) => a + b, 0) / vs.length;
+    };
+    const fmtVal = (key, v) => {
+      if (v == null || !isFinite(v)) return "—";
+      if (key === "wind_speed_10m") return fmtFr1(v) + " km/h";
+      if (key === "uv_index") return fmtFr1(v);
+      if (key === "precipitation") return Math.round(v) + " %";
+      if (key === "sunshine_duration") return fmtFr1(v) + " h";
+      if (key === "visibility") return fmtFr1(v / 1000) + " km";
+      if (key === "pressure_msl") return Math.round(v) + " hPa";
+      return Math.round(v) + (key === "cloud_cover" || key === "relative_humidity_2m" ? " %" : "");
+    };
+    const meanDir = (arr) => {
+      const dirs = arr.map((p) => p.dir).filter((v) => typeof v === "number");
+      if (!dirs.length) return null;
+      let x = 0, y = 0;
+      dirs.forEach((d) => { const a = d * Math.PI / 180; x += Math.sin(a); y += Math.cos(a); });
+      return (Math.atan2(x, y) * 180 / Math.PI + 360) % 360;
+    };
+    const windArrow = (arr) => {
+      const d = meanDir(arr);
+      if (d == null) return "";
+      const rot = (d + 180) % 360; // flèche vers où va le vent
+      return ` <svg class="wind-arrow" width="18" height="18" viewBox="0 0 24 24" style="transform:rotate(${rot}deg);vertical-align:-2px"><path d="M12 3 L19 15 L12 11.5 L5 15 Z" fill="currentColor"/></svg>`;
+    };
+    if (isCond) {
+      const dayTemps = dayPtsM.map((p) => p.temp).filter((v) => typeof v === "number");
+      const nightTemps = nightPtsM.map((p) => p.temp).filter((v) => typeof v === "number");
+      const dayMax = dayTemps.length ? Math.max(...dayTemps) : day.hi;
+      const nightMin = nightTemps.length ? Math.min(...nightTemps) : day.lo;
+      const avgHi = data.days.reduce((a, d) => a + (typeof d.hi === "number" ? d.hi : 0), 0) / data.days.length;
+      const avgLo = data.days.reduce((a, d) => a + (typeof d.lo === "number" ? d.lo : 0), 0) / data.days.length;
+      $("#sumDayTemp").textContent = (typeof dayMax === "number" ? fmtFr1(dayMax) : dayMax) + "°";
+      $("#sumNightTemp").textContent = (typeof nightMin === "number" ? fmtFr1(nightMin) : nightMin) + "°";
+      $("#sumDayEcart").textContent = fmtEcart(dayMax - avgHi);
+      $("#sumNightEcart").textContent = fmtEcart(nightMin - avgLo);
+    } else {
+      const key = measure.key;
+      const dayV = key === "precipitation"
+        ? (() => { const vs = dayPtsM.map((p) => p.prob).filter((v) => typeof v === "number"); return vs.length ? Math.max(...vs) : day.precipProb; })()
+        : aggOf(dayPtsM, key);
+      const nightV = key === "precipitation"
+        ? (() => { const vs = nightPtsM.map((p) => p.prob).filter((v) => typeof v === "number"); return vs.length ? Math.max(...vs) : null; })()
+        : aggOf(nightPtsM, key);
+      const isWind = key === "wind_speed_10m";
+      $("#sumDayTemp").innerHTML = fmtVal(key, dayV) + (isWind ? windArrow(dayPtsM) : "");
+      $("#sumNightTemp").innerHTML = fmtVal(key, nightV) + (isWind ? windArrow(nightPtsM) : "");
+      if (isWind) {
+        const gDay = dayPtsM.map((p) => p.gusts).filter((v) => typeof v === "number");
+        const gNight = nightPtsM.map((p) => p.gusts).filter((v) => typeof v === "number");
+        $("#sumDayEcart").textContent = gDay.length ? "Rafales : " + fmtFr1(Math.max(...gDay)) + " km/h" : "";
+        $("#sumNightEcart").textContent = gNight.length ? "Rafales : " + fmtFr1(Math.max(...gNight)) + " km/h" : "";
+      } else if (key === "precipitation") {
+        const qDay = dayPtsM.reduce((a, p) => a + (typeof p.precip === "number" ? p.precip : 0), 0);
+        const qNight = nightPtsM.reduce((a, p) => a + (typeof p.precip === "number" ? p.precip : 0), 0);
+        $("#sumDayEcart").textContent = "Quantité : " + fmtFr1(qDay) + " mm";
+        $("#sumNightEcart").textContent = "Quantité : " + fmtFr1(qNight) + " mm";
+      } else if (key === "uv_index") {
+        $("#sumDayEcart").textContent = dayV != null ? (dayV <= 2 ? "Faible" : dayV <= 5 ? "Modéré" : dayV <= 7 ? "Élevé" : dayV <= 10 ? "Très élevé" : "Extrême") : "";
+        $("#sumNightEcart").textContent = "Nuit";
+      } else {
+        $("#sumDayEcart").textContent = "";
+        $("#sumNightEcart").textContent = "";
+      }
+    }
 
-    // Conditions jour / nuit
-    $("#condDayIcon").innerHTML = renderIcon(iconKeyFor(day.icon, true), 40);
-    $("#condDayLabel").textContent = cityConditionLabel(day.icon);
-    $("#condNightIcon").innerHTML = renderIcon(iconKeyFor(day.icon, false), 40);
-    $("#condNightLabel").textContent = cityConditionLabel(day.icon);
-
-    // Bandeau des moments de la journée (icônes horaires clés)
-    const partIdx = [1, 5, 9, 13, 17, 21];
-    $("#detailParts").innerHTML = partIdx.map((h) => {
-      const p = points.find((pp) => parseInt(pp.label, 10) === h) || points[h];
-      return p ? renderIcon(iconKeyFor(p.icon, p.isDayHour), 24) : "";
-    }).join("");
+    // Conditions jour / nuit + bandeau des moments : écran Conditions uniquement.
+    // Vent : flèches de direction à la place des icônes météo.
+    const condRow = document.querySelector(".detail-conditions");
+    const modeToggle = $("#detailModeToggle");
+    const degreeBlock = document.querySelector(".degree-days");
+    const partsEl = $("#detailParts");
+    if (condRow) condRow.style.display = isCond ? "" : "none";
+    if (modeToggle) modeToggle.style.display = isCond ? "" : "none";
+    if (degreeBlock) degreeBlock.style.display = isCond ? "" : "none";
+    if (isCond) {
+      $("#condDayIcon").innerHTML = renderIcon(iconKeyFor(day.icon, true), 40);
+      $("#condDayLabel").textContent = cityConditionLabel(day.icon);
+      $("#condNightIcon").innerHTML = renderIcon(iconKeyFor(day.icon, false), 40);
+      $("#condNightLabel").textContent = cityConditionLabel(day.icon);
+      const partIdx = [1, 5, 9, 13, 17, 21];
+      if (partsEl) {
+        partsEl.style.display = "";
+        partsEl.innerHTML = partIdx.map((h) => {
+          const p = points.find((pp) => parseInt(pp.label, 10) === h) || points[h];
+          return p ? renderIcon(iconKeyFor(p.icon, p.isDayHour), 24) : "";
+        }).join("");
+      }
+    } else if (measure.key === "wind_speed_10m") {
+      const partIdx = [1, 5, 9, 13, 17, 21];
+      if (partsEl) {
+        partsEl.style.display = "";
+        partsEl.innerHTML = partIdx.map((h) => {
+          const p = points.find((pp) => parseInt(pp.label, 10) === h) || points[h];
+          if (!p || typeof p.dir !== "number") return `<span style="width:24px"></span>`;
+          const rot = (p.dir + 180) % 360;
+          return `<svg width="22" height="22" viewBox="0 0 24 24" style="transform:rotate(${rot}deg)" aria-hidden="true"><path d="M12 2 L20 20 L12 15.5 L4 20 Z" fill="var(--bw-onSurface)"/></svg>`;
+        }).join("");
+      }
+    } else if (partsEl) {
+      partsEl.style.display = "none";
+      partsEl.innerHTML = "";
+    }
 
     // Graphique + bascule Réel/Ressenti
     drawHourlyChart(points, measure, state.detailHighlight || null);
@@ -1122,7 +1224,7 @@ const app = (() => {
     const city = cityByKey(state.cityKey);
     const url = "https://api.open-meteo.com/v1/forecast"
       + `?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}`
-      + "&hourly=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,dew_point_2m,cloud_cover,precipitation,precipitation_probability,relative_humidity_2m,pressure_msl,sunshine_duration,uv_index,visibility"
+      + "&hourly=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,dew_point_2m,cloud_cover,precipitation,precipitation_probability,relative_humidity_2m,pressure_msl,sunshine_duration,uv_index,visibility"
       + "&daily=temperature_2m_max&forecast_days=16&timezone=auto";
     detailFetchPromise = fetch(url)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
