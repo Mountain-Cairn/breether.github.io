@@ -232,10 +232,12 @@ const BreetherRadar = (() => {
     if (slider) slider.addEventListener("input", () => setFrame(Number(slider.value)));
   }
 
-  return {
+  const api = {
     init, setCity, refreshMini, open, close, togglePlay, setFrame, zoomBy,
     getState: () => ({ frames: frames.length, frameIdx, playing: !!playing, cityKey: city?.key || null }),
   };
+  window.BreetherRadar = api;
+  return api;
 })();
 
 document.addEventListener("DOMContentLoaded", BreetherRadar.init);

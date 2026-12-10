@@ -1381,19 +1381,21 @@ const app = (() => {
   async function selectSearchedCity(index) {
     const r = state.searchResults[index];
     if (!r) return;
+    // D'abord sortir de la bienvenue : quoi qu'il arrive ensuite, l'écran
+    // de sélection ne doit jamais rester en place.
+    dismissWelcome();
     const entry = { key: "c" + Date.now(), name: r.name, country: r.country, lat: r.lat, lon: r.lon };
     customCity = entry;
-    localStorage.setItem(CUSTOM_CITY_KEY, JSON.stringify(entry));
+    try { localStorage.setItem(CUSTOM_CITY_KEY, JSON.stringify(entry)); } catch (e) {}
     historyCities = historyCities.filter((c) => !(Math.abs(c.lat - r.lat) < 0.0001 && Math.abs(c.lon - r.lon) < 0.0001));
     historyCities.unshift(entry);
     historyCities = historyCities.slice(0, 8);
     saveHistory();
     state.cityKey = entry.key;
-    localStorage.setItem(CITY_KEY, entry.key);
+    try { localStorage.setItem(CITY_KEY, entry.key); } catch (e) {}
     ["#citySearch", "#welcomeSearch"].forEach((sel) => { const el = $(sel); if (el) el.value = ""; });
     ["#searchResults", "#welcomeResults"].forEach((sel) => { const el = $(sel); if (el) el.innerHTML = ""; });
     closeDrawer();
-    dismissWelcome();
     await render();
     renderDrawer();
   }
@@ -1402,6 +1404,8 @@ const app = (() => {
   // tiroir (grand écran, l'overlay se replie sur le tiroir permanent).
   function dismissWelcome() {
     if (!document.body.classList.contains("welcome-active")) return;
+    const w0 = $("#welcome");
+    if (w0) w0.style.pointerEvents = "none";
     document.body.classList.add("welcome-leaving");
     setTimeout(() => {
       const w = $("#welcome");
@@ -1478,5 +1482,9 @@ const app = (() => {
 
   return { init, toggleDrawer, closeDrawer, selectCity, selectSearchedCity, refresh, toggleTheme, openDetail, openDetailMeasure, openHour, setDetailDay, setMeasure, setDataMode, toggleMeasureMenu, showHome };
 })();
+
+// Exposition explicite pour les handlers inline (onclick="app.…") :
+// certains navigateurs ne résolvent pas les const globaux depuis ces handlers.
+window.app = app;
 
 document.addEventListener("DOMContentLoaded", app.init);

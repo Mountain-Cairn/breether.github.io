@@ -235,7 +235,23 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
   outline: none;
 }
 .city-search input:focus { border-color: var(--bw-primary); background: var(--bw-surface); }
-.search-results { margin-top: 6px; display: flex; flex-direction: column; }
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bw-surface);
+  border: 1px solid var(--bw-outline);
+  border-radius: 20px;
+  box-shadow: 0 12px 32px var(--bw-shadow);
+  padding: 6px;
+  max-height: 46vh;
+  overflow-y: auto;
+  z-index: 60;
+}
+.search-results:empty { display: none; }
 .search-result {
   display: flex;
   flex-direction: column;
