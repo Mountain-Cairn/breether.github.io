@@ -691,6 +691,58 @@ const app = (() => {
     { key: "sunshine_duration", label: "Soleil & lune", title: "Soleil & lune", icon: "ico-moon", unit: "h", color: "#E8A317", fmt: (v) => (Math.round(v / 360) / 10) + " h" },
   ];
 
+  // Échelles de couleur officielles par mesure (Details*.kt du fork)
+  const MEASURE_STOPS = {
+    wind_speed_10m: [
+      [0, [98, 113, 183]], [6, [57, 97, 159]], [11, [74, 148, 169]], [16, [77, 141, 123]],
+      [24, [83, 165, 83]], [33, [53, 159, 53]], [44, [167, 157, 81]], [50, [159, 127, 58]],
+      [56, [161, 100, 92]], [62, [129, 58, 78]], [68, [175, 80, 136]], [81, [117, 74, 147]],
+      [88, [109, 97, 163]], [95, [68, 105, 141]], [110, [92, 144, 152]], [130, [125, 68, 165]],
+      [166, [231, 215, 215]], [184, [219, 212, 135]], [277, [205, 202, 112]], [374, [128, 128, 128]],
+    ],
+    relative_humidity_2m: [
+      [0, [173, 85, 56]], [30, [173, 110, 56]], [40, [173, 146, 56]], [50, [105, 173, 56]],
+      [60, [56, 173, 121]], [70, [56, 174, 173]], [75, [56, 160, 173]], [80, [56, 157, 173]],
+      [83, [56, 148, 173]], [87, [56, 135, 173]], [90, [56, 132, 173]], [93, [56, 123, 173]],
+      [97, [56, 98, 157]], [100, [56, 70, 114]],
+    ],
+    pressure_msl: [
+      [900, [8, 16, 48]], [950, [0, 32, 96]], [976, [0, 52, 146]], [986, [0, 90, 148]],
+      [995, [0, 117, 146]], [1002, [26, 140, 147]], [1007, [103, 162, 155]], [1011.25, [155, 183, 172]],
+      [1013.25, [182, 182, 182]], [1015.25, [176, 174, 152]], [1019, [167, 147, 107]], [1024, [163, 116, 67]],
+      [1030, [159, 81, 44]], [1038, [142, 47, 57]], [1046, [111, 24, 64]], [1080, [48, 8, 24]],
+    ],
+    cloud_cover: [
+      [0, [146, 130, 70]], [10, [132, 119, 70]], [50, [116, 116, 116]],
+      [95, [171, 180, 179]], [98, [198, 201, 201]], [100, [213, 213, 205]],
+    ],
+    uv_index: [
+      [0, [110, 110, 110]], [2, [114, 213, 114]], [5, [255, 202, 40]],
+      [7, [255, 167, 38]], [10, [229, 47, 53]], [11, [153, 0, 76]], [19, [255, 255, 255]],
+    ],
+    visibility: [
+      [0, [166, 93, 165]], [1600, [162, 97, 160]], [2200, [167, 91, 91]], [5000, [167, 91, 91]],
+      [6000, [98, 122, 160]], [8000, [98, 122, 160]], [9000, [90, 169, 90]],
+      [15000, [91, 167, 99]], [20000, [119, 141, 120]],
+    ],
+  };
+
+  function scaleColorFor(measure, v) {
+    if (measure.key === "temperature_2m") return tempColorFor(v);
+    const st = MEASURE_STOPS[measure.key];
+    if (!st || !isFinite(v)) return measure.color;
+    if (v <= st[0][0]) return `rgb(${st[0][1].join(",")})`;
+    if (v >= st[st.length - 1][0]) return `rgb(${st[st.length - 1][1].join(",")})`;
+    for (let i = 0; i < st.length - 1; i++) {
+      const [v0, c0] = st[i], [v1, c1] = st[i + 1];
+      if (v >= v0 && v <= v1) {
+        const f = v1 === v0 ? 0 : (v - v0) / (v1 - v0);
+        return `rgb(${c0.map((c, j) => Math.round(c + (c1[j] - c) * f)).join(",")})`;
+      }
+    }
+    return measure.color;
+  }
+
   function hourlyForDay(iso) {
     const h = state.data?.hourlyFull || state.data?.hourly;
     if (!h || !h.time) return [];
@@ -706,6 +758,8 @@ const app = (() => {
         temp: h.temperature_2m?.[i],
         feels: h.apparent_temperature?.[i],
         wind: h.wind_speed_10m?.[i],
+        gusts: h.wind_gusts_10m?.[i],
+        dew: h.dew_point_2m?.[i],
         precip: h.precipitation?.[i],
         prob: h.precipitation_probability?.[i],
         humidity: h.relative_humidity_2m?.[i],
@@ -728,9 +782,11 @@ const app = (() => {
   // Échelle de couleur absolue des températures (fidèle Breezy) :
   // bleu nuit -> bleu -> turquoise -> vert -> jaune -> orange -> rouge
   const TEMP_STOPS = [
-    [-15, [30, 64, 175]], [-8, [37, 99, 214]], [-2, [56, 152, 214]],
-    [3, [47, 179, 171]], [9, [53, 181, 88]], [16, [143, 195, 31]],
-    [22, [232, 200, 50]], [28, [240, 138, 36]], [35, [232, 69, 27]],
+    [-70, [115, 70, 105]], [-55, [202, 172, 195]], [-40, [162, 70, 145]],
+    [-25, [143, 89, 169]], [-15, [157, 219, 217]], [-8, [106, 191, 181]],
+    [-4, [100, 166, 189]], [0, [93, 133, 198]], [1, [68, 125, 99]],
+    [10, [128, 147, 24]], [21, [243, 183, 4]], [30, [232, 83, 25]],
+    [47, [71, 14, 0]],
   ];
   function tempColorFor(v) {
     if (!isFinite(v)) return "#4FA8C9";
@@ -753,23 +809,44 @@ const app = (() => {
     if (!svg) return;
     const vb = String(svg.getAttribute("viewBox") || "").trim().split(/\s+/).map(Number);
     const W = 1000, H = vb[3] > 0 ? vb[3] : 400;
-    const m = { top: H * 0.09, right: 40, bottom: H * 0.14, left: 64 };
+    const m = { top: H * 0.09, right: 58, bottom: H * 0.14, left: 14 };
     const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
-    const series = points.map((p) => ({ p, v: measureValue(p, measure.key) })).filter((s) => isFinite(s.v));
+    const series = points.map((p) => ({
+      p,
+      v: measure.key === "precipitation"
+        ? (typeof p.prob === "number" ? p.prob : null)
+        : measureValue(p, measure.key),
+    })).filter((s) => isFinite(s.v));
     if (!series.length) { svg.innerHTML = ""; return; }
     const vals = series.map((s) => s.v);
     let vmin = Math.min(...vals), vmax = Math.max(...vals);
-    const pad = Math.max((vmax - vmin) * 0.15, Math.abs(vmax) * 0.08, 0.5);
-    vmin -= pad; vmax += pad;
+    if (measure.key === "precipitation") {
+      vmin = 0; vmax = Math.max(100, ...vals);
+      const padP = vmax * 0.06; vmax += padP;
+    } else if (measure.key === "temperature_2m") {
+      // Bornes incluant les normales (comme l'officiel : min<=normale nuit, max>=normale jour)
+      if (state.detailMode === "feels") points.forEach((p) => { if (typeof p.temp === "number") { vmin = Math.min(vmin, p.temp); vmax = Math.max(vmax, p.temp); } });
+      const dall = state.data?.days || [];
+      if (dall.length) {
+        const avgHiB = dall.reduce((a, d) => a + (typeof d.hi === "number" ? d.hi : 0), 0) / dall.length;
+        const avgLoB = dall.reduce((a, d) => a + (typeof d.lo === "number" ? d.lo : 0), 0) / dall.length;
+        vmin = Math.min(vmin, avgLoB); vmax = Math.max(vmax, avgHiB);
+      }
+      const padB = Math.max((vmax - vmin) * 0.06, 0.4);
+      vmin -= padB; vmax += padB;
+    } else {
+      const pad = Math.max((vmax - vmin) * 0.15, Math.abs(vmax) * 0.08, 0.5);
+      vmin -= pad; vmax += pad;
+    }
     const X = (i) => m.left + (i / Math.max(1, points.length - 1)) * iw;
     const Y = (v) => H - m.bottom - ((v - vmin) / (vmax - vmin)) * ih;
     let s = "";
     for (let gIdx = 0; gIdx <= 4; gIdx++) {
       const v = vmin + (vmax - vmin) * gIdx / 4, y = Y(v);
-      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${y}" y2="${y}" stroke="rgba(16,0,0,0.08)"/><text x="${m.left - 8}" y="${y + 5}" text-anchor="end" font-size="14" fill="var(--bw-onSurfaceVariant)">${Math.round(v)}</text>`;
+      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${y}" y2="${y}" stroke="rgba(16,0,0,0.08)"/><text x="${W - m.right + 8}" y="${y + 5}" text-anchor="start" font-size="14" fill="var(--bw-onSurfaceVariant)">${Math.round(v)}</text>`;
     }
     points.forEach((p, i) => {
-      if (i % 3 === 0) s += `<text x="${X(i)}" y="${H - m.bottom + 24}" text-anchor="middle" font-size="14" fill="var(--bw-onSurfaceVariant)">${p.label}</text>`;
+      if (["06:00", "12:00", "18:00"].includes(p.label)) s += `<text x="${X(i)}" y="${H - m.bottom + 24}" text-anchor="middle" font-size="14" fill="var(--bw-onSurfaceVariant)">${p.label}</text>`;
     });
     const isTemp = measure.key === "temperature_2m";
     if (isTemp && state.data?.days?.length) {
@@ -780,36 +857,96 @@ const app = (() => {
       s += `<line x1="${m.left}" x2="${W - m.right}" y1="${Y(avgLo)}" y2="${Y(avgLo)}" stroke="rgba(160,170,190,0.5)" stroke-width="1" stroke-dasharray="5 4"/><text x="${m.left + 4}" y="${Y(avgLo) + 18}" font-size="13" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
     }
     const ptOf = (s2) => ({ x: X(points.indexOf(s2.p)), y: Y(s2.v) });
-    if (isTemp) {
-      // Remplissage segmenté coloré par valeur (fidélité absolue)
+    const colFor = (v) => scaleColorFor(measure, v);
+    const useScale = isTemp || !!MEASURE_STOPS[measure.key];
+    const drawSecondary = () => {
+      // Ressenti : série réelle en gris translucide (2e série officielle)
+      if (isTemp && state.detailMode === "feels") {
+        const rp = points.filter((pp) => typeof pp.temp === "number")
+          .map((pp) => `${X(points.indexOf(pp))},${Y(pp.temp).toFixed(1)}`).join(" ");
+        if (rp) s += `<polyline points="${rp}" fill="none" stroke="rgba(128,128,128,0.63)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      }
+      // Vent : rafales en série secondaire grise
+      if (measure.key === "wind_speed_10m" && points.some((pp) => typeof pp.gusts === "number")) {
+        const gp = points.filter((pp) => typeof pp.gusts === "number")
+          .map((pp) => `${X(points.indexOf(pp))},${Y(pp.gusts).toFixed(1)}`).join(" ");
+        const gpts = points.filter((pp) => typeof pp.gusts === "number");
+        const garea = gpts.map((pp) => `${X(points.indexOf(pp))},${Y(pp.gusts).toFixed(1)}`).join(" ")
+          + ` ${X(points.indexOf(gpts[gpts.length - 1]))},${H - m.bottom} ${X(points.indexOf(gpts[0]))},${H - m.bottom}`;
+        s += `<polygon points="${garea}" fill="rgba(140,140,140,0.14)"/>`;
+        s += `<polyline points="${gp}" fill="none" stroke="rgba(140,140,140,0.65)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      }
+      // Humidité : point de rosée en 2e série colorée par l'échelle température
+      if (measure.key === "relative_humidity_2m" && points.some((pp) => typeof pp.dew === "number")) {
+        const dewPts = points.filter((pp) => typeof pp.dew === "number");
+        for (let i = 0; i < dewPts.length - 1; i++) {
+          const a = dewPts[i], b = dewPts[i + 1];
+          const col = tempColorFor((a.dew + b.dew) / 2);
+          const yScaleDew = dewPts.map((pp) => pp.dew);
+          const dMin = Math.min(...yScaleDew);
+          const dMax = Math.max(...yScaleDew);
+          const Yd = (v) => H - m.bottom - ((v - dMin) / Math.max(0.001, dMax - dMin)) * ih;
+          s += `<line x1="${X(points.indexOf(a))}" y1="${Yd(a.dew)}" x2="${X(points.indexOf(b))}" y2="${Yd(b.dew)}" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/>`;
+        }
+      }
+    };
+    if (measure.key === "precipitation") {
+      // Colonnes de probabilité + ligne des quantités (mm, échelle propre)
+      const colStep = iw / Math.max(1, points.length);
+      series.forEach((s2) => {
+        const cx = X(points.indexOf(s2.p));
+        const yv = Y(s2.v);
+        s += `<rect x="${cx - colStep * 0.3}" y="${yv.toFixed(1)}" width="${(colStep * 0.6).toFixed(1)}" height="${(H - m.bottom - yv).toFixed(1)}" rx="3" fill="#3C74A0" opacity="${(0.25 + 0.75 * Math.min(1, s2.v / 100)).toFixed(2)}"/>`;
+      });
+      const qMax = Math.max(0.1, ...points.map((pp) => (typeof pp.precip === "number" ? pp.precip : 0)));
+      const qpts = points.map((pp, i) => `${X(i)},${(H - m.bottom - (typeof pp.precip === "number" ? pp.precip / qMax : 0) * ih * 0.92).toFixed(1)}`).join(" ");
+      s += `<polyline points="${qpts}" fill="none" stroke="#6E8CAE" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    } else if (useScale) {
       for (let i = 0; i < series.length - 1; i++) {
         const a = ptOf(series[i]), b = ptOf(series[i + 1]);
-        const col = tempColorFor((series[i].v + series[i + 1].v) / 2);
-        s += `<polygon points="${a.x},${a.y} ${b.x},${b.y} ${b.x},${H - m.bottom} ${a.x},${H - m.bottom}" fill="${col}" opacity="0.20"/>`;
+        const col = colFor((series[i].v + series[i + 1].v) / 2);
+        s += `<polygon points="${a.x},${a.y} ${b.x},${b.y} ${b.x},${H - m.bottom} ${a.x},${H - m.bottom}" fill="${col}" opacity="${isTemp ? "0.5" : "0.35"}"/>`;
       }
       for (let i = 0; i < series.length - 1; i++) {
         const a = ptOf(series[i]), b = ptOf(series[i + 1]);
-        const col = tempColorFor((series[i].v + series[i + 1].v) / 2);
+        const col = colFor((series[i].v + series[i + 1].v) / 2);
         s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>`;
       }
+      drawSecondary();
     } else {
       const pts = series.map((s2) => { const q = ptOf(s2); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(" ");
       const area = pts + ` ${ptOf(series[series.length - 1]).x},${H - m.bottom} ${ptOf(series[0]).x},${H - m.bottom}`;
       s += `<polygon points="${area}" fill="${measure.color}" opacity="0.16"/>`;
       s += `<polyline points="${pts}" fill="none" stroke="${measure.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+      drawSecondary();
     }
     series.forEach((s2) => {
       const isHl = highlightLabel && s2.p.label === highlightLabel;
       const q = ptOf(s2);
-      const dotCol = isTemp ? tempColorFor(s2.v) : measure.color;
+      const dotCol = colFor(s2.v);
       s += `<circle cx="${q.x}" cy="${q.y}" r="${isHl ? 6 : 3.5}" fill="${dotCol}" stroke="var(--bw-surface)" stroke-width="2"/>`;
       if (isHl) s += `<text x="${q.x}" y="${q.y - 12}" text-anchor="middle" font-size="14" font-weight="700" fill="${dotCol}">${measure.fmt(s2.v)}</text>`;
     });
+    if (!svgEl) {
+      series.forEach((s2) => {
+        const q = ptOf(s2);
+        const file = PNG_ICONS[iconKeyFor(s2.p.icon, s2.p.isDayHour)];
+        if (file) {
+          const iy = Math.max(2, q.y - 46);
+          s += `<image href="assets/icons/${file}.png" x="${q.x - 15}" y="${iy.toFixed(1)}" width="30" height="30"/>`;
+        }
+      });
+    }
     s += `<g id="detailGuide" opacity="0" pointer-events="none"><line id="detailGuideLine" y1="${m.top}" y2="${H - m.bottom}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle id="detailGuideDot" r="7" fill="${measure.color}" stroke="var(--bw-surface)" stroke-width="2.5"/></g>`;
     svg.innerHTML = s;
     if (!svgEl) {
-      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-      $("#detailChartCaption").textContent = `${measure.label} • min ${measure.fmt(Math.min(...vals))} • moy ${measure.fmt(avg)} • max ${measure.fmt(Math.max(...vals))}`;
+      if (measure.key === "precipitation") {
+        const qMax2 = Math.max(0, ...points.map((pp) => (typeof pp.precip === "number" ? pp.precip : 0)));
+        $("#detailChartCaption").textContent = `Probabilité max ${Math.round(Math.max(...vals))} % • quantité max ${(Math.round(qMax2 * 10) / 10)} mm`;
+      } else {
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        $("#detailChartCaption").textContent = `${measure.label} • min ${measure.fmt(Math.min(...vals))} • moy ${measure.fmt(avg)} • max ${measure.fmt(Math.max(...vals))}`;
+      }
     }
   }
 
@@ -985,7 +1122,7 @@ const app = (() => {
     const city = cityByKey(state.cityKey);
     const url = "https://api.open-meteo.com/v1/forecast"
       + `?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}`
-      + "&hourly=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,cloud_cover,precipitation,precipitation_probability,relative_humidity_2m,pressure_msl,sunshine_duration,uv_index,visibility"
+      + "&hourly=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,dew_point_2m,cloud_cover,precipitation,precipitation_probability,relative_humidity_2m,pressure_msl,sunshine_duration,uv_index,visibility"
       + "&daily=temperature_2m_max&forecast_days=16&timezone=auto";
     detailFetchPromise = fetch(url)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
@@ -1144,7 +1281,7 @@ const app = (() => {
   function setupDetailChartHover() {
     const svg = $("#detailChart");
     if (!svg) return;
-    const W = 1000, H = 400, m = { top: 36, right: 40, bottom: 56, left: 64 };
+    const W = 1000, H = 400, m = { top: 36, right: 58, bottom: 56, left: 14 };
     const iw = W - m.left - m.right;
     const move = (e) => {
       const data = state.data;
@@ -1176,8 +1313,7 @@ const app = (() => {
         const dot = document.getElementById("detailGuideDot");
         if (dot) {
           dot.setAttribute("cx", X); dot.setAttribute("cy", Y(v));
-          if (measure.key === "temperature_2m") dot.setAttribute("fill", tempColorFor(v));
-          else dot.setAttribute("fill", measure.color);
+          dot.setAttribute("fill", scaleColorFor(measure, v));
         }
       }
       showInstantInfo(p);
