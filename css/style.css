@@ -815,3 +815,157 @@ body.detail-open #weatherCanvas { display: none; }
   padding: 2px var(--margin-l) var(--margin-l) var(--margin-l);
 }
 .detail-chart-small { margin-top: 4px; }
+
+/* ===== Carte radar (miniature accueil + plein écran façon Overmorrow) ===== */
+.radar-card { padding: 0; cursor: pointer; }
+.radar-mini-tiles {
+  position: relative;
+  aspect-ratio: 1.7 / 1;
+  overflow: hidden;
+  background: #D4DADC;
+  border-radius: inherit;
+}
+[data-theme="dark"] .radar-mini-tiles { background: #262626; }
+#radarFullTiles { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; background: #D4DADC; }
+[data-theme="dark"] #radarFullTiles { background: #262626; }
+.radar-inner { position: absolute; inset: 0; }
+.radar-tile { position: absolute; width: 256px; height: 256px; user-select: none; -webkit-user-drag: none; }
+.radar-tile.radar-layer { opacity: 0.88; }
+.radar-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -92%);
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.35));
+  line-height: 0;
+}
+#view-radar .radar-pin { transform: translate(-50%, -92%); }
+.radar-expand {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #BDEFF2;
+  color: #134E5E;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+}
+.radar-unavailable {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bw-onSurfaceVariant);
+  font-weight: 600;
+  background: var(--bw-surfaceVariant);
+  text-align: center;
+  padding: 12px;
+}
+#view-radar {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #D4DADC;
+  overflow: hidden;
+}
+[data-theme="dark"] #view-radar { background: #262626; }
+body.radar-open #weatherCanvas { display: none; }
+.radar-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: #BDEFF2;
+  color: #134E5E;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 6;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.20);
+}
+.radar-zoom { position: absolute; top: 84px; right: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 6; }
+.radar-zoom button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.92);
+  color: #134E5E;
+  font-size: 26px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+}
+.radar-legend {
+  position: absolute;
+  left: 14px;
+  bottom: 118px;
+  background: rgba(22,22,22,0.88);
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 11px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  z-index: 6;
+  max-width: calc(100vw - 28px);
+}
+.radar-legend-bar {
+  width: 150px;
+  height: 12px;
+  border-radius: 6px;
+  flex: none;
+  background: linear-gradient(90deg, #FFFFFF, #BBEEFF, #77CCFF, #3399FF, #0066FF, #558844, #FFDD00, #FF8800, #FF0000, #CC0033, #880066);
+}
+.radar-controls {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 16px;
+  background: #F5EFE0;
+  color: #5A5342;
+  border-radius: 28px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 6;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.30);
+  max-width: 560px;
+}
+.radar-play {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: none;
+  background: #E8DCC0;
+  color: #5A5342;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+}
+.radar-slider-wrap { flex: 1; min-width: 0; }
+#radarSlider { width: 100%; height: 30px; accent-color: #8A7A52; cursor: pointer; }
+.radar-time { font-weight: 700; font-size: 15px; min-width: 54px; text-align: right; }

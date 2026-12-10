@@ -308,6 +308,7 @@ const app = (() => {
     }
     state.data = data;
     state.loading = false;
+    if (typeof BreetherRadar !== "undefined") BreetherRadar.setCity(cityByKey(state.cityKey));
     renderHome(data);
     if (state.view === "detail") renderDetail();
   }

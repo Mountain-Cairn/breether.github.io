@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Breether — A Breezy Weather fork for the web</title>
 <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
-<link rel="stylesheet" href="css/style.css?v=23">
+<link rel="stylesheet" href="css/style.css?v=25">
 </head>
 <body>
 
@@ -189,6 +189,13 @@
     <div class="trend-scroll" id="dailyList"></div>
   </article>
 
+  <!-- Carte radar (aperçu, tap -> plein écran) -->
+  <article class="card radar-card" id="radarCard" role="button" tabindex="0" aria-label="Ouvrir la carte radar" onclick="BreetherRadar.open()">
+    <div class="radar-mini-tiles" id="radarMiniTiles"></div>
+    <div class="radar-pin" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z" fill="#1A1A1A"/></svg></div>
+    <button type="button" class="radar-expand" aria-label="Agrandir la carte radar" onclick="event.stopPropagation();BreetherRadar.open()"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" fill="currentColor"/></svg></button>
+  </article>
+
   <!-- Horaire -->
 
   <!-- Tuiles météo (grille 2 colonnes, rangée horizontale en grand écran) -->
@@ -360,12 +367,31 @@
   <button class="measure-fab" id="measureFab" onclick="app.toggleMeasureMenu()" aria-label="Choisir une mesure"></button>
 </section>
 
+<!-- ============================ CARTE RADAR PLEIN ÉCRAN ============================ -->
+<section id="view-radar" class="hidden" aria-label="Carte radar animée">
+  <div id="radarFullTiles"></div>
+  <button type="button" class="radar-close" onclick="BreetherRadar.close()" aria-label="Fermer la carte radar">
+    <svg width="24" height="24" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"/></svg>
+  </button>
+  <div class="radar-zoom">
+    <button type="button" onclick="BreetherRadar.zoomBy(1)" aria-label="Zoomer">+</button>
+    <button type="button" onclick="BreetherRadar.zoomBy(-1)" aria-label="Dézoomer">−</button>
+  </div>
+  <div class="radar-legend"><span>light</span><div class="radar-legend-bar"></div><span>heavy</span></div>
+  <div class="radar-controls">
+    <button type="button" class="radar-play" id="radarPlayBtn" onclick="BreetherRadar.togglePlay()" aria-label="Lire l'animation radar"></button>
+    <div class="radar-slider-wrap"><input type="range" id="radarSlider" min="0" max="10" value="10" step="1" aria-label="Choisir l'heure du radar"></div>
+    <div class="radar-time" id="radarTimeLabel">—</div>
+  </div>
+</section>
+
 <!-- ============================ FAB ============================ -->
 <button class="fab" id="fab" aria-label="Actualiser" onclick="app.refresh()">
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/weather-view.js?v=23"></script>
-<script src="js/app.js?v=23"></script>
+<script src="js/weather-view.js?v=25"></script>
+<script src="js/radar.js?v=25"></script>
+<script src="js/app.js?v=25"></script>
 </body>
 </html>
