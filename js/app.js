@@ -34,7 +34,7 @@ const app = (() => {
 
   function cityConditionLabel(cond) {
     const labels = {
-      clear: "Ensoleillé", partly: "Partiellement nuageux", cloudy: "Nuageux",
+      clear: "Ensoleillé", partly: "Partiellement couvert", cloudy: "Nuageux",
       rain: "Pluie", snow: "Neige", thunder: "Orage",
       fog: "Brouillard", haze: "Brume", wind: "Vent",
     };
@@ -161,7 +161,7 @@ const app = (() => {
       const t = new Date(hourly.time[i]).getTime();
       if (t < nowMs) continue;
       hours.push({
-        time: (new Date(hourly.time[i]).getHours() % 12 || 12) + "h",
+        time: String(new Date(hourly.time[i]).getHours()).padStart(2, "0") + ":00",
         iso: hourly.time[i],
         dateIso: String(hourly.time[i]).slice(0, 10),
         icon: codeToIcon(hourly.weather_code[i] ?? 3),
@@ -191,6 +191,26 @@ const app = (() => {
     const sunrise = daily.sunrise ? daily.sunrise[0] : "";
     const sunset = daily.sunset ? daily.sunset[0] : "";
 
+    // Plage en demi-journées Breezy : Jour = max 06:00-17:59 du jour local,
+    // Nuit = min 18:00 -> 05:59 le lendemain (heure locale de la ville)
+    let halfDayMax = null, halfNightMin = null;
+    if (daily.time && daily.time.length && hourly.time && hourly.temperature_2m) {
+      const todayIso = daily.time[0];
+      const tomorrowIso = daily.time[1] || "";
+      for (let i = 0; i < hourly.time.length; i++) {
+        const ts = String(hourly.time[i]);
+        const tv = hourly.temperature_2m[i];
+        if (typeof tv !== "number") continue;
+        const dstr = ts.slice(0, 10), hh = parseInt(ts.slice(11, 13), 10);
+        if (dstr === todayIso && hh >= 6 && hh < 18) {
+          halfDayMax = halfDayMax == null ? tv : Math.max(halfDayMax, tv);
+        }
+        if ((dstr === todayIso && hh >= 18) || (dstr === tomorrowIso && hh < 6)) {
+          halfNightMin = halfNightMin == null ? tv : Math.min(halfNightMin, tv);
+        }
+      }
+    }
+
     return {
       name: city.name,
       country: city.country,
@@ -199,8 +219,8 @@ const app = (() => {
       isDay,
       temp,
       feelsLike: feels,
-      tempMax: days[0] ? days[0].hi : temp + 4,
-      tempMin: days[0] ? days[0].lo : temp - 4,
+      tempMax: halfDayMax != null ? Math.round(halfDayMax) : (days[0] ? days[0].hi : temp + 4),
+      tempMin: halfNightMin != null ? Math.round(halfNightMin) : (days[0] ? days[0].lo : temp - 4),
       aqi: aqi ?? 0,
       sunrise: sunrise ? sunrise.slice(11, 16) : "--:--",
       sunset: sunset ? sunset.slice(11, 16) : "--:--",
@@ -307,11 +327,6 @@ const app = (() => {
     $("#heroRefreshText").textContent = "Mise à jour il y a " + ago + " min";
 
 
-    // Quick info
-    $("#qiFeels").textContent = data.feelsLike + "°";
-    $("#qiWind").textContent = data.wind;
-    $("#qiUv").textContent = data.uv;
-    $("#qiHumidity").textContent = data.humidity;
 
     // Horaires
     const hours = data.hours;
@@ -427,7 +442,10 @@ const app = (() => {
       box.innerHTML = `<div style="padding:10px;color:var(--bw-onSurfaceVariant)">Aucune donnée horaire</div>`;
       return;
     }
-    const { hourColW: colW, hourHeadH: headH, hourChartH: chartH } = TREND;
+    const { hourColW: minColW, hourHeadH: headH, hourChartH: chartH } = TREND;
+    // Desktop large : étirer les colonnes pour remplir la carte (pas de vide à droite)
+    const availW = box.clientWidth || 0;
+    const colW = Math.max(minColW, availW > 0 ? Math.floor(availW / hours.length) : minColW);
     const innerW = hours.length * colW;
     const Y = trendScale(hours.map((h) => h.temp), chartH);
     const pts = hours.map((h, i) => `${i * colW + colW / 2},${Y(h.temp).toFixed(1)}`).join(" ");
@@ -440,7 +458,7 @@ const app = (() => {
     });
     svg += `<line x1="0" x2="${innerW}" y1="${ny}" y2="${ny}" stroke="rgba(140,155,180,0.45)" stroke-width="1" stroke-dasharray="5 4"/>`;
     svg += `<text x="${innerW - 8}" y="${ny - 6}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
-    svg += `<polyline points="${pts}" fill="none" stroke="#93A5BC" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    svg += `<polyline points="${pts}" fill="none" stroke="#6E8CAE" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
     hours.forEach((h, i) => {
       const x = i * colW + colW / 2;
       svg += `<text x="${x}" y="${Y(h.temp) + 20}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${h.temp}°</text>`;
@@ -466,7 +484,9 @@ const app = (() => {
       box.innerHTML = `<div style="padding:10px;color:var(--bw-onSurfaceVariant)">Aucune donnée quotidienne</div>`;
       return;
     }
-    const { dayColW: colW, dayHeadH: headH, dayChartH: chartH, dayPrecipH, dayNightH } = TREND;
+    const { dayColW: minColW, dayHeadH: headH, dayChartH: chartH, dayPrecipH, dayNightH } = TREND;
+    const availW2 = box.clientWidth || 0;
+    const colW = Math.max(minColW, availW2 > 0 ? Math.floor(availW2 / days.length) : minColW);
     const innerW = days.length * colW;
     const Y = trendScale(days.flatMap((d) => [d.hi, d.lo]), chartH);
     const line = (key) => days.map((d, i) => `${i * colW + colW / 2},${Y(d[key]).toFixed(1)}`).join(" ");
@@ -777,10 +797,14 @@ const app = (() => {
       return `<button type="button" class="detail-day-col ${i === dayIdx ? "active" : ""}" onclick="app.setDetailDay(${i})"><span class="dd-label">${label}</span><span class="dd-num">${num}</span><span class="dd-month">${month}</span></button>`;
     }).join("");
 
-    // Résumés Journée / Nuit à partir des heures réelles du jour
+    // Résumés Journée / Nuit en demi-journées Breezy (06-18 / 18-06)
     const temps = points.map((p) => p.temp).filter((v) => typeof v === "number");
-    const dayMax = temps.length ? Math.max(...temps) : day.hi;
-    const nightMin = temps.length ? Math.min(...temps) : day.lo;
+    const dayTemps = points.filter((p) => { const h = parseInt(p.label, 10); return h >= 6 && h < 18 && typeof p.temp === "number"; }).map((p) => p.temp);
+    const nightTemps = points.filter((p) => { const h = parseInt(p.label, 10); return h >= 18 && typeof p.temp === "number"; }).map((p) => p.temp);
+    const nextDay = data.days[dayIdx + 1];
+    if (nextDay) hourlyForDay(nextDay.iso).forEach((p) => { if (parseInt(p.label, 10) < 6 && typeof p.temp === "number") nightTemps.push(p.temp); });
+    const dayMax = dayTemps.length ? Math.max(...dayTemps) : day.hi;
+    const nightMin = nightTemps.length ? Math.min(...nightTemps) : day.lo;
     const avgHi = data.days.reduce((a, d) => a + (typeof d.hi === "number" ? d.hi : 0), 0) / data.days.length;
     const avgLo = data.days.reduce((a, d) => a + (typeof d.lo === "number" ? d.lo : 0), 0) / data.days.length;
     $("#sumDayTemp").textContent = (typeof dayMax === "number" ? fmtFr1(dayMax) : dayMax) + "°";
@@ -964,7 +988,7 @@ const app = (() => {
       if (found >= 0) dayIndex = found;
     }
     let hl = null;
-    const m = /^(\d{1,2})h$/.exec(hourLabel || "");
+    const m = /^(\d{1,2})(?::00|h)$/.exec(hourLabel || "");
     if (m) hl = String(Number(m[1])).padStart(2, "0") + ":00";
     openDetail(dayIndex, hl);
   }

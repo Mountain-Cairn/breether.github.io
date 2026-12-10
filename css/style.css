@@ -430,10 +430,10 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
 [data-theme="dark"] .quick-info-item { background: var(--bw-surfaceVariant); }
 [data-theme="dark"] .hero--clear-night .hero-content *, [data-theme="dark"] .hero--thunder .hero-content * { color: #FFFFFF !important; }
 [data-theme="dark"] .hero--clear-night .refresh svg, [data-theme="dark"] .hero--thunder .refresh svg { fill: #FFFFFF !important; }
-.toolbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 8px; background: transparent; }
+.toolbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: flex-start; gap: 4px; height: 64px; padding: 0 8px; background: transparent; }
 .toolbar .nav-list, .toolbar .nav-close { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; color: var(--bw-onSurface); background: transparent; border: none; cursor: pointer; font-size: 24px; }
 .toolbar .nav-list:hover, .toolbar .nav-close:hover { background: var(--bw-surfaceVariant); }
-.toolbar .title { font-size: var(--fs-title); font-weight: 500; letter-spacing: 0.01em; color: var(--bw-onSurface); }
+.toolbar .title { font-size: var(--fs-title); font-weight: 700; letter-spacing: 0.01em; color: var(--bw-onSurface); margin-left: 2px; }
 
 /* ==========================================================================
    MaterialWeatherView (canvas) — fond animé plein écran derrière l'UI
