@@ -399,6 +399,9 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
     scrollbar-width: thin;
   }
   .tiles-grid .tile { flex: 0 0 238px; width: 238px; }
+  .tiles-grid .tile { flex-basis: 172px; width: 172px; }
+  .tiles-grid .tile-value { font-size: 32px; }
+  .tiles-grid .tile-head { font-size: 13px; }
 }
 
 .hidden { display: none !important; }
