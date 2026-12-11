@@ -13,7 +13,7 @@ const app = (() => {
       card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
       tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
       tile_vis: "Visibilité", tile_aqi: "Qual. de l'air", tile_pollen: "Pollen", tile_pressure: "Pression",
-      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement",
+      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun",
       journee: "Journée", nuit: "Nuit", feels: "Ressenti", jour: "Jour",
       rafales: "Rafales :", quantite: "Quantité :", ecart: "Écart :",
       degree_day: "Degré-jour de chauffe", precip_prob_title: "Probabilité de précipitation",
@@ -43,7 +43,7 @@ const app = (() => {
       card_hourly: "Hourly forecast", card_daily: "Daily forecast", alert_title: "Weather alerts",
       tile_precip: "Precipitation", tile_humidity: "Humidity", tile_uv: "UV index", tile_wind: "Wind",
       tile_vis: "Visibility", tile_aqi: "Air quality", tile_pollen: "Pollen", tile_pressure: "Pressure",
-      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine",
+      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None",
       journee: "Daytime", nuit: "Night", feels: "Feels like", jour: "Day",
       rafales: "Gusts:", quantite: "Amount:", ecart: "Difference:",
       degree_day: "Heating degree-day", precip_prob_title: "Precipitation probability",
@@ -337,6 +337,14 @@ const app = (() => {
       if (acc) applyAccent(acc, false);
     } catch (e) {}
     try {
+      const bgm = localStorage.getItem("breether-bg-mode") || "breezy";
+      if (typeof BreetherWeatherView !== "undefined" && BreetherWeatherView.setBgMode) {
+        BreetherWeatherView.setBgMode(bgm);
+      }
+      const bgSel = $("#bgSelect");
+      if (bgSel) bgSel.value = bgm;
+    } catch (e) {}
+    try {
       window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (themeMode === "system") applyThemeMode(); });
     } catch (e) {}
   }
@@ -378,6 +386,13 @@ const app = (() => {
         if (state.view === "detail") renderDetail();
       }
       renderDrawer();
+    });
+    $("#bgSelect")?.addEventListener("change", (e) => {
+      const mode = e.target.value;
+      try { localStorage.setItem("breether-bg-mode", mode); } catch (err) {}
+      if (typeof BreetherWeatherView !== "undefined" && BreetherWeatherView.setBgMode) {
+        BreetherWeatherView.setBgMode(mode);
+      }
     });
     sw?.addEventListener("click", (e) => {
       const b = e.target.closest("[data-accent]");
@@ -741,7 +756,7 @@ const app = (() => {
     $("#heroFeels").textContent = t("feels") + " " + data.feelsLike + "°";
 
     const ago = Math.max(1, Math.floor(Math.random() * 8) + 2);
-    $("#heroRefreshText").textContent = "Mise à jour il y a " + ago + " min";
+    $("#heroRefreshText").textContent = t("updated_min").replace("{n}", ago);
 
 
 
@@ -875,7 +890,7 @@ const app = (() => {
       svg += `<line x1="${x}" x2="${x}" y1="2" y2="${chartH - 4}" stroke="rgba(140,155,180,0.16)" stroke-width="1"/>`;
     });
     svg += `<line x1="0" x2="${innerW}" y1="${ny}" y2="${ny}" stroke="rgba(140,155,180,0.45)" stroke-width="1" stroke-dasharray="5 4"/>`;
-    svg += `<text x="${innerW - 8}" y="${ny - 6}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
+    svg += `<text x="${innerW - 8}" y="${ny - 6}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">${t("normale")}</text>`;
     if (hVals.length) {
       svg += `<text x="6" y="15" font-size="12" font-weight="700" style="fill:var(--bw-onSurfaceVariant)">${Math.max(...hVals)}°</text>`;
       svg += `<text x="6" y="${chartH - 6}" font-size="12" font-weight="700" style="fill:var(--bw-onSurfaceVariant)">${Math.min(...hVals)}°</text>`;
@@ -924,8 +939,8 @@ const app = (() => {
     });
     svg += `<line x1="0" x2="${innerW}" y1="${Y(avgHi)}" y2="${Y(avgHi)}" stroke="rgba(140,155,180,0.45)" stroke-width="1" stroke-dasharray="5 4"/>`;
     svg += `<line x1="0" x2="${innerW}" y1="${Y(avgLo)}" y2="${Y(avgLo)}" stroke="rgba(140,155,180,0.45)" stroke-width="1" stroke-dasharray="5 4"/>`;
-    svg += `<text x="${innerW - 8}" y="${Y(avgHi) - 6}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
-    svg += `<text x="${innerW - 8}" y="${Y(avgLo) + 16}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
+    svg += `<text x="${innerW - 8}" y="${Y(avgHi) - 6}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">${t("normale")}</text>`;
+    svg += `<text x="${innerW - 8}" y="${Y(avgLo) + 16}" text-anchor="end" font-size="12" style="fill:var(--bw-onSurfaceVariant)">${t("normale")}</text>`;
     if (dVals.length) {
       svg += `<text x="6" y="15" font-size="12" font-weight="700" style="fill:var(--bw-onSurfaceVariant)">${Math.max(...dVals)}°</text>`;
       svg += `<text x="6" y="${chartH - 6}" font-size="12" font-weight="700" style="fill:var(--bw-onSurfaceVariant)">${Math.min(...dVals)}°</text>`;
@@ -1235,8 +1250,8 @@ const app = (() => {
       const dall = state.data.days;
       const avgHi = dall.reduce((a, d) => a + (typeof d.hi === "number" ? d.hi : 0), 0) / dall.length;
       const avgLo = dall.reduce((a, d) => a + (typeof d.lo === "number" ? d.lo : 0), 0) / dall.length;
-      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${Y(avgHi)}" y2="${Y(avgHi)}" stroke="rgba(160,170,190,0.5)" stroke-width="1" stroke-dasharray="5 4"/><text x="${m.left + 4}" y="${Y(avgHi) - 6}" font-size="13" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
-      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${Y(avgLo)}" y2="${Y(avgLo)}" stroke="rgba(160,170,190,0.5)" stroke-width="1" stroke-dasharray="5 4"/><text x="${m.left + 4}" y="${Y(avgLo) + 18}" font-size="13" style="fill:var(--bw-onSurfaceVariant)">Normale</text>`;
+      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${Y(avgHi)}" y2="${Y(avgHi)}" stroke="rgba(160,170,190,0.5)" stroke-width="1" stroke-dasharray="5 4"/><text x="${m.left + 4}" y="${Y(avgHi) - 6}" font-size="13" style="fill:var(--bw-onSurfaceVariant)">${t("normale")}</text>`;
+      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${Y(avgLo)}" y2="${Y(avgLo)}" stroke="rgba(160,170,190,0.5)" stroke-width="1" stroke-dasharray="5 4"/><text x="${m.left + 4}" y="${Y(avgLo) + 18}" font-size="13" style="fill:var(--bw-onSurfaceVariant)">${t("normale")}</text>`;
     }
     const ptOf = (s2) => ({ x: X(points.indexOf(s2.p)), y: Y(s2.v) });
     const colFor = (v) => scaleColorFor(measure, v);

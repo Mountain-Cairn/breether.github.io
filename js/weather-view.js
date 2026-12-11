@@ -20,7 +20,7 @@ const BreetherWeatherView = (() => {
   const canvas = document.getElementById("weatherCanvas");
   const ctx = canvas?.getContext("2d");
   if (!canvas || !ctx) {
-    window.BreetherWeatherView = { setCondition() {}, registerMini() {}, setPaused() {}, startWelcomeCycle() {}, stopWelcomeCycle() {}, getState: () => ({ kind: "cloudy", isDay: true }) };
+    window.BreetherWeatherView = { setCondition() {}, registerMini() {}, setPaused() {}, setBgMode() {}, startWelcomeCycle() {}, stopWelcomeCycle() {}, getState: () => ({ kind: "cloudy", isDay: true, bgMode: "breezy" }) };
     return window.BreetherWeatherView;
   }
 
@@ -55,6 +55,7 @@ const BreetherWeatherView = (() => {
   let kind = "cloudy", isDay = true;
   let parts = [], startedAt = performance.now(), raf = null, flash = null;
   let bgCacheKey = "", bgGradient = null;
+  let bgMode = "breezy";
   let curDpr = 1;
   let fadeFrom = null, fadeStart = 0, hasDrawn = false;
   const FADE_MS = 800;
@@ -365,8 +366,195 @@ const BreetherWeatherView = (() => {
   let lastT = performance.now();
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+
+  // ----- Moteur « Material » façon Frosty (SoftSky) -------------------------
+  // Dégradé ciel par condition + glow d'horizon, soleil/lune avec halo,
+  // bandes de nuages douces dérivantes, étoiles, pluie inclinée par le vent,
+  // neige dérivante, brouillard bas et éclairs — inspiré de
+  // ui/theme/weatherView/sky/ (SkyStyle) et SoftSkyImplementors de Frosty.
+  const SKY_PALETTES = {
+    clearDay:      { top: "#2E7CD6", mid: "#7DB3E8", bot: "#FDE8C8", cloud: "#FFFFFF", shadow: "#DCE9F5", glow: "#FFD98A" },
+    clearNight:    { top: "#0B1030", mid: "#1B2A5E", bot: "#3B4A8C", cloud: "#2A3A6E", shadow: "#141D3D", glow: "#E8EEF9" },
+    partlyDay:     { top: "#3A8BD8", mid: "#8FC3EE", bot: "#FBEFD2", cloud: "#FFFFFF", shadow: "#D8E4F0", glow: "#FFE1A8" },
+    partlyNight:   { top: "#101C48", mid: "#27356E", bot: "#4A5A94", cloud: "#35477E", shadow: "#1C2850", glow: "#DCE8FA" },
+    cloudyDay:     { top: "#8FA3B8", mid: "#B8C4D0", bot: "#DDE3E8", cloud: "#FFFFFF", shadow: "#9AA8B5", glow: "#E8EEF2" },
+    cloudyNight:   { top: "#252B3A", mid: "#3E4658", bot: "#59667A", cloud: "#4A5568", shadow: "#222838", glow: "#8A99B0" },
+    rainDay:       { top: "#5E7FA6", mid: "#7E9DBD", bot: "#A9C2D8", cloud: "#7A90AC", shadow: "#4A607C", glow: "#C8DCEC" },
+    rainNight:     { top: "#151E33", mid: "#263550", bot: "#41546E", cloud: "#33465F", shadow: "#182338", glow: "#7E9DBD" },
+    thunderDay:    { top: "#4A4E7A", mid: "#6A6FA3", bot: "#9A8FB5", cloud: "#7E739E", shadow: "#453A63", glow: "#CFC4E8" },
+    thunderNight:  { top: "#120F24", mid: "#2A2350", bot: "#4A3A75", cloud: "#3E3266", shadow: "#1E1840", glow: "#B79CFF" },
+    snowDay:       { top: "#A8C4DC", mid: "#CFDCEA", bot: "#F2F6FA", cloud: "#FFFFFF", shadow: "#B9C9DA", glow: "#FFFFFF" },
+    snowNight:     { top: "#24344C", mid: "#41587C", bot: "#7088AC", cloud: "#546B8C", shadow: "#2A3C58", glow: "#DCE9F8" },
+    sleetDay:      { top: "#7E9DBD", mid: "#A9C2D8", bot: "#CFE0EA", cloud: "#E4EEF5", shadow: "#8AA4BC", glow: "#EAF3FA" },
+    sleetNight:    { top: "#1E2C48", mid: "#33496C", bot: "#546E8F", cloud: "#42597C", shadow: "#22334E", glow: "#A9C6E4" },
+    fogDay:        { top: "#B9C9D4", mid: "#D3DDE3", bot: "#EDEFF0", cloud: "#F2F4F5", shadow: "#C2CED4", glow: "#F5F7F7" },
+    fogNight:      { top: "#232C3C", mid: "#3E4A5A", bot: "#596570", cloud: "#4A5869", shadow: "#2A3442", glow: "#8A99A8" },
+    hazeDay:       { top: "#D9B98A", mid: "#EAD9B8", bot: "#F2E8D2", cloud: "#F7EED8", shadow: "#DCC498", glow: "#FFE9B8" },
+    hazeNight:     { top: "#33291C", mid: "#5A4832", bot: "#8A7454", cloud: "#6E5A42", shadow: "#40321F", glow: "#D8B98A" },
+    windDay:       { top: "#6FA8C9", mid: "#9CC4DC", bot: "#D8EBF2", cloud: "#FFFFFF", shadow: "#AECEDF", glow: "#EAF6FC" },
+    windNight:     { top: "#1E3448", mid: "#2E4E6A", bot: "#4A708C", cloud: "#3C5E7A", shadow: "#223C52", glow: "#A9C6DC" },
+    hailDay:       { top: "#7E9DBD", mid: "#A9C2D8", bot: "#D8E6EF", cloud: "#EAF2F8", shadow: "#8AA4BC", glow: "#F2F8FC" },
+    hailNight:     { top: "#1A2438", mid: "#2A3A55", bot: "#41546E", cloud: "#33465F", shadow: "#182338", glow: "#8A9DBD" },
+  };
+
+  function skyPalette() {
+    const base = kind === "thunderstorm" ? "thunder" : kind;
+    const suffix = isDay ? "Day" : "Night";
+    return SKY_PALETTES[base + suffix] || SKY_PALETTES.cloudyDay;
+  }
+
+  function hash01(n) {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  }
+
+  function hexA(hex, alpha) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${alpha})`;
+  }
+
+  function drawSoftSky(now, dt) {
+    const pal = skyPalette();
+    const t = now - startedAt;
+    // Dégradé vertical 3 stops
+    let g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, pal.top);
+    g.addColorStop(0.55, pal.mid);
+    g.addColorStop(1, pal.bot);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // Halo d'horizon
+    const glowA = kind === "clear" ? 0.5 : kind === "partly" ? 0.32 : 0.14;
+    let rg = ctx.createRadialGradient(W * 0.72, H * 0.86, 0, W * 0.72, H * 0.86, W * 0.62);
+    rg.addColorStop(0, hexA(pal.glow, glowA));
+    rg.addColorStop(1, hexA(pal.glow, 0));
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Étoiles la nuit dégagée
+    if (!isDay && (kind === "clear" || kind === "partly")) {
+      ctx.fillStyle = "#FFFFFF";
+      for (let i = 0; i < 90; i++) {
+        const sx = hash01(i * 1.7) * W;
+        const sy = hash01(i * 2.3 + 40) * H * 0.62;
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(now / 900 + i));
+        ctx.globalAlpha = tw * (kind === "clear" ? 0.9 : 0.45);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 0.8 + hash01(i * 3.1) * 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Soleil (jour) ou lune (nuit), atténués par la couverture
+    const lightA = kind === "clear" ? 1 : kind === "partly" ? 0.75 : kind === "cloudy" ? 0.18 : 0.05;
+    if (lightA > 0.06) {
+      const lx = W * 0.78, ly = H * 0.2, lr = Math.max(14, W * 0.028);
+      const halo = ctx.createRadialGradient(lx, ly, 0, lx, ly, lr * 3.4);
+      halo.addColorStop(0, hexA(pal.glow, 0.55 * lightA));
+      halo.addColorStop(1, hexA(pal.glow, 0));
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(lx, ly, lr * 3.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hexA(isDay ? "#FFD76A" : "#EDF2FA", lightA);
+      ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
+      if (!isDay) {
+        ctx.save();
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath(); ctx.arc(lx + lr * 0.45, ly - lr * 0.25, lr * 0.82, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Bandes de nuages douces dérivantes (ellipses en dégradé radial)
+    const cloudCover = kind === "clear" ? 0.35 : kind === "partly" ? 0.65 : kind === "cloudy" ? 1 : kind === "fog" || kind === "haze" ? 0.7 : 0.9;
+    const windBoost = kind === "wind" ? 2.2 : 1;
+    for (let i = 0; i < 6; i++) {
+      const bandY = H * (0.08 + i * 0.13) + hash01(i * 7.7) * 14;
+      const rx = W * (0.24 + hash01(i * 3.3) * 0.22);
+      const ry = H * (0.045 + hash01(i * 5.1) * 0.05);
+      const speed = (6 + hash01(i * 9.4) * 10) * windBoost;
+      const span = W + rx * 2;
+      let x = -rx + ((hash01(i * 13.7) * span + t * speed / 1000) % span);
+      const yOff = Math.sin(now / 2600 + i * 1.7) * 5;
+      ctx.save();
+      ctx.translate(x, bandY + yOff);
+      ctx.scale(1, ry / Math.max(1, rx));
+      const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+      cg.addColorStop(0, hexA(pal.cloud, 0.5 * cloudCover));
+      cg.addColorStop(0.65, hexA(pal.cloud, 0.22 * cloudCover));
+      cg.addColorStop(1, hexA(pal.cloud, 0));
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.translate(x + rx * 0.25, bandY + yOff + ry * 0.85);
+      ctx.scale(1, (ry * 0.6) / Math.max(1, rx));
+      const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+      sg.addColorStop(0, hexA(pal.shadow, 0.30 * cloudCover));
+      sg.addColorStop(1, hexA(pal.shadow, 0));
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Précipitations
+    if (kind === "rain" || kind === "sleet" || kind === "hail" || kind === "thunderstorm") {
+      const isSnowMix = kind === "sleet" || kind === "hail";
+      const count = kind === "hail" ? 40 : 75;
+      const slant = kind === "thunderstorm" ? 9 : 6;
+      for (let i = 0; i < count; i++) {
+        const fall = (420 + hash01(i * 3.9) * 380) * (kind === "hail" ? 1.5 : 1);
+        let x = (hash01(i * 1.31) * (W + 80) + t * slant / 55) % (W + 80) - 40;
+        let y = (hash01(i * 2.17) * H + t * fall / 1000) % (H + 30) - 15;
+        if (isSnowMix && i % 3 === 0) {
+          ctx.fillStyle = "rgba(255,255,255,0.9)";
+          ctx.beginPath(); ctx.arc(x + Math.sin(now / 600 + i) * 6, y, 2, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === "hail") {
+          ctx.fillStyle = "rgba(230,242,255,0.95)";
+          ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.strokeStyle = "rgba(200,225,250,0.75)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - slant, y + 15); ctx.stroke();
+        }
+      }
+    } else if (kind === "snow") {
+      for (let i = 0; i < 55; i++) {
+        const fall = 32 + hash01(i * 4.3) * 38;
+        let x = (hash01(i * 1.9) * (W + 40) + Math.sin(now / 800 + i * 1.3) * 14) % (W + 40);
+        if (x < 0) x += W + 40;
+        let y = (hash01(i * 2.9) * H + t * fall / 1000) % (H + 20) - 10;
+        ctx.fillStyle = `rgba(255,255,255,${0.55 + hash01(i * 5.7) * 0.4})`;
+        ctx.beginPath(); ctx.arc(x - 20, y, 1 + hash01(i * 6.3) * 2.4, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Brouillard bas
+    if (kind === "fog" || kind === "haze") {
+      const fa = (kind === "fog" ? 0.5 : 0.32) + Math.sin(now / 2400) * 0.05;
+      const fg = ctx.createLinearGradient(0, H * 0.45, 0, H);
+      fg.addColorStop(0, hexA(pal.bot, 0));
+      fg.addColorStop(1, hexA(pal.bot, fa));
+      ctx.fillStyle = fg;
+      ctx.fillRect(0, H * 0.45, W, H * 0.55);
+    }
+
+    // Éclair orageux (impulsion toutes les ~5 s)
+    if (kind === "thunderstorm" || kind === "thunder") {
+      const cyc = now % 5200;
+      if (cyc < 240) {
+        const a = (cyc < 100 ? cyc / 100 : 1 - (cyc - 100) / 140) * 0.32;
+        ctx.fillStyle = `rgba(220,225,255,${a.toFixed(3)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+  }
+
   function drawScene(now, dt) {
+    if (bgMode === "material") { drawSoftSky(now, dt); return; }
     drawBackground();
+    if (bgMode === "none") return;
     // Sur grand écran, les particules restent à une taille comparable au
     // mobile (référence 950px) au lieu de grandir avec la fenêtre.
     ctx.save();
@@ -446,7 +634,7 @@ const BreetherWeatherView = (() => {
     document.body.dataset.weatherKind = kind;
     document.body.dataset.weatherDay = isDay ? "day" : "night";
     resize();
-    if (reduced) {
+    if (reduced || bgMode === "none") {
       if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
       drawScene(performance.now(), 0);
     } else if (raf === null) {
@@ -616,7 +804,7 @@ const BreetherWeatherView = (() => {
   let welcomeTimer = null;
   let welcomeIdx = 0;
   function startWelcomeCycle() {
-    if (reduced || welcomeTimer) return;
+    if (reduced || welcomeTimer || bgMode === "none") return;
     const baseDay = (() => { const h = new Date().getHours(); return h >= 7 && h < 21; })();
     const tick = () => {
       if (document.hidden || paused) return;
@@ -630,7 +818,24 @@ const BreetherWeatherView = (() => {
     if (welcomeTimer) { clearInterval(welcomeTimer); welcomeTimer = null; }
   }
 
-  const api = { setCondition, registerMini, setPaused, startWelcomeCycle, stopWelcomeCycle, getState: () => ({ kind, isDay }) };
+  function setBgMode(m) {
+    bgMode = m === "material" || m === "none" ? m : "breezy";
+    if (bgMode === "none") {
+      stopWelcomeCycle();
+      if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+      drawBackground();
+      return;
+    }
+    resize();
+    if (!reduced && raf === null) {
+      lastT = performance.now();
+      lastDrawT = 0;
+      raf = requestAnimationFrame(frame);
+    }
+    if (document.body.classList.contains("welcome-active")) startWelcomeCycle();
+  }
+
+  const api = { setCondition, registerMini, setPaused, setBgMode, startWelcomeCycle, stopWelcomeCycle, getState: () => ({ kind, isDay, bgMode }) };
   // Exposition explicite : `const` seul ne crée pas window.BreetherWeatherView,
   // et app.js teste window.BreetherWeatherView avant d'appeler setCondition.
   window.BreetherWeatherView = api;
