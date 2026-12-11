@@ -59,12 +59,10 @@ const BreetherRadar = (() => {
     const x0 = Math.floor(leftPx / TILE), x1 = Math.floor((leftPx + W + 2 * (bufferPx || 0)) / TILE);
     const y0 = Math.floor(topPx / TILE), y1 = Math.floor((topPx + H + 2 * (bufferPx || 0)) / TILE);
     const dark = isDark();
-    const baseTpl = dark
-      ? `https://${"${s}"}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}.png`
-      : `https://${"${s}"}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png`;
-    const labelsTpl = dark
-      ? `https://${"${s}"}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}.png`
-      : `https://${"${s}"}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}.png`;
+    // Fond OpenStreetMap (sans clé ; CartoDB exige désormais une clé API).
+    // Les labels sont intégrés à la tuile : pas de couche séparée.
+    const baseTpl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+    const labelsTpl = "";
     let html = "";
     const tileImg = (tpl, tx, ty, cls) => {
       const maxT = Math.pow(2, z);
@@ -84,7 +82,7 @@ const BreetherRadar = (() => {
       for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) html += tileImg(radarTpl, tx, ty, "radar-tile radar-layer");
     }
     // Labels par-dessus (plein écran uniquement, comme Overmorrow)
-    if (withLabels) {
+    if (withLabels && labelsTpl) {
       for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) html += tileImg(labelsTpl, tx, ty, "radar-tile labels-layer");
     }
     container.innerHTML = `<div class="radar-inner">${html}</div>`;
@@ -104,7 +102,7 @@ const BreetherRadar = (() => {
         box.innerHTML = `<div class="radar-unavailable">Radar indisponible</div>`;
         return;
       }
-      renderTiles(box, city.lat, city.lon, 6, frames[frameIdx].p, false, 0, 0, 0);
+      renderTiles(box, city.lat, city.lon, 6, frames[frameIdx].p, true, 0, 0, 0);
       miniRenderedFor = city.key + "|" + frameIdx;
     };
     if (!frames.length) {
