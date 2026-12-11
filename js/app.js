@@ -5,6 +5,86 @@
    ========================================================================== */
 
 const app = (() => {
+  // --- Internationalisation (FR/EN, défaut = langue du système) ----------
+  const I18N = {
+    fr: {
+      brand_subtitle: "Un fork web de Breezy Weather", welcome_search_ph: "Chercher une ville",
+      drawer_cities: "Villes", search_placeholder: "Rechercher une ville…",
+      card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
+      tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
+      tile_vis: "Visibilité", tile_aqi: "Qual. de l'air", tile_pollen: "Pollen", tile_pressure: "Pression",
+      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale",
+      journee: "Journée", nuit: "Nuit", feels: "Ressenti", jour: "Jour",
+      rafales: "Rafales :", quantite: "Quantité :", ecart: "Écart :",
+      degree_day: "Degré-jour de chauffe", precip_prob_title: "Probabilité de précipitation",
+      settings_title: "Paramètres", appearance: "Apparence", theme: "Thème", theme_light: "Clair",
+      theme_dark: "Sombre", theme_system: "Système", language: "Langue", accent: "Couleur d'accentuation",
+      github_label: "GitHub",
+      menu_pin: "Épingler", menu_unpin: "Désépingler", menu_share: "Partager", menu_delete: "Supprimer", copied: "Copié ✓",
+      cond_clear: "Ensoleillé", cond_partly: "Partiellement couvert", cond_cloudy: "Nuageux", cond_rain: "Pluie",
+      cond_snow: "Neige", cond_thunder: "Orage", cond_fog: "Brouillard", cond_haze: "Brume", cond_wind: "Vent",
+      day_yesterday: "Hier", day_today: "Auj.", day_tomorrow: "Dem.",
+      real_temp_caption: "La température réelle.", feels_temp_caption: "La température ressentie.",
+      unavailable_data: "Données indisponibles pour cette mesure.", loading_data: "Chargement des données horaires…",
+      no_hourly: "Aucune donnée horaire pour ce jour.", total_today: "Total du jour",
+      mt_temperature_2m: "Conditions", mt_wind_speed_10m: "Vent", mt___aqi: "Qualité de l'air", mt___pollen: "Pollen",
+      mt_uv_index: "Indice UV", mt_precipitation: "Précipitation", mt_relative_humidity_2m: "Humidité",
+      mt_pressure_msl: "Pression", mt_cloud_cover: "Couverture nuageuse", mt_visibility: "Visibilité",
+      mt_sunshine_duration: "Soleil & lune",
+      uv_faible: "Faible", uv_modere: "Modéré", uv_eleve: "Élevé", uv_tres_eleve: "Très élevé", uv_extreme: "Extrême",
+      vis_bonne: "Bonne", vis_moderee: "Modérée", vis_faible: "Faible", vis_tres_faible: "Très faible",
+      bf0: "Calme", bf1: "Très légère brise", bf2: "Légère brise", bf3: "Petite brise", bf4: "Jolie brise",
+      bf5: "Bonne brise", bf6: "Vent frais", bf7: "Grand frais", bf8: "Coup de vent", bf9: "Fort coup de vent",
+      bf10: "Tempête", bf11: "Violente tempête", bf12: "Ouragan",
+    },
+    en: {
+      brand_subtitle: "A web fork of Breezy Weather", welcome_search_ph: "Search for a city",
+      drawer_cities: "Cities", search_placeholder: "Search for a city…",
+      card_hourly: "Hourly forecast", card_daily: "Daily forecast", alert_title: "Weather alerts",
+      tile_precip: "Precipitation", tile_humidity: "Humidity", tile_uv: "UV index", tile_wind: "Wind",
+      tile_vis: "Visibility", tile_aqi: "Air quality", tile_pollen: "Pollen", tile_pressure: "Pressure",
+      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time",
+      journee: "Daytime", nuit: "Night", feels: "Feels like", jour: "Day",
+      rafales: "Gusts:", quantite: "Amount:", ecart: "Difference:",
+      degree_day: "Heating degree-day", precip_prob_title: "Precipitation probability",
+      settings_title: "Settings", appearance: "Appearance", theme: "Theme", theme_light: "Light",
+      theme_dark: "Dark", theme_system: "System", language: "Language", accent: "Accent color",
+      github_label: "GitHub",
+      menu_pin: "Pin", menu_unpin: "Unpin", menu_share: "Share", menu_delete: "Delete", copied: "Copied ✓",
+      cond_clear: "Sunny", cond_partly: "Partly cloudy", cond_cloudy: "Cloudy", cond_rain: "Rain",
+      cond_snow: "Snow", cond_thunder: "Thunderstorm", cond_fog: "Fog", cond_haze: "Haze", cond_wind: "Windy",
+      day_yesterday: "Yesterday", day_today: "Today", day_tomorrow: "Tomorrow",
+      real_temp_caption: "The actual temperature.", feels_temp_caption: "The feels-like temperature.",
+      unavailable_data: "Data unavailable for this measure.", loading_data: "Loading hourly data…",
+      no_hourly: "No hourly data for this day.", total_today: "Today's total",
+      mt_temperature_2m: "Conditions", mt_wind_speed_10m: "Wind", mt___aqi: "Air quality", mt___pollen: "Pollen",
+      mt_uv_index: "UV index", mt_precipitation: "Precipitation", mt_relative_humidity_2m: "Humidity",
+      mt_pressure_msl: "Pressure", mt_cloud_cover: "Cloud cover", mt_visibility: "Visibility",
+      mt_sunshine_duration: "Sun & moon",
+      uv_faible: "Low", uv_modere: "Moderate", uv_eleve: "High", uv_tres_eleve: "Very high", uv_extreme: "Extreme",
+      vis_bonne: "Good", vis_moderee: "Moderate", vis_faible: "Poor", vis_tres_faible: "Very poor",
+      bf0: "Calm", bf1: "Light air", bf2: "Light breeze", bf3: "Gentle breeze", bf4: "Moderate breeze",
+      bf5: "Fresh breeze", bf6: "Strong breeze", bf7: "Near gale", bf8: "Gale", bf9: "Strong gale",
+      bf10: "Storm", bf11: "Violent storm", bf12: "Hurricane",
+    },
+  };
+
+  let langMode = "system";
+  let lang = "fr";
+  function loc() { return lang === "fr" ? "fr-FR" : "en-US"; }
+  function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.fr[key] || key; }
+  function resolveLang() {
+    if (langMode === "fr" || langMode === "en") return langMode;
+    const l = String(navigator.language || "fr").toLowerCase();
+    return l.startsWith("fr") ? "fr" : "en";
+  }
+  function applyI18n() {
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.getAttribute("data-i18n-ph")); });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
+    document.documentElement.lang = lang;
+  }
+
   const THEME_KEY = "breether-theme";
   const CITY_KEY = "breether-city";
   const CUSTOM_CITY_KEY = "breether-custom-city";
@@ -42,12 +122,7 @@ const app = (() => {
   }
 
   function cityConditionLabel(cond) {
-    const labels = {
-      clear: "Ensoleillé", partly: "Partiellement couvert", cloudy: "Nuageux",
-      rain: "Pluie", snow: "Neige", thunder: "Orage",
-      fog: "Brouillard", haze: "Brume", wind: "Vent",
-    };
-    return labels[cond] || "Nuageux";
+    return t("cond_" + cond) !== "cond_" + cond ? t("cond_" + cond) : t("cond_cloudy");
   }
 
   function aqiInfo(aqi) {
@@ -65,11 +140,11 @@ const app = (() => {
   }
 
   function fmtDay(d) {
-    return d.toLocaleDateString("fr-FR", { weekday: "short" });
+    return d.toLocaleDateString(loc(), { weekday: "short" });
   }
 
   function fmtDateLong(d) {
-    return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    return d.toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long" });
   }
 
   function loadCustomCity() {
@@ -83,6 +158,8 @@ const app = (() => {
 
   let customCity = loadCustomCity();
   let historyCities = loadHistory();
+  let pinnedKey = null;
+  try { pinnedKey = localStorage.getItem("breether-pinned") || null; } catch (e) {}
   if (customCity && !historyCities.some((c) => Math.abs(c.lat - customCity.lat) < 0.0001 && Math.abs(c.lon - customCity.lon) < 0.0001)) {
     historyCities.unshift(customCity);
     saveHistory();
@@ -99,10 +176,103 @@ const app = (() => {
   };
   if (!cityByKey(state.cityKey) && customCity) state.cityKey = "custom";
 
-  function loadTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === "dark") setTheme("dark");
-    else setTheme("light");
+  const THEME_MODE_KEY = "breether-theme-mode";
+  const LANG_KEY = "breether-lang";
+  const ACCENT_KEY = "breether-accent";
+  let themeMode = "system";
+
+  function applyThemeMode() {
+    const dark = themeMode === "dark" || (themeMode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  }
+
+  const ACCENTS = [
+    { n: "Bleu", en: "Blue", v: "#205DAF" }, { n: "Turquoise", en: "Teal", v: "#00677E" },
+    { n: "Vert", en: "Green", v: "#2E7D32" }, { n: "Orange", en: "Orange", v: "#E65100" },
+    { n: "Violet", en: "Purple", v: "#6A1B9A" }, { n: "Rose", en: "Pink", v: "#AD1457" },
+    { n: "Marron", en: "Brown", v: "#5D4037" }, { n: "Ardoise", en: "Slate", v: "#455A64" },
+  ];
+
+  function applyAccent(hex, save) {
+    const root = document.documentElement.style;
+    root.setProperty("--bw-primary", hex);
+    const n = parseInt(hex.slice(1), 16);
+    const lum = (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+    root.setProperty("--bw-onPrimary", lum > 0.62 ? "#10202B" : "#FFFFFF");
+    if (save) { try { localStorage.setItem(ACCENT_KEY, hex); } catch (e) {} }
+  }
+
+  function loadSettings() {
+    try { themeMode = localStorage.getItem(THEME_MODE_KEY) || localStorage.getItem(THEME_KEY) || "system"; } catch (e) { themeMode = "system"; }
+    if (themeMode !== "light" && themeMode !== "dark" && themeMode !== "system") themeMode = "system";
+    try { langMode = localStorage.getItem(LANG_KEY) || "system"; } catch (e) { langMode = "system"; }
+    if (langMode !== "fr" && langMode !== "en" && langMode !== "system") langMode = "system";
+    lang = resolveLang();
+    applyThemeMode();
+    try {
+      const acc = localStorage.getItem(ACCENT_KEY);
+      if (acc) applyAccent(acc, false);
+    } catch (e) {}
+    try {
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (themeMode === "system") applyThemeMode(); });
+    } catch (e) {}
+  }
+
+  function renderSettingsState() {
+    document.querySelectorAll("#themeSeg button").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-theme-mode") === themeMode);
+    });
+    document.querySelectorAll("#langSeg button").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-lang-mode") === langMode);
+    });
+    const cur = (document.documentElement.style.getPropertyValue("--bw-primary") || "#205DAF").trim();
+    document.querySelectorAll(".accent-swatch").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-accent").toLowerCase() === cur.toLowerCase());
+    });
+  }
+
+  function setupSettings() {
+    const sw = $("#accentSwatches");
+    if (sw && !sw.children.length) {
+      sw.innerHTML = ACCENTS.map((a) =>
+        `<button type="button" class="accent-swatch" data-accent="${a.v}" style="background:${a.v}" aria-label="${a.n}" title="${a.n}"></button>`).join("");
+    }
+    $("#themeSeg")?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-theme-mode]");
+      if (!b) return;
+      themeMode = b.getAttribute("data-theme-mode");
+      try { localStorage.setItem(THEME_MODE_KEY, themeMode); } catch (err) {}
+      applyThemeMode();
+      renderSettingsState();
+    });
+    $("#langSeg")?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-lang-mode]");
+      if (!b) return;
+      langMode = b.getAttribute("data-lang-mode");
+      try { localStorage.setItem(LANG_KEY, langMode); } catch (err) {}
+      lang = resolveLang();
+      applyI18n();
+      renderSettingsState();
+      if (state.data) {
+        renderHome(state.data);
+        if (state.view === "detail") renderDetail();
+      }
+      renderDrawer();
+    });
+    sw?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-accent]");
+      if (!b) return;
+      applyAccent(b.getAttribute("data-accent"), true);
+      renderSettingsState();
+    });
+    $("#settingsBtn")?.addEventListener("click", () => {
+      renderSettingsState();
+      $("#settingsPopup")?.classList.remove("hidden");
+    });
+    $("#settingsClose")?.addEventListener("click", () => $("#settingsPopup")?.classList.add("hidden"));
+    $("#settingsPopup")?.addEventListener("click", (e) => {
+      if (e.target.id === "settingsPopup") e.currentTarget.classList.add("hidden");
+    });
   }
 
   function setTheme(mode) {
@@ -123,7 +293,97 @@ const app = (() => {
   }
 
   function allCities() {
-    return historyCities.slice();
+    const arr = historyCities.slice();
+    if (pinnedKey) {
+      const i = arr.findIndex((c) => c.key === pinnedKey);
+      if (i > 0) { const [p] = arr.splice(i, 1); arr.unshift(p); }
+    }
+    return arr;
+  }
+
+  function pinIconSvg() {
+    return `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3a1 1 0 0 1 1 1v5.2l2.3 2.3c.44.44.15 1.2-.5 1.2H15v8a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-8H5.2c-.65 0-.94-.76-.5-1.2L7 9.2V4a1 1 0 0 1 1-1h8z" fill="currentColor"/></svg>`;
+  }
+
+  function shareIconSvg() {
+    return `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z" fill="currentColor"/></svg>`;
+  }
+
+  function trashIconSvg() {
+    return `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg>`;
+  }
+
+  function dotsIconSvg() {
+    return `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
+  }
+
+  function closeAllCityMenus() {
+    document.querySelectorAll(".city-menu").forEach((m) => { m.hidden = true; });
+  }
+
+  function toggleCityMenu(key) {
+    const panel = document.querySelector(`[data-city-menu-panel="${key}"]`);
+    if (!panel) return;
+    const wasHidden = panel.hidden;
+    closeAllCityMenus();
+    panel.hidden = !wasHidden;
+  }
+
+  function setPinned(key) {
+    pinnedKey = pinnedKey === key ? null : key;
+    try {
+      if (pinnedKey) localStorage.setItem("breether-pinned", pinnedKey);
+      else localStorage.removeItem("breether-pinned");
+    } catch (e) {}
+    renderDrawer();
+  }
+
+  async function shareCity(key) {
+    const c = cityByKey(key);
+    if (!c) return;
+    const url = `${location.origin}${location.pathname}?city=${c.lat},${c.lon}&name=${encodeURIComponent(c.name)}&country=${encodeURIComponent(c.country || "")}`;
+    const text = `${c.name}${c.country ? ", " + c.country : ""} — Breether`;
+    try {
+      if (navigator.share) { await navigator.share({ title: "Breether", text, url }); return; }
+      throw new Error("no native share");
+    } catch (e) {
+      try {
+        await navigator.clipboard.writeText(url);
+        const btn = document.querySelector(`[data-city-action="share"][data-city-key="${key}"] span`);
+        if (btn) { const prev = btn.textContent; btn.textContent = t("copied"); setTimeout(() => { btn.textContent = prev; }, 1600); }
+      } catch (e2) {}
+    }
+  }
+
+  async function deleteCity(key) {
+    const wasCurrent = state.cityKey === key;
+    historyCities = historyCities.filter((c) => c.key !== key);
+    if (pinnedKey === key) {
+      pinnedKey = null;
+      try { localStorage.removeItem("breether-pinned"); } catch (e) {}
+    }
+    if (customCity && customCity.key === key) {
+      customCity = null;
+      try { localStorage.removeItem(CUSTOM_CITY_KEY); } catch (e) {}
+    }
+    saveHistory();
+    closeAllCityMenus();
+    if (wasCurrent) {
+      if (historyCities.length) {
+        state.cityKey = historyCities[0].key;
+        try { localStorage.setItem(CITY_KEY, state.cityKey); } catch (e) {}
+        await render();
+      } else {
+        state.cityKey = "";
+        try { localStorage.removeItem(CITY_KEY); } catch (e) {}
+        state.data = null;
+        document.body.classList.add("welcome-active");
+        if (window.BreetherWeatherView && BreetherWeatherView.startWelcomeCycle) {
+          BreetherWeatherView.startWelcomeCycle();
+        }
+      }
+    }
+    renderDrawer();
   }
 
   function cityLabel(c) {
@@ -353,11 +613,11 @@ const app = (() => {
     if (tempEl) tempEl.textContent = data.temp;
     $("#heroCondition").textContent = cityConditionLabel(data.condition);
     $("#heroRange").textContent = isDay
-      ? "Jour : " + data.tempMax + "° • Nuit : " + data.tempMin + "°"
-      : "Nuit : " + data.tempMin + "° • Jour : " + data.tempMax + "°";
+      ? t("jour") + " : " + data.tempMax + "° • " + t("nuit") + " : " + data.tempMin + "°"
+      : t("nuit") + " : " + data.tempMin + "° • " + t("jour") + " : " + data.tempMax + "°";
     const tzEl = $("#heroTimezone");
     if (tzEl) tzEl.textContent = gmtLabel(data.timezone);
-    $("#heroFeels").textContent = "Ressenti " + data.feelsLike + "°";
+    $("#heroFeels").textContent = t("feels") + " " + data.feelsLike + "°";
 
     const ago = Math.max(1, Math.floor(Math.random() * 8) + 2);
     $("#heroRefreshText").textContent = "Mise à jour il y a " + ago + " min";
@@ -389,7 +649,7 @@ const app = (() => {
     // Indice UV : valeur, pastilles de niveau, libellé
     const uvNum = typeof data.uv === "number" ? data.uv : null;
     setText("tileUvVal", uvNum != null ? uvNum : "—");
-    const uvLabel = uvNum == null ? "—" : uvNum <= 2 ? "Faible" : uvNum <= 5 ? "Modéré" : uvNum <= 7 ? "Élevé" : uvNum <= 10 ? "Très élevé" : "Extrême";
+    const uvLabel = uvNum == null ? "—" : uvNum <= 2 ? t("uv_faible") : uvNum <= 5 ? t("uv_modere") : uvNum <= 7 ? t("uv_eleve") : uvNum <= 10 ? t("uv_tres_eleve") : t("uv_extreme");
     setText("tileUvLevel", uvLabel);
     const uvDotsEl = document.getElementById("tileUvDots");
     if (uvDotsEl) {
@@ -406,7 +666,7 @@ const app = (() => {
     // Visibilité
     const visKm = data.visibility && data.visibility !== "--" ? parseFloat(String(data.visibility)) : null;
     setText("tileVisVal", data.visibility && data.visibility !== "--" ? String(data.visibility).replace(" km", "") : "—");
-    setText("tileVisLevel", visKm == null ? "—" : visKm >= 10 ? "Bonne" : visKm >= 4 ? "Modérée" : visKm >= 1 ? "Faible" : "Très faible");
+    setText("tileVisLevel", visKm == null ? "—" : visKm >= 10 ? t("vis_bonne") : visKm >= 4 ? t("vis_moderee") : visKm >= 1 ? t("uv_faible") : t("vis_tres_faible"));
 
     // Qualité de l'air : jauge circulaire colorée selon le niveau
     const info = aqiInfo(data.aqi);
@@ -459,7 +719,7 @@ const app = (() => {
   // courbe dessinée derrière, dans les zones horaires/quotidiennes.
   // ==========================================================================
   const TREND = {
-    hourColW: 74, hourHeadH: 94, hourChartH: 114,
+    hourColW: 74, hourHeadH: 94, hourChartH: 134,
     dayColW: 84, dayHeadH: 112, dayChartH: 140, dayPrecipH: 28, dayNightH: 44,
   };
 
@@ -499,12 +759,12 @@ const app = (() => {
       svg += `<text x="6" y="15" font-size="12" font-weight="700" style="fill:var(--bw-onSurfaceVariant)">${Math.max(...hVals)}°</text>`;
       svg += `<text x="6" y="${chartH - 6}" font-size="12" font-weight="700" style="fill:var(--bw-onSurfaceVariant)">${Math.min(...hVals)}°</text>`;
     }
-    svg += `<polyline points="${pts}" fill="none" stroke="#6E8CAE" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    svg += `<polyline points="${pts}" fill="none" stroke="#54749C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
     hours.forEach((h, i) => {
       const x = i * colW + colW / 2;
       svg += `<text x="${x}" y="${Math.min(Y(h.temp) + 20, chartH - 4)}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${h.temp}°</text>`;
     });
-    svg += `<g class="trend-guide" opacity="0" pointer-events="none"><line class="g-line" y1="0" y2="${chartH}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle class="g-dot" r="6" fill="#93A5BC" stroke="var(--bw-surface)" stroke-width="2"/></g>`;
+    svg += `<g class="trend-guide" opacity="0" pointer-events="none"><line class="g-line" y1="0" y2="${chartH}" style="stroke:var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle class="g-dot" r="6" fill="#93A5BC" style="stroke:var(--bw-surface)" stroke-width="2"/></g>`;
     svg += `</svg>`;
     const cols = hours.map((h, i) => {
       const hh = parseInt(String(h.iso || "").slice(11, 13), 10);
@@ -558,7 +818,7 @@ const app = (() => {
       svg += `<text x="${x}" y="${Y(d.hi) - 8}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${d.hi}°</text>`;
       svg += `<text x="${x}" y="${Math.min(Y(d.lo) + 18, chartH - 4)}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bw-onSurface)">${d.lo}°</text>`;
     });
-    svg += `<g class="trend-guide" opacity="0" pointer-events="none"><line class="g-line" y1="0" y2="${chartH}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle class="g-hi" r="6" fill="#93A5BC" stroke="var(--bw-surface)" stroke-width="2"/><circle class="g-lo" r="6" fill="#93A5BC" stroke="var(--bw-surface)" stroke-width="2"/></g>`;
+    svg += `<g class="trend-guide" opacity="0" pointer-events="none"><line class="g-line" y1="0" y2="${chartH}" style="stroke:var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle class="g-hi" r="6" fill="#93A5BC" style="stroke:var(--bw-surface)" stroke-width="2"/><circle class="g-lo" r="6" fill="#93A5BC" style="stroke:var(--bw-surface)" stroke-width="2"/></g>`;
     svg += `</svg>`;
     const drop = `<svg width="13" height="16" viewBox="0 0 13 16" aria-hidden="true"><path d="M6.5 1C6.5 1 1.5 7.2 1.5 10.2a5 5 0 0 0 10 0C11.5 7.2 6.5 1 6.5 1z" fill="currentColor" opacity="0.75"/></svg>`;
     const cols = days.map((d, i) => {
@@ -660,17 +920,17 @@ const app = (() => {
     let s = "";
     for (let gIdx = 0; gIdx <= 3; gIdx++) {
       const v = vmin + (vmax - vmin) * gIdx / 3, y = Y(v);
-      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${y}" y2="${y}" stroke="rgba(16,0,0,0.08)" stroke-width="1"/><text x="${m.left - 6}" y="${y + 5}" text-anchor="end" font-size="13" fill="var(--bw-onSurfaceVariant)">${Math.round(v)}°</text>`;
+      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${y}" y2="${y}" stroke="rgba(16,0,0,0.08)" stroke-width="1"/><text x="${m.left - 6}" y="${y + 5}" text-anchor="end" font-size="13" style="fill:var(--bw-onSurfaceVariant)">${Math.round(v)}°</text>`;
     }
     s += `<polygon points="${band}" fill="rgba(32,93,175,0.16)"/>`;
     s += `<polyline points="${line("hi")}" fill="none" stroke="#E85D26" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
     s += `<polyline points="${line("lo")}" fill="none" stroke="#3D7EC9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
     days.forEach((d, i) => {
       s += `<circle cx="${X(i)}" cy="${Y(d.hi)}" r="3" fill="#E85D26"/><circle cx="${X(i)}" cy="${Y(d.lo)}" r="3" fill="#3D7EC9"/>`;
-      if (i % 2 === 0) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--bw-onSurfaceVariant)">${d.day}</text>`;
+      if (i % 2 === 0) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" style="fill:var(--bw-onSurfaceVariant)">${d.day}</text>`;
       if (i % 2 === 0) s += `<text x="${X(i)}" y="${Y(d.hi) - 7}" text-anchor="middle" font-size="11" font-weight="700" fill="#E85D26">${d.hi}°</text>`;
     });
-    s += `<g id="dailyGuide" opacity="0" pointer-events="none"><line id="dailyGuideLine" y1="${m.top}" y2="${H - m.bottom}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle id="dailyGuideHi" r="6" fill="#E85D26" stroke="var(--bw-surface)" stroke-width="2"/><circle id="dailyGuideLo" r="6" fill="#3D7EC9" stroke="var(--bw-surface)" stroke-width="2"/></g>`;
+    s += `<g id="dailyGuide" opacity="0" pointer-events="none"><line id="dailyGuideLine" y1="${m.top}" y2="${H - m.bottom}" style="stroke:var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle id="dailyGuideHi" r="6" fill="#E85D26" style="stroke:var(--bw-surface)" stroke-width="2"/><circle id="dailyGuideLo" r="6" fill="#3D7EC9" style="stroke:var(--bw-surface)" stroke-width="2"/></g>`;
     svg.innerHTML = s;
   }
 
@@ -844,10 +1104,10 @@ const app = (() => {
     let s = "";
     for (let gIdx = 0; gIdx <= 4; gIdx++) {
       const v = vmin + (vmax - vmin) * gIdx / 4, y = Y(v);
-      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${y}" y2="${y}" stroke="rgba(16,0,0,0.08)"/><text x="${W - m.right + 8}" y="${y + 5}" text-anchor="start" font-size="14" fill="var(--bw-onSurfaceVariant)">${Math.round(v)}</text>`;
+      s += `<line x1="${m.left}" x2="${W - m.right}" y1="${y}" y2="${y}" stroke="rgba(16,0,0,0.08)"/><text x="${W - m.right + 8}" y="${y + 5}" text-anchor="start" font-size="14" style="fill:var(--bw-onSurfaceVariant)">${Math.round(v)}</text>`;
     }
     points.forEach((p, i) => {
-      if (["06:00", "12:00", "18:00"].includes(p.label)) s += `<text x="${X(i)}" y="${H - m.bottom + 24}" text-anchor="middle" font-size="14" fill="var(--bw-onSurfaceVariant)">${p.label}</text>`;
+      if (["06:00", "12:00", "18:00"].includes(p.label)) s += `<text x="${X(i)}" y="${H - m.bottom + 24}" text-anchor="middle" font-size="14" style="fill:var(--bw-onSurfaceVariant)">${p.label}</text>`;
     });
     const isTemp = measure.key === "temperature_2m";
     if (isTemp && state.data?.days?.length) {
@@ -938,7 +1198,7 @@ const app = (() => {
       const isHl = highlightLabel && s2.p.label === highlightLabel;
       const q = ptOf(s2);
       const dotCol = colFor(s2.v);
-      s += `<circle cx="${q.x}" cy="${q.y}" r="${isHl ? 6 : 3.5}" fill="${dotCol}" stroke="var(--bw-surface)" stroke-width="2"/>`;
+      s += `<circle cx="${q.x}" cy="${q.y}" r="${isHl ? 6 : 3.5}" fill="${dotCol}" style="stroke:var(--bw-surface)" stroke-width="2"/>`;
       if (isHl) s += `<text x="${q.x}" y="${q.y - 12}" text-anchor="middle" font-size="14" font-weight="700" fill="${dotCol}">${measure.fmt(s2.v)}</text>`;
     });
     if (!svgEl) {
@@ -951,7 +1211,7 @@ const app = (() => {
         }
       });
     }
-    s += `<g id="detailGuide" opacity="0" pointer-events="none"><line id="detailGuideLine" y1="${m.top}" y2="${H - m.bottom}" stroke="var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle id="detailGuideDot" r="7" fill="${measure.color}" stroke="var(--bw-surface)" stroke-width="2.5"/></g>`;
+    s += `<g id="detailGuide" opacity="0" pointer-events="none"><line id="detailGuideLine" y1="${m.top}" y2="${H - m.bottom}" style="stroke:var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle id="detailGuideDot" r="7" fill="${measure.color}" style="stroke:var(--bw-surface)" stroke-width="2.5"/></g>`;
     svg.innerHTML = s;
     if (!svgEl) {
       if (measure.key === "precipitation") {
@@ -965,13 +1225,14 @@ const app = (() => {
   }
 
   function fmtFr1(v) {
-    return (Math.round(v * 10) / 10).toFixed(1).replace(".", ",").replace("-", "−");
+    const s = (Math.round(v * 10) / 10).toFixed(1);
+    return lang === "fr" ? s.replace(".", ",").replace("-", "−") : s;
   }
 
   function fmtEcart(v) {
     if (!isFinite(v)) return "Écart : —";
     const s = fmtFr1(v);
-    return "Écart : " + (v > 0.05 ? "+" + s : s) + "°";
+    return t("ecart") + " " + (v > 0.05 ? "+" + s : s) + "°";
   }
 
   function renderDetail() {
@@ -984,14 +1245,14 @@ const app = (() => {
     const points = hourlyForDay(day.iso);
 
     // Titre = nom de la mesure (comme l'app : « Conditions »)
-    $("#detailMeasureTitle").textContent = measure.title || measure.label;
+    $("#detailMeasureTitle").textContent = t("mt_" + measure.key) !== "mt_" + measure.key ? t("mt_" + measure.key) : (measure.title || measure.label);
 
     // Sélecteur de jours en colonnes (Hier/Auj./Dem. puis jours de semaine)
     $("#detailDays").innerHTML = data.days.map((d, i) => {
       const dt = new Date(d.iso + "T00:00:00");
-      const label = i === 0 ? "Auj." : i === 1 ? "Dem." : fmtDay(dt);
+      const label = i === 0 ? t("day_today") : i === 1 ? t("day_tomorrow") : fmtDay(dt);
       const num = dt.getDate();
-      const month = dt.toLocaleDateString("fr-FR", { month: "short" }).replace(/\.$/, "").replace(/\s/g, "");
+      const month = dt.toLocaleDateString(loc(), { month: "short" }).replace(/\.$/, "").replace(/\s/g, "");
       return `<button type="button" class="detail-day-col ${i === dayIdx ? "active" : ""}" onclick="app.setDetailDay(${i})"><span class="dd-label">${label}</span><span class="dd-num">${num}</span><span class="dd-month">${month}</span></button>`;
     }).join("");
 
@@ -1057,15 +1318,15 @@ const app = (() => {
       if (isWind) {
         const gDay = dayPtsM.map((p) => p.gusts).filter((v) => typeof v === "number");
         const gNight = nightPtsM.map((p) => p.gusts).filter((v) => typeof v === "number");
-        $("#sumDayEcart").textContent = gDay.length ? "Rafales : " + fmtFr1(Math.max(...gDay)) + " km/h" : "";
-        $("#sumNightEcart").textContent = gNight.length ? "Rafales : " + fmtFr1(Math.max(...gNight)) + " km/h" : "";
+        $("#sumDayEcart").textContent = gDay.length ? t("rafales") + " " + fmtFr1(Math.max(...gDay)) + " km/h" : "";
+        $("#sumNightEcart").textContent = gNight.length ? t("rafales") + " " + fmtFr1(Math.max(...gNight)) + " km/h" : "";
       } else if (key === "precipitation") {
         const qDay = dayPtsM.reduce((a, p) => a + (typeof p.precip === "number" ? p.precip : 0), 0);
         const qNight = nightPtsM.reduce((a, p) => a + (typeof p.precip === "number" ? p.precip : 0), 0);
-        $("#sumDayEcart").textContent = "Quantité : " + fmtFr1(qDay) + " mm";
-        $("#sumNightEcart").textContent = "Quantité : " + fmtFr1(qNight) + " mm";
+        $("#sumDayEcart").textContent = t("quantite") + " " + fmtFr1(qDay) + " mm";
+        $("#sumNightEcart").textContent = t("quantite") + " " + fmtFr1(qNight) + " mm";
       } else if (key === "uv_index") {
-        $("#sumDayEcart").textContent = dayV != null ? (dayV <= 2 ? "Faible" : dayV <= 5 ? "Modéré" : dayV <= 7 ? "Élevé" : dayV <= 10 ? "Très élevé" : "Extrême") : "";
+        $("#sumDayEcart").textContent = dayV != null ? (dayV <= 2 ? t("uv_faible") : dayV <= 5 ? t("uv_modere") : dayV <= 7 ? t("uv_eleve") : dayV <= 10 ? t("uv_tres_eleve") : t("uv_extreme")) : "";
         $("#sumNightEcart").textContent = "Nuit";
       } else {
         $("#sumDayEcart").textContent = "";
@@ -1103,7 +1364,7 @@ const app = (() => {
           const p = points.find((pp) => parseInt(pp.label, 10) === h) || points[h];
           if (!p || typeof p.dir !== "number") return `<span style="width:24px"></span>`;
           const rot = (p.dir + 180) % 360;
-          return `<svg width="22" height="22" viewBox="0 0 24 24" style="transform:rotate(${rot}deg)" aria-hidden="true"><path d="M12 2 L20 20 L12 15.5 L4 20 Z" fill="var(--bw-onSurface)"/></svg>`;
+          return `<svg width="22" height="22" viewBox="0 0 24 24" style="transform:rotate(${rot}deg)" aria-hidden="true"><path d="M12 2 L20 20 L12 15.5 L4 20 Z" style="fill:var(--bw-onSurface)"/></svg>`;
         }).join("");
       }
     } else if (partsEl) {
@@ -1121,7 +1382,7 @@ const app = (() => {
     if (measure.key === "__aqi" || measure.key === "__pollen") {
       capEl.textContent = state.data.hourlyFull ? "Données indisponibles pour cette mesure." : "Chargement…";
     } else if (measure.key === "temperature_2m") {
-      capEl.textContent = modeNow === "feels" ? "La température ressentie." : "La température réelle.";
+      capEl.textContent = modeNow === "feels" ? t("feels_temp_caption") : t("real_temp_caption");
     }
 
     // Degré-jour de chauffe : base 18°C sur la moyenne du jour
@@ -1181,7 +1442,7 @@ const app = (() => {
     if (!menu) return;
     menu.innerHTML = availableMeasures().map((mm, i) => {
       const active = mm.key === (state.detailMeasure || "temperature_2m") ? "active" : "";
-      return `<button type="button" class="measure-pill ${active}" style="margin-right:${i * 5}px;animation-delay:${i * 35}ms" onclick="app.setMeasure('${mm.key}')">${measureIconSvg(mm.icon || "ico-thermo", 20)}<span>${mm.title || mm.label}</span></button>`;
+      return `<button type="button" class="measure-pill ${active}" style="margin-right:${i * 5}px;animation-delay:${i * 35}ms" onclick="app.setMeasure('${mm.key}')">${measureIconSvg(mm.icon || "ico-thermo", 20)}<span>${t("mt_" + mm.key) !== "mt_" + mm.key ? t("mt_" + mm.key) : (mm.title || mm.label)}</span></button>`;
     }).join("");
   }
 
@@ -1436,56 +1697,33 @@ const app = (() => {
     });
   }
 
-  // Blobs festonnés des tuiles UV/Visibilité (polygone à créneaux, style Breezy)
+  // Blobs lissés des tuiles UV/Visibilité : scallops doux façon Material
+  // (courbe fermée de Catmull-Rom, bosses arrondies plutôt que dents).
   function buildBlobs() {
     document.querySelectorAll(".blob-poly").forEach((poly) => {
+      const bumps = 12;
       const pts = [];
-      const N = 36;
-      for (let i = 0; i < N; i++) {
-        const a = (i / N) * Math.PI * 2;
-        const r = i % 2 ? 45.5 : 50;
-        pts.push(`${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`);
+      for (let i = 0; i < bumps * 2; i++) {
+        const a = (i / (bumps * 2)) * Math.PI * 2;
+        const r = i % 2 ? 46.8 : 50;
+        pts.push([50 + r * Math.cos(a), 50 + r * Math.sin(a)]);
       }
-      poly.setAttribute("points", pts.join(" "));
-      poly.setAttribute("stroke-linejoin", "round");
+      let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+      for (let i = 0; i < pts.length; i++) {
+        const p0 = pts[(i - 1 + pts.length) % pts.length];
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % pts.length];
+        const p3 = pts[(i + 2) % pts.length];
+        const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        d += `C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+      }
+      d += "Z";
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", d);
+      path.setAttribute("class", "blob-poly");
+      poly.replaceWith(path);
     });
-  }
-
-  // Horloge locale de la ville affichée (tuile Clock, doc HOMEPAGE.md)
-  function updateClock() {
-    const el = $("#tileClock");
-    if (!el) return;
-    const tz = state.data?.timezone || undefined;
-    try {
-      const fmt = new Intl.DateTimeFormat("fr-FR", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
-      el.textContent = fmt.format(new Date());
-    } catch (e) {
-      const d = new Date();
-      el.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":");
-    }
-    const sub = $("#tileClockSub");
-    if (sub) sub.textContent = gmtLabel(tz) || (tz || "");
-  }
-
-  // Swipe horizontal entre jours sur la page détail (équivalent HorizontalPager)
-  function setupDetailSwipe() {
-    const zone = $("#view-detail");
-    if (!zone) return;
-    let startX = null;
-    zone.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button") || e.target.closest("input") || e.target.closest("a")) return;
-      startX = e.clientX;
-    });
-    zone.addEventListener("pointerup", (e) => {
-      if (startX == null) return;
-      const dx = e.clientX - startX;
-      startX = null;
-      if (Math.abs(dx) < 56 || !state.data) return;
-      const cur = state.detailDay || 0;
-      if (dx < 0 && cur < state.data.days.length - 1) setDetailDay(cur + 1);
-      else if (dx > 0 && cur > 0) setDetailDay(cur - 1);
-    });
-    zone.addEventListener("pointercancel", () => { startX = null; });
   }
 
   function toggleDrawer() {
@@ -1562,7 +1800,8 @@ const app = (() => {
     const list = $("#drawerList");
     list.innerHTML = allCities().map((c) => {
       const active = c.key === state.cityKey ? "active" : "";
-      return `<div class="drawer-item ${active}" onclick="app.selectCity('${c.key}')"><canvas class="city-mini" data-city-key="${c.key}" aria-hidden="true"></canvas><div class="texts"><div class="name">${escapeHtml(cityLabel(c))}</div><div class="sub" data-mini-sub="${c.key}">${drawerSub(c)}</div></div></div>`;
+      const isPinned = pinnedKey === c.key;
+      return `<div class="drawer-item ${active}"><canvas class="city-mini" data-city-key="${c.key}" aria-hidden="true"></canvas><div class="texts" role="button" tabindex="0" onclick="app.selectCity('${c.key}')"><div class="name">${escapeHtml(cityLabel(c))}${isPinned ? `<span class="pin-badge">${pinIconSvg()}</span>` : ""}</div><div class="sub" data-mini-sub="${c.key}">${drawerSub(c)}</div></div><button type="button" class="city-menu-btn" data-city-menu="${c.key}" aria-label="Options">${dotsIconSvg()}</button><div class="city-menu" data-city-menu-panel="${c.key}" hidden><button type="button" data-city-action="pin" data-city-key="${c.key}">${pinIconSvg()}<span>${isPinned ? t("menu_unpin") : t("menu_pin")}</span></button><button type="button" data-city-action="share" data-city-key="${c.key}">${shareIconSvg()}<span>${t("menu_share")}</span></button><button type="button" class="danger" data-city-action="delete" data-city-key="${c.key}">${trashIconSvg()}<span>${t("menu_delete")}</span></button></div></div>`;
     }).join("");
     // Paresseux : miniatures seulement tiroir ouvert ou grand écran.
     const wide = window.matchMedia("(min-width: 1024px)").matches;
@@ -1665,6 +1904,22 @@ const app = (() => {
 
   function setupResultDelegation() {
     document.addEventListener("click", (e) => {
+      const actionBtn = e.target.closest("[data-city-action]");
+      if (actionBtn) {
+        const key = actionBtn.getAttribute("data-city-key");
+        const action = actionBtn.getAttribute("data-city-action");
+        if (action === "pin") setPinned(key);
+        else if (action === "share") shareCity(key);
+        else if (action === "delete") deleteCity(key);
+        return;
+      }
+      const menuBtn = e.target.closest("[data-city-menu]");
+      if (menuBtn) {
+        e.stopPropagation();
+        toggleCityMenu(menuBtn.getAttribute("data-city-menu"));
+        return;
+      }
+      if (!e.target.closest(".city-menu")) closeAllCityMenus();
       const btn = e.target.closest("[data-select-index]");
       if (!btn) return;
       e.preventDefault();
@@ -1673,7 +1928,27 @@ const app = (() => {
   }
 
   function init() {
-    loadTheme();
+    setupResultDelegation();
+    loadSettings();
+    applyI18n();
+    try {
+      const qs = new URLSearchParams(location.search);
+      const cc = qs.get("city");
+      if (cc) {
+        const parts = cc.split(",").map(Number);
+        if (parts.length === 2 && isFinite(parts[0]) && isFinite(parts[1])) {
+          const entry = { key: "c" + Date.now(), name: qs.get("name") || "Ville", country: qs.get("country") || "", lat: parts[0], lon: parts[1] };
+          customCity = entry;
+          if (!historyCities.some((c) => Math.abs(c.lat - parts[0]) < 0.0001 && Math.abs(c.lon - parts[1]) < 0.0001)) {
+            historyCities.unshift(entry);
+            historyCities = historyCities.slice(0, 8);
+            saveHistory();
+          }
+          state.cityKey = entry.key;
+        }
+      }
+    } catch (e) {}
+    setupSettings();
     if (!cityByKey(state.cityKey)) {
       document.body.classList.add("welcome-active");
       if (window.BreetherWeatherView && BreetherWeatherView.startWelcomeCycle) {
@@ -1697,7 +1972,6 @@ const app = (() => {
     }
 
     buildBlobs();
-    setupResultDelegation();
     setupTrendHover();
     setupDetailSwipe();
 
@@ -1722,15 +1996,6 @@ const app = (() => {
       });
     }
 
-    const themeBtn = document.createElement("div");
-    themeBtn.className = "drawer-item";
-    themeBtn.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;width:100%"><div style="display:flex;align-items:center;gap:12px"><div style="width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#ffd54f,#ffab40);border:2px solid #fff"></div><span>Thème sombre</span></div><label class="switch" style="margin-left:auto"><input type="checkbox" id="themeSwitch"><span class="slider"></span></label></div>`;
-    themeBtn.querySelector("#themeSwitch").checked = document.documentElement.getAttribute("data-theme") === "dark";
-    themeBtn.querySelector("#themeSwitch").addEventListener("change", (e) => { setTheme(e.target.checked ? "dark" : "light"); });
-    const style = document.createElement("style");
-    style.textContent = `.switch { position: relative; display: inline-block; width: 44px; height: 24px; } .switch input { opacity: 0; width: 0; height: 0; } .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: var(--bw-surfaceVariant); transition: .2s; border-radius: 24px; border: 1px solid var(--bw-outline); } .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: var(--bw-onSurface); transition: .2s; border-radius: 50%; } input:checked + .slider { background: var(--bw-primary); } input:checked + .slider:before { transform: translateX(20px); }`;
-    document.head.appendChild(style);
-    $("#drawer").querySelector(".drawer-list").appendChild(themeBtn);
 
     document.querySelectorAll("[role='button']").forEach((el) => {
       el.addEventListener("keydown", (e) => {
@@ -1739,7 +2004,7 @@ const app = (() => {
     });
   }
 
-  return { init, toggleDrawer, closeDrawer, selectCity, selectSearchedCity, refresh, toggleTheme, openDetail, openDetailMeasure, openHour, setDetailDay, setMeasure, setDataMode, toggleMeasureMenu, showHome };
+  return { init, toggleDrawer, closeDrawer, selectCity, selectSearchedCity, refresh, toggleTheme, openDetail, openDetailMeasure, openHour, setDetailDay, setMeasure, setDataMode, toggleMeasureMenu, showHome, toggleCityMenu, setPinned, shareCity, deleteCity };
 })();
 
 // Exposition explicite pour les handlers inline (onclick="app.…") :
