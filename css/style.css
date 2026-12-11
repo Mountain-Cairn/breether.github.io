@@ -1285,3 +1285,33 @@ body:not(.welcome-active) #welcome { display: none; }
   cursor: pointer;
   min-width: 170px;
 }
+
+/* Sous-tiroir Paramètres : coulisse par-dessus le tiroir principal */
+.settings-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100dvh;
+  width: min(300px, 85vw);
+  background: var(--bw-surface);
+  color: var(--bw-onSurface);
+  z-index: 115;
+  transform: translateX(-105%);
+  transition: transform 0.32s ease;
+  box-shadow: 8px 0 28px var(--bw-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.settings-drawer.open { transform: none; }
+.settings-drawer .settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 10px 6px 10px;
+  font-size: 20px;
+  font-weight: 700;
+  flex: none;
+}
+.settings-content { padding: 4px 20px 24px 20px; }
+.settings-content .settings-section { margin-top: 16px; }

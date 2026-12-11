@@ -386,14 +386,13 @@ const app = (() => {
       renderSettingsState();
     });
     $("#settingsBtn")?.addEventListener("click", () => {
-      // Petit écran : le tiroir se replie avant l'ouverture des paramètres
-      if (window.matchMedia("(max-width: 1023px)").matches) closeDrawer();
+      // Sous-tiroir par-dessus le principal (qui reste ouvert dessous,
+      // y compris sur petit écran : le retour y ramène directement)
       renderSettingsState();
-      $("#settingsPopup")?.classList.remove("hidden");
+      $("#settingsDrawer")?.classList.add("open");
     });
-    $("#settingsClose")?.addEventListener("click", () => $("#settingsPopup")?.classList.add("hidden"));
-    $("#settingsPopup")?.addEventListener("click", (e) => {
-      if (e.target.id === "settingsPopup") e.currentTarget.classList.add("hidden");
+    $("#settingsClose")?.addEventListener("click", () => {
+      $("#settingsDrawer")?.classList.remove("open");
     });
   }
 
@@ -1323,16 +1322,6 @@ const app = (() => {
       s += `<circle cx="${q.x}" cy="${q.y}" r="${isHl ? 6 : 3.5}" fill="${dotCol}" style="stroke:var(--bw-surface)" stroke-width="2"/>`;
       if (isHl) s += `<text x="${q.x}" y="${q.y - 12}" text-anchor="middle" font-size="14" font-weight="700" fill="${dotCol}">${measure.fmt(s2.v)}</text>`;
     });
-    if (!svgEl) {
-      series.forEach((s2) => {
-        const q = ptOf(s2);
-        const file = PNG_ICONS[iconKeyFor(s2.p.icon, s2.p.isDayHour)];
-        if (file) {
-          const iy = Math.max(2, q.y - 46);
-          s += `<image href="assets/icons/${file}.png" x="${q.x - 15}" y="${iy.toFixed(1)}" width="30" height="30"/>`;
-        }
-      });
-    }
     s += `<g id="detailGuide" opacity="0" pointer-events="none"><line id="detailGuideLine" y1="${m.top}" y2="${H - m.bottom}" style="stroke:var(--bw-primary)" stroke-width="2" stroke-dasharray="5 4"/><circle id="detailGuideDot" r="7" fill="${measure.color}" style="stroke:var(--bw-surface)" stroke-width="2.5"/></g>`;
     svg.innerHTML = s;
     if (!svgEl) {
