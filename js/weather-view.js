@@ -367,12 +367,22 @@ const BreetherWeatherView = (() => {
 
   function drawScene(now, dt) {
     drawBackground();
+    // Sur grand écran, les particules restent à une taille comparable au
+    // mobile (référence 950px) au lieu de grandir avec la fenêtre.
+    ctx.save();
+    const bgScale = Math.min(1, 950 / Math.max(1, W));
+    if (bgScale < 1) {
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(bgScale, bgScale);
+      ctx.translate(-W / 2, -H / 2);
+    }
     if (kind === "clear") isDay ? drawSun(now - startedAt) : drawMeteors(dt, now);
     else if (["partly", "cloudy", "fog", "haze", "thunder"].includes(kind)) drawClouds(now - startedAt);
     else if (["rain", "sleet", "thunderstorm"].includes(kind)) drawRain(dt, now);
     else if (kind === "snow") drawSnow(dt, now);
     else if (kind === "wind") drawWind(dt);
     else if (kind === "hail") drawHail(dt);
+    ctx.restore();
   }
 
   // Throttling : les nuages bougent de <1px/image (comme l'original Android

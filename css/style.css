@@ -503,7 +503,7 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
 @media (min-width: 1024px) {
   .drawer { width: 300px; max-width: 300px; transform: none !important; }
   .overlay { display: none !important; }
-  .toolbar, .hero, .cards-stack, #view-detail { margin-left: 300px; max-width: 920px; }
+  .toolbar, .hero, .cards-stack, #view-detail { margin-left: calc(300px + max(0px, (100vw - 1252px) / 2)); max-width: min(920px, calc(100vw - 332px)); }
   .toolbar .nav-list { display: none; }
 }
 
@@ -1074,21 +1074,19 @@ body:not(.welcome-active) #welcome { display: none; }
 @media (max-width: 1023px) {
   body.welcome-leaving #welcome { transform: translateY(-100%); }
 }
-/* Grand écran : la bienvenue se rétracte et devient le tiroir permanent */
+/* Grand écran : le logo et la barre de recherche sont aspirés vers le tiroir */
 @media (min-width: 1024px) {
-  body.welcome-leaving #welcome { width: 300px; }
-  body.welcome-leaving .welcome-inner {
-    align-items: flex-start;
-    text-align: left;
-    width: 100%;
-    padding: 16px;
-    justify-content: flex-start;
+  body.welcome-leaving .welcome-logo {
+    transform: translate(calc(-50vw + 40px), calc(-50vh + 133px)) scale(0.387);
   }
-  body.welcome-leaving .welcome-logo { width: 48px; height: 48px; }
-  body.welcome-leaving .welcome-title { font-size: 36px; margin-top: 0; }
-  body.welcome-leaving .welcome-subtitle { display: none; }
-  body.welcome-leaving .welcome-search { width: 100%; margin-top: 14px; }
+  body.welcome-leaving .welcome-title,
+  body.welcome-leaving .welcome-subtitle { opacity: 0; }
+  body.welcome-leaving .welcome-search {
+    width: 268px;
+    transform: translate(calc(-50vw + 150px), calc(-50vh + 13px));
+  }
   body.welcome-leaving .welcome-search input { height: 48px; }
+  body.welcome-leaving .welcome-results { display: none; }
 }
 
 .radar-attribution {
@@ -1116,3 +1114,7 @@ body:not(.welcome-active) #welcome { display: none; }
 .radar-layer { position: absolute; inset: 0; pointer-events: none; }
 .radar-frame-a, .radar-frame-b { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .radar-frame-a .radar-tile, .radar-frame-b .radar-tile { position: absolute; }
+
+/* Transitions morphing bienvenue (transform des éléments, pas de saut de layout) */
+.welcome-search { transition: transform 0.6s ease, width 0.6s ease; }
+.welcome-title, .welcome-subtitle { transition: opacity 0.35s ease; }
