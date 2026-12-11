@@ -19,11 +19,7 @@ Theme Material 3.
 
 ---
 
-<img width="720" height="1445" alt="Main_Breether" src="https://github.com/user-attachments/assets/c07b4edc-44ee-4f96-a73e-e593d4e5afe6" />
-
----
-
-<img width="720" height="1447" alt="Main_Breether_Diary+Radar" src="https://github.com/user-attachments/assets/785a124d-4cf3-4e70-a4d6-43bc968b8a69" />
+<img width="720" height="4774" alt="Main_Breether" src="https://github.com/user-attachments/assets/e3663825-54de-42f0-97f0-0a9c8055f1e4" />
 
 ---
 
