@@ -55,12 +55,16 @@ const BreetherWeatherView = (() => {
   let kind = "cloudy", isDay = true;
   let parts = [], startedAt = performance.now(), raf = null, flash = null;
   let bgCacheKey = "", bgGradient = null;
+  let curDpr = 1;
+  let fadeFrom = null, fadeStart = 0, hasDrawn = false;
+  const FADE_MS = 800;
 
   function resize() {
     const vv = window.visualViewport;
     const vw = vv ? vv.width : window.innerWidth;
     const vh = vv ? vv.height : window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, vw > 1024 ? 1 : 1.25);
+    curDpr = dpr;
     W = Math.round(vw); H = Math.round(vh);
     diag = Math.hypot(W, H);
     canvas.width = W * dpr; canvas.height = H * dpr;
@@ -386,6 +390,20 @@ const BreetherWeatherView = (() => {
       lastDrawT = now;
       lastSceneT = now;
       drawScene(now, dt);
+      hasDrawn = true;
+    }
+    if (fadeFrom) {
+      const fp = (now - fadeStart) / FADE_MS;
+      if (fp >= 1) {
+        fadeFrom = null;
+      } else {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1 - fp;
+        ctx.drawImage(fadeFrom, 0, 0);
+        ctx.restore();
+        ctx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+      }
     }
     if (now - lastMiniT >= 50) {
       const dtm = Math.min((now - lastMiniT) / 1000, 0.1) || 0.05;
@@ -396,8 +414,22 @@ const BreetherWeatherView = (() => {
   }
 
   function setCondition(newKind, day) {
-    kind = newKind || "cloudy";
-    isDay = day !== false;
+    const nextKind = newKind || "cloudy";
+    const nextIsDay = day !== false;
+    if (hasDrawn && canvas.width > 0 && !reduced && (nextKind !== kind || nextIsDay !== isDay)) {
+      try {
+        const snap = document.createElement("canvas");
+        snap.width = canvas.width;
+        snap.height = canvas.height;
+        snap.getContext("2d").drawImage(canvas, 0, 0);
+        fadeFrom = snap;
+        fadeStart = performance.now();
+      } catch (e) {
+        fadeFrom = null;
+      }
+    }
+    kind = nextKind;
+    isDay = nextIsDay;
     startedAt = performance.now();
     lastT = startedAt;
     document.body.classList.toggle("weather-dark-text", !isDay && kind !== "snow");
