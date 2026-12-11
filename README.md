@@ -3,20 +3,30 @@
 
 # [Breether](https://mountain-cairn.github.io/breether.github.io)
 
-Site vitrine qui reprend l'UI exacte de **Breezy Weather** en design **Material 3 Expressive**.
+A web fork of Breezy Weather.
 
 ## Design
-- Thème Material 3 (couleurs extraites du fork [Mountain-Cairn/breezy-weather-desktop](https://github.com/Mountain-Cairn/breezy-weather-desktop)) : primary `#205DAF`, secondary `#00677E`, tertiary `#775A00`, background/surface `#FDFBFF`, surfaceVariant `#DCE1FC`.
-- Cartes Material (rayon ExtraLarge 28dp, élévation, bordure outline très légère).
-- Écran d'accueil : ville, heure de rafraîchissement, température géante, ressenti, plage jour/nuit.
-- Cartes : prévisions horaires (défilement horizontal), prévisions quotidiennes (liste), qualité de l'air (cercle de progression IQA), alertes, astronomie (lever/coucher soleil, phase lune), vent, humidité, pression, UV, visibilité, précipitation.
-- Thème clair / sombre, changement de ville, actualisation.
-- Icônes météo SVG inline (hors ligne, aucune requête réseau).
 
-## Fichiers
-- `index.html` — structure et icônes SVG.
-- `css/style.css` — variables couleur Material 3 et composants.
-- `js/app.js` — données de démo, rendu et interactions.
+Theme Material 3.
 
-## Aperçu
-Ouvrez `index.html` dans un navigateur, ou déployez sur GitHub Pages (ce dépôt est `breether.github.io`).
+<img width="720" height="1456" alt="Welcome_Breether" src="https://github.com/user-attachments/assets/99540bdb-9a6f-485f-964e-35b822eaff07" />
+
+---
+
+<img width="720" height="1459" alt="Welcome_Breether_Search" src="https://github.com/user-attachments/assets/0b4cdff0-01bd-495d-8265-a65b8a9ade64" />
+
+---
+
+<img width="720" height="1445" alt="Main_Breether" src="https://github.com/user-attachments/assets/c07b4edc-44ee-4f96-a73e-e593d4e5afe6" />
+
+---
+
+<img width="720" height="1447" alt="Main_Breether_Diary+Radar" src="https://github.com/user-attachments/assets/785a124d-4cf3-4e70-a4d6-43bc968b8a69" />
+
+---
+
+<img width="720" height="1451" alt="Secondary_Breether_Conditions" src="https://github.com/user-attachments/assets/fa3b0fcf-5f6e-4867-a498-5c63887694b7" />
+
+---
+
+<img width="720" height="1454" alt="Radar_Breether_Fullscreen" src="https://github.com/user-attachments/assets/7273e082-71d2-418f-9338-cb3f2f1a2990" />
