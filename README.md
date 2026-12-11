@@ -9,6 +9,9 @@ A web fork of Breezy Weather.
 
 Theme Material 3.
 
+??? bug 'Collapsed by default'
+    Collapsible Block-Styled Side Content
+    
 <img width="720" height="1456" alt="Welcome_Breether" src="https://github.com/user-attachments/assets/99540bdb-9a6f-485f-964e-35b822eaff07" />
 
 ---
