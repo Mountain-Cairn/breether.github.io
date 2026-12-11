@@ -991,7 +991,7 @@ body.radar-open #weatherCanvas { display: none; }
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: var(--bw-surface);
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -999,6 +999,12 @@ body.radar-open #weatherCanvas { display: none; }
   overflow-y: auto;
 }
 body.welcome-active { overflow: hidden; }
+/* Pendant la bienvenue, seul le fond animé + le contenu de bienvenue sont visibles */
+body.welcome-active .toolbar,
+body.welcome-active .hero,
+body.welcome-active .cards-stack,
+body.welcome-active .fab { visibility: hidden; }
+.welcome-title, .welcome-subtitle { text-shadow: 0 2px 16px rgba(0,0,0,0.28); }
 /* Sans ville sélectionnée, la bienvenue ne doit jamais couvrir l'écran */
 body:not(.welcome-active) #welcome { display: none; }
 .welcome-inner {

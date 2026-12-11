@@ -20,7 +20,7 @@ const BreetherWeatherView = (() => {
   const canvas = document.getElementById("weatherCanvas");
   const ctx = canvas?.getContext("2d");
   if (!canvas || !ctx) {
-    window.BreetherWeatherView = { setCondition() {}, registerMini() {}, setPaused() {}, getState: () => ({ kind: "cloudy", isDay: true }) };
+    window.BreetherWeatherView = { setCondition() {}, registerMini() {}, setPaused() {}, startWelcomeCycle() {}, stopWelcomeCycle() {}, getState: () => ({ kind: "cloudy", isDay: true }) };
     return window.BreetherWeatherView;
   }
 
@@ -568,7 +568,27 @@ const BreetherWeatherView = (() => {
     }
   }
 
-  const api = { setCondition, registerMini, setPaused, getState: () => ({ kind, isDay }) };
+  // Boucle météo de la page de bienvenue (logo + Breether + recherche) :
+  // change de condition toutes les 4 secondes, en boucle, jusqu'à la sélection.
+  const WELCOME_SEQUENCE = ["clear", "partly", "cloudy", "rain", "thunderstorm", "sleet", "snow", "fog", "haze", "wind", "hail"];
+  let welcomeTimer = null;
+  let welcomeIdx = 0;
+  function startWelcomeCycle() {
+    if (reduced || welcomeTimer) return;
+    const baseDay = (() => { const h = new Date().getHours(); return h >= 7 && h < 21; })();
+    const tick = () => {
+      if (document.hidden || paused) return;
+      setCondition(WELCOME_SEQUENCE[welcomeIdx % WELCOME_SEQUENCE.length], baseDay);
+      welcomeIdx += 1;
+    };
+    tick();
+    welcomeTimer = setInterval(tick, 4000);
+  }
+  function stopWelcomeCycle() {
+    if (welcomeTimer) { clearInterval(welcomeTimer); welcomeTimer = null; }
+  }
+
+  const api = { setCondition, registerMini, setPaused, startWelcomeCycle, stopWelcomeCycle, getState: () => ({ kind, isDay }) };
   // Exposition explicite : `const` seul ne crée pas window.BreetherWeatherView,
   // et app.js teste window.BreetherWeatherView avant d'appeler setCondition.
   window.BreetherWeatherView = api;

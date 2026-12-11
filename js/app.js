@@ -1641,6 +1641,9 @@ const app = (() => {
   // Sortie de la page de bienvenue : glissement (mobile) ou rétraction en
   // tiroir (grand écran, l'overlay se replie sur le tiroir permanent).
   function dismissWelcome() {
+    if (window.BreetherWeatherView && BreetherWeatherView.stopWelcomeCycle) {
+      BreetherWeatherView.stopWelcomeCycle();
+    }
     if (!document.body.classList.contains("welcome-active")) return;
     const w0 = $("#welcome");
     if (w0) w0.style.pointerEvents = "none";
@@ -1673,6 +1676,9 @@ const app = (() => {
     loadTheme();
     if (!cityByKey(state.cityKey)) {
       document.body.classList.add("welcome-active");
+      if (window.BreetherWeatherView && BreetherWeatherView.startWelcomeCycle) {
+        BreetherWeatherView.startWelcomeCycle();
+      }
     } else {
       const w0 = $("#welcome");
       if (w0) w0.classList.add("hidden");
