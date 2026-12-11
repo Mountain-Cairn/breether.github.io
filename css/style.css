@@ -1111,3 +1111,8 @@ body:not(.welcome-active) #welcome { display: none; }
   text-shadow: 0 1px 3px rgba(0,0,0,0.6);
   pointer-events: none;
 }
+
+/* Couches radar plein écran : fond fixe + frames en fondu enchaîné */
+.radar-layer { position: absolute; inset: 0; pointer-events: none; }
+.radar-frame-a, .radar-frame-b { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.radar-frame-a .radar-tile, .radar-frame-b .radar-tile { position: absolute; }
