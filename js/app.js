@@ -67,16 +67,139 @@ const app = (() => {
       bf5: "Fresh breeze", bf6: "Strong breeze", bf7: "Near gale", bf8: "Gale", bf9: "Strong gale",
       bf10: "Storm", bf11: "Violent storm", bf12: "Hurricane",
     },
+    de: {
+      brand_subtitle: "Ein Web-Fork von Breezy Weather", welcome_search_ph: "Stadt suchen",
+      drawer_cities: "Städte", search_placeholder: "Stadt suchen…",
+      card_hourly: "Stündliche Vorhersage", card_daily: "Tägliche Vorhersage", alert_title: "Wetterwarnungen",
+      tile_precip: "Niederschlag", tile_humidity: "Luftfeuchtigkeit", tile_uv: "UV-Index", tile_wind: "Wind",
+      tile_vis: "Sichtbarkeit", tile_aqi: "Luftqualität", tile_pollen: "Pollen", tile_pressure: "Druck",
+      tile_sun: "Sonne", tile_moon: "Mond", tile_clock: "Ortszeit",
+      journee: "Tag", nuit: "Nacht", feels: "Gefühlt", jour: "Tag",
+      rafales: "Böen:", quantite: "Menge:", ecart: "Abweichung:",
+      degree_day: "Heizgradtage", precip_prob_title: "Niederschlagswahrscheinlichkeit",
+      settings_title: "Einstellungen", appearance: "Erscheinungsbild", theme: "Design", theme_light: "Hell",
+      theme_dark: "Dunkel", theme_system: "System", language: "Sprache", accent: "Akzentfarbe",
+      github_label: "GitHub",
+      menu_pin: "Anheften", menu_unpin: "Lösen", menu_share: "Teilen", menu_delete: "Löschen", copied: "Kopiert ✓",
+      cond_clear: "Klar", cond_partly: "Teilweise bewölkt", cond_cloudy: "Bewölkt", cond_rain: "Regen",
+      cond_snow: "Schnee", cond_thunder: "Gewitter", cond_fog: "Nebel", cond_haze: "Dunst", cond_wind: "Windig",
+      day_yesterday: "Gestern", day_today: "Heute", day_tomorrow: "Morgen",
+      real_temp_caption: "Die tatsächliche Temperatur.", feels_temp_caption: "Die gefühlte Temperatur.",
+      unavailable_data: "Daten für diese Messgröße nicht verfügbar.", loading_data: "Stündliche Daten werden geladen…",
+      no_hourly: "Keine Stundendaten für diesen Tag.", total_today: "Tagessumme",
+      mt_temperature_2m: "Bedingungen", mt_wind_speed_10m: "Wind", mt___aqi: "Luftqualität", mt___pollen: "Pollen",
+      mt_uv_index: "UV-Index", mt_precipitation: "Niederschlag", mt_relative_humidity_2m: "Luftfeuchtigkeit",
+      mt_pressure_msl: "Druck", mt_cloud_cover: "Bewölkung", mt_visibility: "Sichtbarkeit",
+      mt_sunshine_duration: "Sonne & Mond",
+      uv_faible: "Niedrig", uv_modere: "Mäßig", uv_eleve: "Hoch", uv_tres_eleve: "Sehr hoch", uv_extreme: "Extrem",
+      vis_bonne: "Gut", vis_moderee: "Mäßig", vis_faible: "Schlecht", vis_tres_faible: "Sehr schlecht",
+      bf0: "Calme", bf1: "Leichter Zug", bf2: "Leichte Brise", bf3: "Schwache Brise", bf4: "Mäßige Brise",
+      bf5: "Frische Brise", bf6: "Starker Wind", bf7: "Steifer Wind", bf8: "Sturm", bf9: "Schwerer Sturm",
+      bf10: "Sturm", bf11: "Schwerer Sturm", bf12: "Hurrikan",
+    },
+    es: {
+      brand_subtitle: "Un fork web de Breezy Weather", welcome_search_ph: "Buscar una ciudad",
+      drawer_cities: "Ciudades", search_placeholder: "Buscar una ciudad…",
+      card_hourly: "Previsión por hora", card_daily: "Previsión diaria", alert_title: "Alertas meteorológicas",
+      tile_precip: "Precipitación", tile_humidity: "Humedad", tile_uv: "Índice UV", tile_wind: "Viento",
+      tile_vis: "Visibilidad", tile_aqi: "Calidad del aire", tile_pollen: "Polen", tile_pressure: "Presión",
+      tile_sun: "Sol", tile_moon: "Luna", tile_clock: "Hora local",
+      journee: "Día", nuit: "Noche", feels: "Sensación", jour: "Día",
+      rafales: "Ráfagas:", quantite: "Cantidad:", ecart: "Desviación:",
+      degree_day: "Días de calefacción", precip_prob_title: "Probabilidad de precipitación",
+      settings_title: "Ajustes", appearance: "Apariencia", theme: "Tema", theme_light: "Claro",
+      theme_dark: "Oscuro", theme_system: "Sistema", language: "Idioma", accent: "Color de acento",
+      github_label: "GitHub",
+      menu_pin: "Fijar", menu_unpin: "Desfijar", menu_share: "Compartir", menu_delete: "Eliminar", copied: "Copiado ✓",
+      cond_clear: "Despejado", cond_partly: "Parcialmente nublado", cond_cloudy: "Nublado", cond_rain: "Lluvia",
+      cond_snow: "Nieve", cond_thunder: "Tormenta", cond_fog: "Niebla", cond_haze: "Bruma", cond_wind: "Ventoso",
+      day_yesterday: "Ayer", day_today: "Hoy", day_tomorrow: "Mañana",
+      real_temp_caption: "La temperatura real.", feels_temp_caption: "La temperatura percibida.",
+      unavailable_data: "Datos no disponibles para esta medida.", loading_data: "Cargando datos horarios…",
+      no_hourly: "Sin datos horarios para este día.", total_today: "Total del día",
+      mt_temperature_2m: "Condiciones", mt_wind_speed_10m: "Viento", mt___aqi: "Calidad del aire", mt___pollen: "Polen",
+      mt_uv_index: "Índice UV", mt_precipitation: "Precipitación", mt_relative_humidity_2m: "Humedad",
+      mt_pressure_msl: "Presión", mt_cloud_cover: "Nubosidad", mt_visibility: "Visibilidad",
+      mt_sunshine_duration: "Sol y luna",
+      uv_faible: "Bajo", uv_modere: "Moderado", uv_eleve: "Alto", uv_tres_eleve: "Muy alto", uv_extreme: "Extremo",
+      vis_bonne: "Buena", vis_moderee: "Moderada", vis_faible: "Mala", vis_tres_faible: "Muy mala",
+      bf0: "Calma", bf1: "Ventolina", bf2: "Brisa ligera", bf3: "Brisa suave", bf4: "Brisa moderada",
+      bf5: "Brisa fresca", bf6: "Brisa fuerte", bf7: "Viento fuerte", bf8: "Temporal", bf9: "Temporal fuerte",
+      bf10: "Tormenta", bf11: "Tormenta violenta", bf12: "Huracán",
+    },
+    it: {
+      brand_subtitle: "Un fork web di Breezy Weather", welcome_search_ph: "Cerca una città",
+      drawer_cities: "Città", search_placeholder: "Cerca una città…",
+      card_hourly: "Previsioni orarie", card_daily: "Previsioni giornaliere", alert_title: "Allerte meteo",
+      tile_precip: "Precipitazioni", tile_humidity: "Umidità", tile_uv: "Indice UV", tile_wind: "Vento",
+      tile_vis: "Visibilità", tile_aqi: "Qualità dell'aria", tile_pollen: "Polline", tile_pressure: "Pressione",
+      tile_sun: "Sole", tile_moon: "Luna", tile_clock: "Ora locale",
+      journee: "Giorno", nuit: "Notte", feels: "Percepita", jour: "Giorno",
+      rafales: "Raffiche:", quantite: "Quantità:", ecart: "Scarto:",
+      degree_day: "Gradi giorno di riscaldamento", precip_prob_title: "Probabilità di precipitazione",
+      settings_title: "Impostazioni", appearance: "Aspetto", theme: "Tema", theme_light: "Chiaro",
+      theme_dark: "Scuro", theme_system: "Sistema", language: "Lingua", accent: "Colore di accento",
+      github_label: "GitHub",
+      menu_pin: "Fissa", menu_unpin: "Sblocca", menu_share: "Condividi", menu_delete: "Elimina", copied: "Copiato ✓",
+      cond_clear: "Sereno", cond_partly: "Parzialmente nuvoloso", cond_cloudy: "Nuvoloso", cond_rain: "Pioggia",
+      cond_snow: "Neve", cond_thunder: "Temporale", cond_fog: "Nebbia", cond_haze: "Foschia", cond_wind: "Ventoso",
+      day_yesterday: "Ieri", day_today: "Oggi", day_tomorrow: "Domani",
+      real_temp_caption: "La temperatura reale.", feels_temp_caption: "La temperatura percepita.",
+      unavailable_data: "Dati non disponibili per questa misura.", loading_data: "Caricamento dei dati orari…",
+      no_hourly: "Nessun dato orario per questo giorno.", total_today: "Totale giornaliero",
+      mt_temperature_2m: "Condizioni", mt_wind_speed_10m: "Vento", mt___aqi: "Qualità dell'aria", mt___pollen: "Polline",
+      mt_uv_index: "Indice UV", mt_precipitation: "Precipitazioni", mt_relative_humidity_2m: "Umidità",
+      mt_pressure_msl: "Pressione", mt_cloud_cover: "Copertura nuvolosa", mt_visibility: "Visibilità",
+      mt_sunshine_duration: "Sole e luna",
+      uv_faible: "Basso", uv_modere: "Moderato", uv_eleve: "Alto", uv_tres_eleve: "Molto alto", uv_extreme: "Estremo",
+      vis_bonne: "Buona", vis_moderee: "Moderata", vis_faible: "Scarsa", vis_tres_faible: "Molto scarsa",
+      bf0: "Calma", bf1: "Brezza leggera", bf2: "Breze", bf3: "Breze leggere", bf4: "Breze moderate",
+      bf5: "Breze fresche", bf6: "Vento forte", bf7: "Vento teso", bf8: "Tempesta", bf9: "Tempesta forte",
+      bf10: "Tempesta", bf11: "Tempesta violenta", bf12: "Uragano",
+    },
+    pt: {
+      brand_subtitle: "Um fork web do Breezy Weather", welcome_search_ph: "Procurar uma cidade",
+      drawer_cities: "Cidades", search_placeholder: "Procurar uma cidade…",
+      card_hourly: "Previsão por hora", card_daily: "Previsão diária", alert_title: "Alertas meteorológicos",
+      tile_precip: "Precipitação", tile_humidity: "Humidade", tile_uv: "Índice UV", tile_wind: "Vento",
+      tile_vis: "Visibilidade", tile_aqi: "Qualidade do ar", tile_pollen: "Pólen", tile_pressure: "Pressão",
+      tile_sun: "Sol", tile_moon: "Lua", tile_clock: "Hora local",
+      journee: "Dia", nuit: "Noite", feels: "Sensação", jour: "Dia",
+      rafales: "Rajadas:", quantite: "Quantidade:", ecart: "Desvio:",
+      degree_day: "Graus-dia de aquecimento", precip_prob_title: "Probabilidade de precipitação",
+      settings_title: "Definições", appearance: "Aparência", theme: "Tema", theme_light: "Claro",
+      theme_dark: "Escuro", theme_system: "Sistema", language: "Idioma", accent: "Cor de destaque",
+      github_label: "GitHub",
+      menu_pin: "Fixar", menu_unpin: "Desafixar", menu_share: "Partilhar", menu_delete: "Eliminar", copied: "Copiado ✓",
+      cond_clear: "Limpo", cond_partly: "Parcialmente nublado", cond_cloudy: "Nublado", cond_rain: "Chuva",
+      cond_snow: "Neve", cond_thunder: "Tempestade", cond_fog: "Nevoeiro", cond_haze: "Nevoeiro leve", cond_wind: "Ventoso",
+      day_yesterday: "Ontem", day_today: "Hoje", day_tomorrow: "Amanhã",
+      real_temp_caption: "A temperatura real.", feels_temp_caption: "A temperatura sentida.",
+      unavailable_data: "Dados indisponíveis para esta medida.", loading_data: "A carregar dados horários…",
+      no_hourly: "Sem dados horários para este dia.", total_today: "Total do dia",
+      mt_temperature_2m: "Condições", mt_wind_speed_10m: "Vento", mt___aqi: "Qualidade do ar", mt___pollen: "Pólen",
+      mt_uv_index: "Índice UV", mt_precipitation: "Precipitação", mt_relative_humidity_2m: "Humidade",
+      mt_pressure_msl: "Pressão", mt_cloud_cover: "Cobertura de nuvens", mt_visibility: "Visibilidade",
+      mt_sunshine_duration: "Sol e lua",
+      uv_faible: "Baixo", uv_modere: "Moderado", uv_eleve: "Elevado", uv_tres_eleve: "Muito elevado", uv_extreme: "Extremo",
+      vis_bonne: "Boa", vis_moderee: "Moderada", vis_faible: "Fraca", vis_tres_faible: "Muito fraca",
+      bf0: "Calmo", bf1: "Aragem", bf2: "Brisa leve", bf3: "Brisa fraca", bf4: "Brisa moderada",
+      bf5: "Brisa fresca", bf6: "Brisa forte", bf7: "Vento forte", bf8: "Vendaval", bf9: "Vendaval forte",
+      bf10: "Tempestade", bf11: "Tempestade violenta", bf12: "Furacão",
+    },
   };
 
   let langMode = "system";
   let lang = "fr";
-  function loc() { return lang === "fr" ? "fr-FR" : "en-US"; }
-  function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.fr[key] || key; }
+  function loc() {
+    return { fr: "fr-FR", de: "de-DE", es: "es-ES", it: "it-IT", pt: "pt-PT" }[lang] || "en-US";
+  }
+  function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || I18N.fr[key] || key; }
+  const LANGS = ["fr", "en", "de", "es", "it", "pt"];
   function resolveLang() {
-    if (langMode === "fr" || langMode === "en") return langMode;
-    const l = String(navigator.language || "fr").toLowerCase();
-    return l.startsWith("fr") ? "fr" : "en";
+    if (LANGS.includes(langMode)) return langMode;
+    const l = String(navigator.language || "fr").toLowerCase().split("-")[0];
+    return LANGS.includes(l) ? l : "en";
   }
   function applyI18n() {
     document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.getAttribute("data-i18n")); });
@@ -206,7 +329,7 @@ const app = (() => {
     try { themeMode = localStorage.getItem(THEME_MODE_KEY) || localStorage.getItem(THEME_KEY) || "system"; } catch (e) { themeMode = "system"; }
     if (themeMode !== "light" && themeMode !== "dark" && themeMode !== "system") themeMode = "system";
     try { langMode = localStorage.getItem(LANG_KEY) || "system"; } catch (e) { langMode = "system"; }
-    if (langMode !== "fr" && langMode !== "en" && langMode !== "system") langMode = "system";
+    if (langMode !== "system" && !LANGS.includes(langMode)) langMode = "system";
     lang = resolveLang();
     applyThemeMode();
     try {
@@ -222,9 +345,8 @@ const app = (() => {
     document.querySelectorAll("#themeSeg button").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-theme-mode") === themeMode);
     });
-    document.querySelectorAll("#langSeg button").forEach((b) => {
-      b.classList.toggle("active", b.getAttribute("data-lang-mode") === langMode);
-    });
+    const langSel = $("#langSelect");
+    if (langSel) langSel.value = langMode;
     const cur = (document.documentElement.style.getPropertyValue("--bw-primary") || "#205DAF").trim();
     document.querySelectorAll(".accent-swatch").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-accent").toLowerCase() === cur.toLowerCase());
@@ -245,10 +367,8 @@ const app = (() => {
       applyThemeMode();
       renderSettingsState();
     });
-    $("#langSeg")?.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-lang-mode]");
-      if (!b) return;
-      langMode = b.getAttribute("data-lang-mode");
+    $("#langSelect")?.addEventListener("change", (e) => {
+      langMode = e.target.value;
       try { localStorage.setItem(LANG_KEY, langMode); } catch (err) {}
       lang = resolveLang();
       applyI18n();
@@ -266,6 +386,8 @@ const app = (() => {
       renderSettingsState();
     });
     $("#settingsBtn")?.addEventListener("click", () => {
+      // Petit écran : le tiroir se replie avant l'ouverture des paramètres
+      if (window.matchMedia("(max-width: 1023px)").matches) closeDrawer();
       renderSettingsState();
       $("#settingsPopup")?.classList.remove("hidden");
     });
@@ -1226,7 +1348,7 @@ const app = (() => {
 
   function fmtFr1(v) {
     const s = (Math.round(v * 10) / 10).toFixed(1);
-    return lang === "fr" ? s.replace(".", ",").replace("-", "−") : s;
+    return lang === "en" ? s : s.replace(".", ",").replace("-", "−");
   }
 
   function fmtEcart(v) {

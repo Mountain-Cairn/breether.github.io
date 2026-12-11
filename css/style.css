@@ -1271,3 +1271,17 @@ body:not(.welcome-active) #welcome { display: none; }
   box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35);
 }
 .accent-swatch.active { border-color: var(--bw-onSurface); }
+
+.settings-select {
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid var(--bw-outline);
+  background: var(--bw-surfaceVariant);
+  color: var(--bw-onSurface);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 0 16px;
+  cursor: pointer;
+  min-width: 170px;
+}
