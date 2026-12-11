@@ -385,24 +385,24 @@ const BreetherWeatherView = (() => {
 
   function frame(now) {
     if (paused) { raf = null; return; }
-    if (now - lastDrawT >= sceneIntervalMs()) {
+    if (now - lastDrawT >= sceneIntervalMs() || fadeFrom) {
       const dt = Math.min((now - lastSceneT) / 1000, 0.1);
       lastDrawT = now;
       lastSceneT = now;
       drawScene(now, dt);
       hasDrawn = true;
-    }
-    if (fadeFrom) {
-      const fp = (now - fadeStart) / FADE_MS;
-      if (fp >= 1) {
-        fadeFrom = null;
-      } else {
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.globalAlpha = 1 - fp;
-        ctx.drawImage(fadeFrom, 0, 0);
-        ctx.restore();
-        ctx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+      if (fadeFrom) {
+        const fp = (now - fadeStart) / FADE_MS;
+        if (fp >= 1) {
+          fadeFrom = null;
+        } else {
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.globalAlpha = 1 - fp;
+          ctx.drawImage(fadeFrom, 0, 0);
+          ctx.restore();
+          ctx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+        }
       }
     }
     if (now - lastMiniT >= 50) {
