@@ -395,44 +395,14 @@ const BreetherWeatherView = (() => {
     raf = requestAnimationFrame(frame);
   }
 
-  // Boucle de démonstration (accueil) : le fond change de condition toutes
-  // les 4 secondes, en boucle. Pause automatique via `paused` (détail,
-  // radar, onglet caché) et désactivée si reduced-motion.
-  const DEMO_SEQUENCE = ["clear", "partly", "cloudy", "rain", "thunderstorm", "sleet", "snow", "fog", "haze", "wind", "hail"];
-  let demoTimer = null;
-  let demoIdx = 0;
-  const DEMO_INTERVAL_MS = 4000;
-
-  function applyKindVisualState() {
-    document.body.classList.toggle("weather-dark-text", !isDay && kind !== "snow");
-    document.body.dataset.weatherKind = kind;
-    document.body.dataset.weatherDay = isDay ? "day" : "night";
-  }
-
-  function restartDemoCycle() {
-    if (reduced) return;
-    if (demoTimer) clearInterval(demoTimer);
-    const pos = DEMO_SEQUENCE.indexOf(kind);
-    demoIdx = pos >= 0 ? pos + 1 : 0;
-    demoTimer = setInterval(() => {
-      if (paused || document.hidden) return;
-      kind = DEMO_SEQUENCE[demoIdx % DEMO_SEQUENCE.length];
-      demoIdx += 1;
-      startedAt = performance.now();
-      lastT = startedAt;
-      lastDrawT = 0;
-      applyKindVisualState();
-      resize();
-    }, DEMO_INTERVAL_MS);
-  }
-
   function setCondition(newKind, day) {
     kind = newKind || "cloudy";
     isDay = day !== false;
     startedAt = performance.now();
     lastT = startedAt;
-    lastDrawT = 0;
-    applyKindVisualState();
+    document.body.classList.toggle("weather-dark-text", !isDay && kind !== "snow");
+    document.body.dataset.weatherKind = kind;
+    document.body.dataset.weatherDay = isDay ? "day" : "night";
     resize();
     if (reduced) {
       if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
@@ -440,7 +410,6 @@ const BreetherWeatherView = (() => {
     } else if (raf === null) {
       raf = requestAnimationFrame(frame);
     }
-    restartDemoCycle();
   }
 
   window.addEventListener("resize", resize);
