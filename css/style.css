@@ -53,7 +53,7 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
 /* ==========================================================================
    Vrais dégradés de fond Breezy Weather (extraits du fork)
    ========================================================================== */
-.hero { position: relative; padding: 24px var(--margin-n) 32px var(--margin-n); text-align: center; overflow: hidden; border-bottom-left-radius: var(--radius-xl); border-bottom-right-radius: var(--radius-xl); color: var(--bw-onSurface); min-height: 280px; }
+.hero { position: relative; padding: 24px var(--margin-n) 20px var(--margin-n); text-align: center; overflow: hidden; border-bottom-left-radius: var(--radius-xl); border-bottom-right-radius: var(--radius-xl); color: var(--bw-onSurface); min-height: 0; }
 .hero::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0; background: linear-gradient(180deg, var(--bw-surfaceVariant), var(--bw-surface)); }
 .hero--clear-day::before { background: linear-gradient(180deg, #FFBA5E, #FFC67E, #FFF0E2); }
 .hero--clear-night::before { background: linear-gradient(180deg, #171D52, #3F4DBA, #5E68BD); }
@@ -75,7 +75,7 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
 /* ==========================================================================
    Hero — en-tête Breezy Weather
    ========================================================================== */
-.hero { position: relative; padding: 24px var(--margin-n) 32px var(--margin-n); text-align: center; overflow: hidden; border-bottom-left-radius: var(--radius-xl); border-bottom-right-radius: var(--radius-xl); color: var(--bw-onSurface); min-height: 260px; }
+.hero { position: relative; padding: 24px var(--margin-n) 20px var(--margin-n); text-align: center; overflow: hidden; border-bottom-left-radius: var(--radius-xl); border-bottom-right-radius: var(--radius-xl); color: var(--bw-onSurface); min-height: 0; }
 .hero > * { position: relative; z-index: 2; }
 .hero .refresh { font-size: 15px; font-weight: 500; opacity: 0.85; display: flex; align-items: center; gap: 6px; }
 .hero .city { font-size: var(--fs-title); font-weight: 500; margin-bottom: 2px; }
@@ -506,7 +506,7 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
 @media (min-width: 1024px) {
   .drawer { width: 300px; max-width: 300px; transform: none !important; }
   .overlay { display: none !important; }
-  .toolbar, .hero, .cards-stack, #view-detail { margin-left: calc(300px + max(0px, (100vw - 1252px) / 2)); max-width: min(920px, calc(100vw - 332px)); }
+  .toolbar, .hero, .cards-stack, #view-detail { margin-left: calc(300px + min(110px, max(0px, (100vw - 1252px) / 2))); max-width: min(920px, calc(100vw - 332px)); }
   .toolbar .nav-list { display: none; }
 }
 
@@ -1295,7 +1295,8 @@ body:not(.welcome-active) #welcome { display: none; }
   top: 0;
   left: 0;
   height: 100dvh;
-  width: min(300px, 85vw);
+  width: 280px;
+  max-width: 80vw;
   background: var(--bw-surface);
   color: var(--bw-onSurface);
   z-index: 115;
@@ -1305,6 +1306,9 @@ body:not(.welcome-active) #welcome { display: none; }
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+}
+@media (min-width: 1024px) {
+  .settings-drawer { width: 300px; max-width: 300px; }
 }
 .settings-drawer.open { transform: none; }
 .settings-drawer .settings-head {
