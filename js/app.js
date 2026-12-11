@@ -13,7 +13,7 @@ const app = (() => {
       card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
       tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
       tile_vis: "Visibilité", tile_aqi: "Qual. de l'air", tile_pollen: "Pollen", tile_pressure: "Pression",
-      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale",
+      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement",
       journee: "Journée", nuit: "Nuit", feels: "Ressenti", jour: "Jour",
       rafales: "Rafales :", quantite: "Quantité :", ecart: "Écart :",
       degree_day: "Degré-jour de chauffe", precip_prob_title: "Probabilité de précipitation",
@@ -43,7 +43,7 @@ const app = (() => {
       card_hourly: "Hourly forecast", card_daily: "Daily forecast", alert_title: "Weather alerts",
       tile_precip: "Precipitation", tile_humidity: "Humidity", tile_uv: "UV index", tile_wind: "Wind",
       tile_vis: "Visibility", tile_aqi: "Air quality", tile_pollen: "Pollen", tile_pressure: "Pressure",
-      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time",
+      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine",
       journee: "Daytime", nuit: "Night", feels: "Feels like", jour: "Day",
       rafales: "Gusts:", quantite: "Amount:", ecart: "Difference:",
       degree_day: "Heating degree-day", precip_prob_title: "Precipitation probability",
@@ -840,7 +840,7 @@ const app = (() => {
   // courbe dessinée derrière, dans les zones horaires/quotidiennes.
   // ==========================================================================
   const TREND = {
-    hourColW: 74, hourHeadH: 94, hourChartH: 134,
+    hourColW: 74, hourHeadH: 94, hourChartH: 230,
     dayColW: 84, dayHeadH: 112, dayChartH: 140, dayPrecipH: 28, dayNightH: 44,
   };
 
@@ -892,7 +892,7 @@ const app = (() => {
       const isDayH = Number.isFinite(hh) ? hh >= 7 && hh < 21 : true;
       return `<div class="trend-col hour-col ${i === 0 ? "current" : ""}" style="width:${colW}px" role="button" tabindex="0" onclick="app.openHour('${h.dateIso || ""}','${h.time}')">
         <div class="t-time">${h.time}</div>
-        <div class="t-icon">${renderIcon(iconKeyFor(h.icon, isDayH), 36)}</div>
+        <div class="t-icon">${renderIcon(iconKeyFor(h.icon, isDayH), 42)}</div>
         <div style="height:${chartH}px"></div>
       </div>`;
     }).join("");

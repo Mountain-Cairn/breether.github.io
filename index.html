@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Breether — A Breezy Weather fork for the web</title>
 <link rel="icon" type="image/png" href="assets/logo-cropped.png">
-<link rel="stylesheet" href="css/style.css?v=44">
+<link rel="stylesheet" href="css/style.css?v=46">
 </head>
 <body>
 
@@ -222,7 +222,7 @@
     </div>
     <div class="segmented">
       <button type="button" class="seg active" onclick="app.openDetail(0)">Conditions</button>
-      <button type="button" class="seg" onclick="app.openDetailMeasure('cloud_cover')">Couverture nuageuse</button>
+      <button type="button" class="seg" onclick="app.openDetailMeasure('cloud_cover')" data-i18n="seg_cloud">Couverture nuageuse</button>
       <button type="button" class="seg-more" onclick="app.openDetail(0)" aria-label="Plus de mesures"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button>
     </div>
     <div class="chart-tooltip" id="hourlyTooltip"></div>
@@ -236,7 +236,7 @@
     </div>
     <div class="segmented">
       <button type="button" class="seg active" onclick="app.openDetail(0)">Conditions</button>
-      <button type="button" class="seg" onclick="app.openDetailMeasure('sunshine_duration')">Ensoleillement</button>
+      <button type="button" class="seg" onclick="app.openDetailMeasure('sunshine_duration')" data-i18n="seg_sunshine">Ensoleillement</button>
       <button type="button" class="seg-more" onclick="app.openDetail(0)" aria-label="Plus de mesures"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button>
     </div>
     <div class="chart-tooltip" id="dailyTooltip"></div>
@@ -446,8 +446,8 @@
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/weather-view.js?v=44"></script>
-<script src="js/radar.js?v=44"></script>
-<script src="js/app.js?v=44"></script>
+<script src="js/weather-view.js?v=46"></script>
+<script src="js/radar.js?v=46"></script>
+<script src="js/app.js?v=46"></script>
 </body>
 </html>
