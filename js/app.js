@@ -867,6 +867,28 @@ const app = (() => {
     return (v) => chartH - 12 - ((v - vmin) / (vmax - vmin)) * (chartH - 34);
   }
 
+  // Jour/nuit réels selon le lever/coucher du soleil du jour concerné
+  // (à 19 h en décembre, il fait nuit — pas de seuil fixe 7 h/21 h).
+  function sunTimesFor(dateIsoStr) {
+    const d = (state.data?.days || []).find((x) => x.iso === dateIsoStr);
+    if (!d) return null;
+    const toMin = (s) => {
+      const m = /(\d{1,2}):(\d{2})/.exec(s || "");
+      return m ? (+m[1]) * 60 + (+m[2]) : null;
+    };
+    const sr = toMin(d.sunrise), ss = toMin(d.sunset);
+    return sr != null && ss != null ? { sr, ss } : null;
+  }
+
+  function isDayAtIso(isoStr) {
+    const s = String(isoStr || "");
+    const mins = parseInt(s.slice(11, 13), 10) * 60 + (parseInt(s.slice(14, 16), 10) || 0);
+    const st = sunTimesFor(s.slice(0, 10));
+    if (st) return mins >= st.sr && mins < st.ss;
+    const h = parseInt(s.slice(11, 13), 10);
+    return Number.isFinite(h) ? h >= 7 && h < 21 : true;
+  }
+
   function renderHourlyTrend(hours) {
     const box = $("#hourlyScroll");
     if (!box) return;
@@ -904,7 +926,7 @@ const app = (() => {
     svg += `</svg>`;
     const cols = hours.map((h, i) => {
       const hh = parseInt(String(h.iso || "").slice(11, 13), 10);
-      const isDayH = Number.isFinite(hh) ? hh >= 7 && hh < 21 : true;
+      const isDayH = isDayAtIso(h.iso || "");
       return `<div class="trend-col hour-col ${i === 0 ? "current" : ""}" style="width:${colW}px" role="button" tabindex="0" onclick="app.openHour('${h.dateIso || ""}','${h.time}')">
         <div class="t-time">${h.time}</div>
         <div class="t-icon">${renderIcon(iconKeyFor(h.icon, isDayH), 42)}</div>
@@ -1150,7 +1172,7 @@ const app = (() => {
         label: String(d.getHours()).padStart(2, "0") + ":00",
         idx: i,
         icon: codeToIcon(h.weather_code?.[i] ?? 3),
-        isDayHour: d.getHours() >= 7 && d.getHours() < 21,
+        isDayHour: isDayAtIso(h.time[i]),
         temp: h.temperature_2m?.[i],
         feels: h.apparent_temperature?.[i],
         wind: h.wind_speed_10m?.[i],

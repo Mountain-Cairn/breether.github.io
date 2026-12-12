@@ -1327,3 +1327,14 @@ body:not(.welcome-active) #welcome { display: none; }
 #welcome, #view-radar, .drawer, .settings-drawer, .overlay, #weatherCanvas {
   position: fixed !important;
 }
+
+/* Contraste du hero selon la scène (jour/nuit du lieu), pas du thème de l'app :
+   sur fond clair (scène de jour), textes foncés ; sur fond sombre, blancs. */
+body:not(.weather-dark-text) .hero-content,
+body:not(.weather-dark-text) .toolbar .title,
+body:not(.weather-dark-text) .toolbar .nav-list,
+body:not(.weather-dark-text) .toolbar .nav-close { color: #1B1B1D !important; }
+body:not(.weather-dark-text) .toolbar {
+  background: color-mix(in srgb, var(--bw-surface) 80%, transparent);
+  backdrop-filter: blur(8px);
+}
