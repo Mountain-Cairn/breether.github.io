@@ -1874,6 +1874,63 @@ const app = (() => {
     });
   }
 
+  // Glisser-déplacer à la souris sur les tendances (desktop) :
+  // pointerdown/move/up ajustent scrollLeft, un clic après glissade est annulé.
+  function setupTrendDrag() {
+    document.querySelectorAll(".trend-scroll").forEach((box) => {
+      let down = false, startX = 0, startScroll = 0, moved = 0;
+      box.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        down = true; moved = 0; startX = e.clientX; startScroll = box.scrollLeft;
+        box.classList.add("dragging");
+        try { box.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      box.addEventListener("pointermove", (e) => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        moved = Math.max(moved, Math.abs(dx));
+        box.scrollLeft = startScroll - dx;
+      });
+      const endDrag = () => {
+        if (!down) return;
+        down = false;
+        box.classList.remove("dragging");
+        if (moved > 6) box.dataset.draggedUntil = String(Date.now() + 80);
+      };
+      box.addEventListener("pointerup", endDrag);
+      box.addEventListener("pointercancel", endDrag);
+      box.addEventListener("click", (e) => {
+        if (box.dataset.draggedUntil && Date.now() < Number(box.dataset.draggedUntil)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    });
+  }
+
+  // Au scroll : le fond animé s'efface progressivement et son dégradé
+  // passe dans la barre d'outils (via body.scrolled + variables --sky-*).
+  function setupScrollFx() {
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const y = window.scrollY || 0;
+        document.body.classList.toggle("scrolled", y > 24);
+        const cv = document.getElementById("weatherCanvas");
+        if (cv && !document.body.classList.contains("detail-open") && !document.body.classList.contains("radar-open")) {
+          const heroH = document.getElementById("hero")?.offsetHeight || 300;
+          const o = y <= 0 ? 1 : Math.max(0, 1 - y / (heroH * 0.9));
+          cv.style.opacity = String(Math.round(o * 1000) / 1000);
+        }
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
   function toggleDrawer() {
     const drawer = $("#drawer");
     const overlay = $("#overlay");
@@ -1888,6 +1945,7 @@ const app = (() => {
   function closeDrawer() {
     $("#drawer").classList.remove("open");
     $("#overlay").classList.remove("visible");
+    $("#settingsDrawer")?.classList.remove("open");
   }
 
   function drawerSub(c) {
@@ -2120,6 +2178,8 @@ const app = (() => {
     }
 
     buildBlobs();
+    setupTrendDrag();
+    setupScrollFx();
     setupTrendHover();
     setupDetailSwipe();
 

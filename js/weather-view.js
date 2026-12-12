@@ -216,6 +216,10 @@ const BreetherWeatherView = (() => {
     const [c1, c2, c3] = bgColors();
     const key = [kind, isDay, W, H, c1, c2, c3].join("|");
     if (key !== bgCacheKey || !bgGradient) {
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty("--sky-top", c1);
+      rootStyle.setProperty("--sky-mid", c2);
+      rootStyle.setProperty("--sky-bot", c3);
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, c1); g.addColorStop(0.5, c2); g.addColorStop(1, c3);
       bgGradient = g;

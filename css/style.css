@@ -1338,3 +1338,11 @@ body:not(.weather-dark-text) .toolbar {
   background: color-mix(in srgb, var(--bw-surface) 80%, transparent);
   backdrop-filter: blur(8px);
 }
+
+/* Tendances : glisser-déplacer au pointeur (desktop) */
+.trend-scroll { cursor: grab; }
+.trend-scroll.dragging { cursor: grabbing; scroll-behavior: auto !important; }
+/* Au scroll : le dégradé météo passe dans la barre d'outils */
+body.scrolled .toolbar {
+  background: linear-gradient(180deg, var(--sky-top, #5E68BD), var(--sky-mid, #8FA8D8), var(--sky-bot, #DFE9F5));
+}
