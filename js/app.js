@@ -2031,6 +2031,27 @@ const app = (() => {
   }
 
   // --- Recherche de villes (géocodage Open-Meteo) -------------------------
+  // Miniatures animées des résultats de recherche (météo actuelle de chaque ville)
+  async function initSearchMinis(box) {
+    if (!box) return;
+    const canvases = box.querySelectorAll(".search-mini");
+    for (const cvs of canvases) {
+      const lat = parseFloat(cvs.getAttribute("data-lat"));
+      const lon = parseFloat(cvs.getAttribute("data-lon"));
+      if (!isFinite(lat) || !isFinite(lon)) continue;
+      const pseudo = { key: "s:" + lat + "," + lon, lat, lon };
+      const mini = await fetchMini(pseudo);
+      const bgKind = mini.condition === "thunder" ? "thunderstorm" : mini.condition;
+      if (window.BreetherWeatherView && BreetherWeatherView.registerMini) {
+        BreetherWeatherView.registerMini(cvs, bgKind, mini.isDay);
+      }
+      const subEl = cvs.closest(".search-result")?.querySelector(".sub");
+      if (subEl && mini.temp !== "--" && !subEl.textContent.includes("•")) {
+        subEl.textContent = subEl.textContent + " • " + mini.temp + "°";
+      }
+    }
+  }
+
   async function searchCities(query, boxEl) {
     const q = query.trim();
     const box = boxEl || $("#searchResults");
@@ -2059,8 +2080,9 @@ const app = (() => {
       }
       box.innerHTML = results.map((r, i) => {
         const sub = [r.admin1, r.country].filter((v, idx, a) => v && a.indexOf(v) === idx).join(", ");
-        return `<button type="button" class="search-result" data-select-index="${i}"><span class="name">${escapeHtml(r.name)}</span><span class="sub">${escapeHtml(sub)}</span></button>`;
+        return `<button type="button" class="search-result" data-select-index="${i}"><canvas class="search-mini" data-lat="${r.lat}" data-lon="${r.lon}" aria-hidden="true"></canvas><span class="texts"><span class="name">${escapeHtml(r.name)}</span><span class="sub">${escapeHtml(sub)}</span></span></button>`;
       }).join("");
+      initSearchMinis(box);
     } catch (err) {
       if (seq !== state.searchSeq) return;
       box.innerHTML = `<div class="search-empty">Recherche impossible (réseau ?)</div>`;

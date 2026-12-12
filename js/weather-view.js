@@ -783,7 +783,7 @@ const BreetherWeatherView = (() => {
     // Pause quand le tiroir est fermé (mobile) : miniatures visibles seulement
     // tiroir ouvert ou permanent en grand écran.
     const drawer = document.getElementById("drawer");
-    const visible = drawer && (drawer.classList.contains("open") || window.matchMedia("(min-width: 1024px)").matches);
+    const visible = drawer && (drawer.classList.contains("open") || document.body.classList.contains("welcome-active") || window.matchMedia("(min-width: 1024px)").matches);
     if (!visible) return;
     minis.forEach((m) => {
       if (m.canvas.isConnected && m.canvas.clientWidth > 0) drawMini(m, t, dt);
