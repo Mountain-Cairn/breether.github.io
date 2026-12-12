@@ -1590,7 +1590,7 @@ const app = (() => {
     if (!menu) return;
     menu.innerHTML = availableMeasures().map((mm, i) => {
       const active = mm.key === (state.detailMeasure || "temperature_2m") ? "active" : "";
-      return `<button type="button" class="measure-pill ${active}" style="margin-right:${i * 5}px;animation-delay:${i * 35}ms" onclick="app.setMeasure('${mm.key}')">${measureIconSvg(mm.icon || "ico-thermo", 20)}<span>${t("mt_" + mm.key) !== "mt_" + mm.key ? t("mt_" + mm.key) : (mm.title || mm.label)}</span></button>`;
+      return `<button type="button" class="measure-pill ${active}" style="animation-delay:${i * 35}ms" onclick="app.setMeasure('${mm.key}')">${measureIconSvg(mm.icon || "ico-thermo", 20)}<span>${t("mt_" + mm.key) !== "mt_" + mm.key ? t("mt_" + mm.key) : (mm.title || mm.label)}</span></button>`;
     }).join("");
   }
 
@@ -1908,33 +1908,41 @@ const app = (() => {
     });
   }
 
-  // Au scroll : le fond animé s'efface progressivement et son dégradé
-  // passe dans la barre d'outils (via body.scrolled + variables --sky-*).
-  function setupScrollFx() {
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
-        const y = window.scrollY || 0;
-        document.body.classList.toggle("scrolled", y > 24);
-        const cv = document.getElementById("weatherCanvas");
-        if (cv && !document.body.classList.contains("detail-open") && !document.body.classList.contains("radar-open")) {
-          const heroH = document.getElementById("hero")?.offsetHeight || 300;
-          const p = Math.max(0, Math.min(1, y / (heroH * 0.9)));
-          const vh = window.innerHeight || 800;
-          // Le canvas se replie vers le haut jusqu'à la hauteur de la barre
-          // d'outils (64px) : l'animation continue dedans, aspirée par la barre.
-          const visiblePx = vh - p * Math.max(0, vh - 64);
-          const pct = Math.max(0, ((vh - visiblePx) / vh) * 100);
-          cv.style.clipPath = `inset(0 0 ${pct.toFixed(2)}% 0)`;
-          cv.style.opacity = "";
-        }
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+  // Swipe horizontal entre jours sur la page détail (équivalent HorizontalPager)
+  function setupDetailSwipe() {
+    const zone = $("#view-detail");
+    if (!zone) return;
+    let startX = null;
+    zone.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button") || e.target.closest("input") || e.target.closest("a")) return;
+      startX = e.clientX;
+    });
+    zone.addEventListener("pointerup", (e) => {
+      if (startX == null) return;
+      const dx = e.clientX - startX;
+      startX = null;
+      if (Math.abs(dx) < 56 || !state.data) return;
+      const cur = state.detailDay || 0;
+      if (dx < 0 && cur < state.data.days.length - 1) setDetailDay(cur + 1);
+      else if (dx > 0 && cur > 0) setDetailDay(cur - 1);
+    });
+    zone.addEventListener("pointercancel", () => { startX = null; });
+  }
+
+  // Horloge locale de la ville affichée (tuile Clock, doc HOMEPAGE.md)
+  function updateClock() {
+    const el = $("#tileClock");
+    if (!el) return;
+    const tz = state.data?.timezone || undefined;
+    try {
+      const fmt = new Intl.DateTimeFormat(loc(), { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+      el.textContent = fmt.format(new Date());
+    } catch (e) {
+      const d = new Date();
+      el.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":");
+    }
+    const sub = $("#tileClockSub");
+    if (sub) sub.textContent = gmtLabel(tz) || (tz || "");
   }
 
   function toggleDrawer() {
@@ -2043,8 +2051,10 @@ const app = (() => {
       const mini = await fetchMini(pseudo);
       const bgKind = mini.condition === "thunder" ? "thunderstorm" : mini.condition;
       if (window.BreetherWeatherView && BreetherWeatherView.registerMini) {
-        BreetherWeatherView.registerMini(cvs, bgKind, mini.isDay);
+        BreetherWeatherView.registerMini(cvs, bgKind, mini.isDay, 304, 128);
       }
+      const cardBtn = cvs.closest(".search-result");
+      if (cardBtn) cardBtn.classList.toggle("mini-night", !mini.isDay);
       const subEl = cvs.closest(".search-result")?.querySelector(".sub");
       if (subEl && mini.temp !== "--" && !subEl.textContent.includes("•")) {
         subEl.textContent = subEl.textContent + " • " + mini.temp + "°";
@@ -2207,7 +2217,6 @@ const app = (() => {
 
     buildBlobs();
     setupTrendDrag();
-    setupScrollFx();
     setupTrendHover();
     setupDetailSwipe();
 

@@ -242,6 +242,7 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
   right: 0;
   display: flex;
   flex-direction: column;
+  gap: 8px;
   background: var(--bw-surface);
   border: 1px solid var(--bw-outline);
   border-radius: 20px;
@@ -1342,10 +1343,6 @@ body:not(.weather-dark-text) .toolbar {
 /* Tendances : glisser-déplacer au pointeur (desktop) */
 .trend-scroll { cursor: grab; }
 .trend-scroll.dragging { cursor: grabbing; scroll-behavior: auto !important; }
-/* Au scroll : le dégradé météo passe dans la barre d'outils */
-body.scrolled .toolbar {
-  background: linear-gradient(180deg, var(--sky-top, #5E68BD), var(--sky-mid, #8FA8D8), var(--sky-bot, #DFE9F5));
-}
 
 /* Fond de page aux couleurs du ciel courant : quand le canvas animé se
    replie dans la barre d'outils au scroll, la couleur principale de la
@@ -1372,3 +1369,35 @@ body {
   background: var(--bw-surfaceVariant);
   box-shadow: inset 0 0 0 1px rgba(16, 0, 0, 0.06);
 }
+
+/* Résultats de recherche : cartes pleine largeur, météo animée en fond */
+.search-result {
+  position: relative;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  min-height: 88px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  color: #10202B;
+  text-align: left;
+}
+.search-result.mini-night { color: #FFFFFF; }
+.search-result .search-mini {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+.search-result .texts {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+.search-result .name { color: inherit; text-shadow: 0 1px 8px rgba(0,0,0,0.18); }
+.search-result .sub { color: inherit; opacity: 0.78; text-shadow: 0 1px 8px rgba(0,0,0,0.18); }
+.search-result.mini-night .name,
+.search-result.mini-night .sub { text-shadow: 0 1px 10px rgba(0,0,0,0.55); }

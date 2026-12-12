@@ -764,12 +764,12 @@ const BreetherWeatherView = (() => {
     }
   }
 
-  function registerMini(cvs, mkind, day) {
+  function registerMini(cvs, mkind, day, sizeW, sizeH) {
     if (!cvs) return;
     const key = mkind + "|" + (day ? "day" : "night");
     const prev = minis.get(cvs);
     if (prev && prev.key === key) return;
-    const W2 = 152, H2 = 112;
+    const W2 = sizeW || 152, H2 = sizeH || 112;
     cvs.width = W2; cvs.height = H2;
     minis.set(cvs, {
       canvas: cvs, kind: mkind, isDay: day !== false, key,
