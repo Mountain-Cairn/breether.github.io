@@ -242,6 +242,7 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
   right: 0;
   display: flex;
   flex-direction: column;
+  gap: 10px;
   background: var(--bw-surface);
   border: 1px solid var(--bw-outline);
   border-radius: 20px;
