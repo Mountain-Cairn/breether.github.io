@@ -48,25 +48,12 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 body { font-family: var(--font-family); background: var(--bw-background); color: var(--bw-onSurface); line-height: 1.5; overflow-x: hidden; transition: background 0.3s ease, color 0.3s ease; }
-button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent; }
 
 /* ==========================================================================
    Vrais dégradés de fond Breezy Weather (extraits du fork)
    ========================================================================== */
 .hero { position: relative; padding: 8px var(--margin-n) 16px var(--margin-n); text-align: center; overflow: hidden; border-bottom-left-radius: var(--radius-xl); border-bottom-right-radius: var(--radius-xl); color: var(--bw-onSurface); min-height: 0; }
 .hero::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0; background: linear-gradient(180deg, var(--bw-surfaceVariant), var(--bw-surface)); }
-.hero--clear-day::before { background: linear-gradient(180deg, #FFBA5E, #FFC67E, #FFF0E2); }
-.hero--clear-night::before { background: linear-gradient(180deg, #171D52, #3F4DBA, #5E68BD); }
-.hero--cloudy::before { background: linear-gradient(180deg, #AFBCC7, #D2D6DB, #EBEFF8); }
-.hero--rain::before { background: linear-gradient(180deg, #97B6D1, #A6BBCE, #97A8D7); }
-.hero--thunder::before { background: linear-gradient(180deg, #C697D7, #C1A3CE, #AB90DB); }
-.hero--snow::before { background: linear-gradient(180deg, #93A2AD, #E3E7EB, #EDF2F6); }
-.hero--fog::before { background: linear-gradient(180deg, #A2C3FF, #B3AFD1, #E7BEB0); }
-.hero--haze::before { background: linear-gradient(180deg, #FFDDA1, #D1C3AF, #B5E8EF); }
-.hero--wind::before { background: linear-gradient(180deg, #96D0A3, #DFFAE7, #E8F4EE); }
-.hero--sleet::before { background: linear-gradient(180deg, #B4D3ED, #C5D2DC, #ADC3DE); }
-.hero--hail::before { background: linear-gradient(180deg, #DDF7FF, #E1E5E9, #A0AFC1); }
-.hero--default::before { background: transparent; }
 .hero > * { position: relative; z-index: 2; }
 
 /* L'ancien decor CSS (.weather-elements, .rain, .snow...) a ete retire :
@@ -78,7 +65,6 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
 .hero { position: relative; padding: 8px var(--margin-n) 16px var(--margin-n); text-align: center; overflow: hidden; border-bottom-left-radius: var(--radius-xl); border-bottom-right-radius: var(--radius-xl); color: var(--bw-onSurface); min-height: 0; }
 .hero > * { position: relative; z-index: 2; }
 .hero .refresh { font-size: 15px; font-weight: 500; opacity: 0.85; display: flex; align-items: center; gap: 6px; }
-.hero .city { font-size: var(--fs-title); font-weight: 500; margin-bottom: 2px; }
 .hero .temp { font-size: clamp(104px, 34vw, 140px); font-weight: 800; letter-spacing: -0.02em; line-height: 0.95; margin: 2px 0 0 0; display: flex; justify-content: center; align-items: flex-start; }
 .hero .temp-unit { font-size: 0.34em; font-weight: 600; margin-left: 0.06em; margin-top: 0.16em; }
 .hero-refresh-row { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 20px; }
@@ -86,9 +72,6 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
 .hero .condition { font-size: 21px; font-weight: 400; margin-bottom: 2px; opacity: 0.95; }
 .hero .range { font-size: 16px; font-weight: 400; opacity: 0.78; margin-top: 6px; }
 .hero .feels-like { font-size: 20px; font-weight: 300; opacity: 0.92; margin-top: 14px; }
-.hero #heroIcon svg { width: 56px; height: 56px; fill: currentColor; opacity: 0.9; margin: 6px auto 0; display: block; }
-.hero--clear-night .hero-content *, .hero--thunder .hero-content * { color: #FFFFFF !important; }
-.hero--clear-night .refresh svg, .hero--thunder .refresh svg { fill: #FFFFFF !important; }
 
 /* ==========================================================================
    Cartes empilées verticalement (Breezy Weather)
@@ -119,37 +102,14 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
 .hourly-scroll { display: flex; gap: 10px; padding: 0 var(--margin-l) var(--margin-l) var(--margin-l); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--bw-surfaceVariant) transparent; }
 .hourly-scroll::-webkit-scrollbar { height: 6px; }
 .hourly-scroll::-webkit-scrollbar-thumb { background: var(--bw-surfaceVariant); border-radius: 3px; }
-.hour-item { flex: 0 0 auto; width: 72px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px; border-radius: var(--radius-l); background: var(--bw-surfaceVariant); scroll-snap-align: center; cursor: pointer; transition: background 0.2s; }
-.hour-item:hover { background: var(--bw-primaryContainer); }
-.hour-item .time { font-size: 13px; font-weight: 600; color: var(--bw-onSurface); }
-.hour-item .icon { width: 28px; height: 28px; }
-.hour-item .temp { font-size: 15px; font-weight: 700; color: var(--bw-onSurface); }
 
 /* ==========================================================================
    Prévisions quotidiennes
    ========================================================================== */
-.daily-list { padding: 0 var(--margin-l) var(--margin-l) var(--margin-l); display: flex; flex-direction: column; gap: 6px; }
-.daily-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--radius-l); background: var(--bw-surfaceVariant); cursor: pointer; transition: background 0.2s; }
-.daily-item:hover { background: var(--bw-primaryContainer); }
-.daily-item .day { font-size: 14px; font-weight: 600; color: var(--bw-onSurface); width: 72px; }
-.daily-item .date { font-size: 13px; color: var(--bw-onSurfaceVariant); width: 100px; }
-.daily-item .icon { width: 32px; height: 32px; flex-shrink: 0; }
-.daily-item .range { font-size: 15px; font-weight: 700; color: var(--bw-onSurface); margin: 0 8px; min-width: 64px; text-align: right; }
-.daily-item .condition { font-size: 14px; color: var(--bw-onSurfaceVariant); font-weight: 500; flex: 1; text-align: left; padding-left: 8px; }
-.chips { display: flex; gap: 4px; padding: 4px var(--margin-l) 8px var(--margin-l); flex-wrap: wrap; }
-.chip { height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--bw-outline); background: var(--bw-surfaceVariant); color: var(--bw-onSurface); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-.chip.active { background: var(--bw-primary); color: var(--bw-onPrimary); border-color: var(--bw-primary); }
 
 /* ==========================================================================
    AQI
    ========================================================================== */
-.aqi-wrap { position: relative; aspect-ratio: 1 / 1; width: 100%; padding: var(--margin-l); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.aqi-svg { width: 100%; height: auto; max-width: 200px; transform: rotate(-90deg); }
-.aqi-circle-bg { fill: none; stroke: var(--bw-surfaceVariant); stroke-width: 14; }
-.aqi-circle { fill: none; stroke-width: 14; stroke-linecap: round; transition: stroke 0.5s ease, stroke-dashoffset 0.8s ease; }
-.aqi-value { font-size: 34px; font-weight: 800; color: var(--bw-onSurface); }
-.aqi-level { font-size: var(--fs-label); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
-.aqi-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 110px; height: 32px; border-radius: 16px; font-size: 13px; font-weight: 700; color: #fff; margin-top: 10px; }
 
 /* ==========================================================================
    Alerte
@@ -164,45 +124,22 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
 /* ==========================================================================
    Astronomie
    ========================================================================== */
-.astro-row { display: flex; justify-content: space-between; padding: 10px var(--margin-l) 4px var(--margin-l); gap: 10px; }
-.astro-col { flex: 1; text-align: center; }
-.astro-time { font-size: 20px; font-weight: 700; color: var(--bw-onSurface); }
-.astro-label { font-size: var(--fs-subtitle); color: var(--bw-onSurfaceVariant); font-weight: 500; }
-.moon-phase { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px var(--margin-l) var(--margin-l) var(--margin-l); }
-.moon-icon { width: 40px; height: 40px; }
-.moon-text { font-size: 15px; font-weight: 600; color: var(--bw-onSurface); }
 
 /* ==========================================================================
    Cartes simples
    ========================================================================== */
-.simple-card { padding: var(--margin-l); }
-.simple-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--bw-outline); }
-.simple-row:last-child { border-bottom: none; }
-.simple-row .label { font-size: var(--fs-content); color: var(--bw-onSurfaceVariant); font-weight: 500; }
-.simple-row .value { font-size: var(--fs-content); font-weight: 700; color: var(--bw-onSurface); }
 
 /* ==========================================================================
    Précipitation
    ========================================================================== */
-.precip-value { font-size: 36px; font-weight: 800; color: var(--bw-onSurface); margin-bottom: 4px; }
-.precip-desc { font-size: var(--fs-content); color: var(--bw-onSurfaceVariant); font-weight: 500; }
 
 /* ==========================================================================
    Détails
    ========================================================================== */
-.details-list { padding: 0 var(--margin-l) var(--margin-l) var(--margin-l); display: flex; flex-direction: column; gap: 4px; }
-.detail-row { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--bw-outline); }
-.detail-row:last-child { border-bottom: none; }
-.detail-label { font-size: var(--fs-content); color: var(--bw-onSurfaceVariant); font-weight: 500; }
-.detail-value { font-size: var(--fs-content); font-weight: 700; color: var(--bw-onSurface); }
 
 /* ==========================================================================
    Pollen
    ========================================================================== */
-.pollen-item { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
-.pollen-text { flex: 1; }
-.pollen-title { font-size: var(--fs-content); font-weight: 600; color: var(--bw-onSurface); }
-.pollen-content { font-size: var(--fs-subtitle); color: var(--bw-onSurfaceVariant); font-weight: 500; }
 
 /* ==========================================================================
    Tiroir villes
@@ -447,11 +384,7 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
 .wicon.fog svg { fill: #cfd8dc; }
 .wicon.haze svg { fill: #b0b7c3; }
 .wicon.wind svg { fill: #6271B7; }
-[data-theme="dark"] .hour-item, [data-theme="dark"] .daily-item { background: var(--bw-surfaceVariant); }
-[data-theme="dark"] .chip { background: var(--bw-surfaceVariant); border-color: var(--bw-outline); color: var(--bw-onSurface); }
 [data-theme="dark"] .quick-info-item { background: var(--bw-surfaceVariant); }
-[data-theme="dark"] .hero--clear-night .hero-content *, [data-theme="dark"] .hero--thunder .hero-content * { color: #FFFFFF !important; }
-[data-theme="dark"] .hero--clear-night .refresh svg, [data-theme="dark"] .hero--thunder .refresh svg { fill: #FFFFFF !important; }
 .toolbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: flex-start; gap: 4px; height: 64px; padding: 0 8px; background: transparent; }
 .toolbar .nav-list, .toolbar .nav-close { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; color: var(--bw-onSurface); background: transparent; border: none; cursor: pointer; font-size: 24px; }
 .toolbar .nav-list:hover, .toolbar .nav-close:hover { background: var(--bw-surfaceVariant); }
@@ -475,7 +408,6 @@ body > *:not(#weatherCanvas):not(#view-radar):not(#welcome):not(.drawer):not(.se
 .hero--cloudy::before, .hero--rain::before, .hero--thunder::before,
 .hero--snow::before, .hero--fog::before, .hero--haze::before,
 .hero--wind::before, .hero--sleet::before, .hero--hail::before,
-.hero--default::before { background: transparent; }
 .hero { background: transparent; }
 body.weather-dark-text .hero-content,
 body.weather-dark-text .toolbar .title,
@@ -499,7 +431,6 @@ body.weather-dark-text .quick-info-value { color: #FFFFFF; }
 .wicon.wind { color: #6271B7; }
 body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
 .weather-png { object-fit: contain; vertical-align: middle; }
-.hour-item .wicon, .daily-item .wicon { flex: none; }
 
 /* ==========================================================================
    Tiroir permanent en grand écran (≥1024px) — le contenu est décalé
@@ -552,13 +483,6 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
   transition: background 0.2s;
   text-align: center;
 }
-.day-card:hover { background: var(--bw-primaryContainer); }
-.day-card.selected { background: var(--bw-primaryContainer); box-shadow: inset 0 0 0 2px var(--bw-primary); }
-.day-card .day-name { font-size: 13px; font-weight: 700; color: var(--bw-onSurface); }
-.day-card .day-date { font-size: 11px; color: var(--bw-onSurfaceVariant); font-weight: 500; }
-.day-card .day-range { font-size: 14px; font-weight: 700; color: var(--bw-onSurface); }
-.day-card .day-precip { font-size: 11px; color: var(--bw-onSurfaceVariant); font-weight: 600; }
-.daily-chart-wrap { padding: 4px var(--margin-l) var(--margin-l) var(--margin-l); position: relative; }
 .daily-temp-chart {
   width: 100%;
   height: auto;
@@ -620,7 +544,6 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
   white-space: nowrap;
   font-family: inherit;
 }
-.detail-day-chip.active { background: var(--bw-primary); color: var(--bw-onPrimary); border-color: var(--bw-primary); }
 .detail-measure-bar {
   display: flex;
   align-items: center;
@@ -650,7 +573,6 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
   flex: none;
   font-family: inherit;
 }
-.measure-chip.active { background: var(--bw-primary); color: var(--bw-onPrimary); border-color: var(--bw-primary); }
 .detail-chart-container { padding: 0 var(--margin-n); position: relative; }
 .detail-chart {
   width: 100%;
