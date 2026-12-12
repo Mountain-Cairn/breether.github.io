@@ -1226,6 +1226,10 @@ const app = (() => {
   function drawHourlyChart(points, measure, highlightLabel, svgEl) {
     const svg = svgEl || $("#detailChart");
     if (!svg) return;
+    if (!svgEl && state.chartSpan && state.chartSpan < 24 && points.length > 4) {
+      const zStart = Math.max(0, Math.min(state.chartStart || 0, 24 - state.chartSpan));
+      points = points.slice(zStart, zStart + state.chartSpan);
+    }
     const vb = String(svg.getAttribute("viewBox") || "").trim().split(/\s+/).map(Number);
     const W = 1000, H = vb[3] > 0 ? vb[3] : 400;
     const m = { top: H * 0.09, right: 58, bottom: H * 0.14, left: 14 };
@@ -1673,7 +1677,7 @@ const app = (() => {
     openDetail(0);
   }
 
-  function setDetailDay(i) { state.detailDay = i; renderDetail(); }
+  function setDetailDay(i) { state.detailDay = i; state.chartSpan = 24; state.chartStart = 0; renderDetail(); }
   function setMeasure(key) {
     state.detailMeasure = key;
     if (state.measureMenuOpen) toggleMeasureMenu(false);
@@ -1781,12 +1785,10 @@ const app = (() => {
     if (wrap) wrap.classList.remove("hidden");
   }
 
+  // Comme le marker Vico officiel (ShowOnPress) : pas d'épinglage,
+  // l'instantané ne s'affiche que pendant l'appui/glisser.
   function syncDetailInstant() {
-    if (state.view !== "detail" || !state.detailHighlight || !state.data) { hideInstantInfo(); return; }
-    const day = state.data.days[Math.min(state.detailDay || 0, state.data.days.length - 1)];
-    if (!day) { hideInstantInfo(); return; }
-    const p = hourlyForDay(day.iso).find((pp) => pp.label === state.detailHighlight);
-    if (p) showInstantInfo(p); else hideInstantInfo();
+    hideInstantInfo();
   }
 
   function setupDetailChartHover() {
@@ -1795,6 +1797,9 @@ const app = (() => {
     const W = 1000, H = 400, m = { top: 36, right: 58, bottom: 56, left: 14 };
     const iw = W - m.left - m.right;
     const move = (e) => {
+      // Comportement Breezy (Vico ShowOnPress) : le marker ne répond qu'à
+      // l'appui maintenu (souris boutonnée ou tactile), jamais au survol.
+      if (e.type === "pointermove" && e.pointerType === "mouse" && e.buttons === 0) return;
       const data = state.data;
       if (!data) return;
       const day = data.days[Math.min(state.detailDay || 0, data.days.length - 1)];
@@ -1832,17 +1837,29 @@ const app = (() => {
     };
     svg.addEventListener("pointermove", move);
     svg.addEventListener("pointerdown", move);
-    svg.addEventListener("pointerleave", () => {
+    const hideMarker = () => {
       const guide = document.getElementById("detailGuide");
       if (guide) guide.setAttribute("opacity", "0");
       syncDetailInstant();
-    });
-    svg.addEventListener("click", () => {
-      if (svg._hoverPoint) {
-        state.detailHighlight = svg._hoverPoint.label;
-        renderDetail();
-      }
-    });
+    };
+    svg.addEventListener("pointerup", hideMarker);
+    svg.addEventListener("pointercancel", hideMarker);
+    svg.addEventListener("pointerleave", hideMarker);
+    // Zoom molette sur le graphique (équivalent du pinch Vico, bureau)
+    svg.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const day = state.data?.days[Math.min(state.detailDay || 0, (state.data.days.length || 1) - 1)];
+      if (!day) return;
+      const rect = svg.getBoundingClientRect();
+      const frac = rect.width ? (e.clientX - rect.left) / rect.width : 0.5;
+      const span = state.chartSpan || 24;
+      const start = state.chartStart || 0;
+      const center = start + span * Math.max(0, Math.min(1, frac));
+      const nextSpan = Math.max(4, Math.min(24, span * (e.deltaY < 0 ? 0.8 : 1.25)));
+      state.chartSpan = Math.round(nextSpan);
+      state.chartStart = Math.max(0, Math.min(24 - state.chartSpan, Math.round(center - state.chartSpan / 2)));
+      renderDetail();
+    }, { passive: false });
   }
 
   // Blobs lissés des tuiles UV/Visibilité : scallops doux façon Material
@@ -1943,6 +1960,21 @@ const app = (() => {
     }
     const sub = $("#tileClockSub");
     if (sub) sub.textContent = gmtLabel(tz) || (tz || "");
+  }
+
+  // Barre d'outils : fond plein dès que la page défile (lisibilité sur les cartes)
+  function setupToolbarScroll() {
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        document.body.classList.toggle("scrolled", (window.scrollY || 0) > 24);
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
   }
 
   function toggleDrawer() {
@@ -2216,6 +2248,7 @@ const app = (() => {
     }
 
     buildBlobs();
+    setupToolbarScroll();
     setupTrendDrag();
     setupTrendHover();
     setupDetailSwipe();
