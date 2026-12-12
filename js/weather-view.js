@@ -558,7 +558,7 @@ const BreetherWeatherView = (() => {
     // Sur grand écran, les particules restent à une taille comparable au
     // mobile (référence 950px) au lieu de grandir avec la fenêtre.
     ctx.save();
-    const bgScale = Math.min(1, 950 / Math.max(1, W));
+    const bgScale = Math.min(1, 640 / Math.max(1, W));
     if (bgScale < 1) {
       ctx.translate(W / 2, H / 2);
       ctx.scale(bgScale, bgScale);
