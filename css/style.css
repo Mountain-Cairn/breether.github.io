@@ -1411,3 +1411,6 @@ body.scrolled .toolbar {
 body.scrolled .toolbar .title,
 body.scrolled .toolbar .nav-list,
 body.scrolled .toolbar .nav-close { color: var(--bw-onSurface) !important; }
+
+/* Graphique détail : aucun geste repris par le navigateur pendant le glisser */
+#detailChart { touch-action: none; cursor: ew-resize; }

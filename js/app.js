@@ -1800,12 +1800,20 @@ const app = (() => {
       // Comportement Breezy (Vico ShowOnPress) : le marker ne répond qu'à
       // l'appui maintenu (souris boutonnée ou tactile), jamais au survol.
       if (e.type === "pointermove" && e.pointerType === "mouse" && e.buttons === 0) return;
+      if (e.type === "pointerdown") {
+        try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      }
       const data = state.data;
       if (!data) return;
       const day = data.days[Math.min(state.detailDay || 0, data.days.length - 1)];
       if (!day) return;
-      const points = hourlyForDay(day.iso);
+      let points = hourlyForDay(day.iso);
       if (!points.length) return;
+      // Même fenêtre zoomée que le dessin (sinon le guide est décalé après zoom)
+      if (state.chartSpan && state.chartSpan < 24 && points.length > 4) {
+        const zStart = Math.max(0, Math.min(state.chartStart || 0, 24 - state.chartSpan));
+        points = points.slice(zStart, zStart + state.chartSpan);
+      }
       const measure = MEASURES.find((mm) => mm.key === state.detailMeasure) || MEASURES[0];
       const pt = svgPoint(svg, e, W, H);
       if (!pt) return;
@@ -1816,8 +1824,23 @@ const app = (() => {
       const vals2 = points.map((pp) => measureValue(pp, measure.key)).filter((v) => isFinite(v));
       if (!vals2.length) return;
       let vmin = Math.min(...vals2), vmax = Math.max(...vals2);
-      const pad = Math.max((vmax - vmin) * 0.15, Math.abs(vmax) * 0.08, 0.5);
-      vmin -= pad; vmax += pad;
+      // Mêmes bornes que drawHourlyChart (normales incluses + marges par type)
+      if (measure.key === "temperature_2m") {
+        if (state.detailMode === "feels") points.forEach((pp) => { if (typeof pp.temp === "number") { vmin = Math.min(vmin, pp.temp); vmax = Math.max(vmax, pp.temp); } });
+        const dall = data.days || [];
+        if (dall.length) {
+          const avgHiB = dall.reduce((a, d) => a + (typeof d.hi === "number" ? d.hi : 0), 0) / dall.length;
+          const avgLoB = dall.reduce((a, d) => a + (typeof d.lo === "number" ? d.lo : 0), 0) / dall.length;
+          vmin = Math.min(vmin, avgLoB); vmax = Math.max(vmax, avgHiB);
+        }
+        const padB = Math.max((vmax - vmin) * 0.06, 0.4);
+        vmin -= padB; vmax += padB;
+      } else if (measure.key === "precipitation") {
+        vmin = 0; vmax = Math.max(100, ...vals2) * 1.06;
+      } else {
+        const pad = Math.max((vmax - vmin) * 0.15, Math.abs(vmax) * 0.08, 0.5);
+        vmin -= pad; vmax += pad;
+      }
       const ih = H - m.top - m.bottom;
       const Y = (v) => H - m.bottom - ((v - vmin) / (vmax - vmin)) * ih;
       const v = measureValue(p, measure.key);
@@ -1844,7 +1867,7 @@ const app = (() => {
     };
     svg.addEventListener("pointerup", hideMarker);
     svg.addEventListener("pointercancel", hideMarker);
-    svg.addEventListener("pointerleave", hideMarker);
+    svg.addEventListener("pointerleave", (e) => { if (e.buttons === 0) hideMarker(); });
     // Zoom molette sur le graphique (équivalent du pinch Vico, bureau)
     svg.addEventListener("wheel", (e) => {
       e.preventDefault();
@@ -1932,6 +1955,7 @@ const app = (() => {
     let startX = null;
     zone.addEventListener("pointerdown", (e) => {
       if (e.target.closest("button") || e.target.closest("input") || e.target.closest("a")) return;
+      if (e.target.closest("#detailChart")) return; // le glisser sur le graphique ne change pas de jour
       startX = e.clientX;
     });
     zone.addEventListener("pointerup", (e) => {
