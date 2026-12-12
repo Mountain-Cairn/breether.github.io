@@ -1922,8 +1922,14 @@ const app = (() => {
         const cv = document.getElementById("weatherCanvas");
         if (cv && !document.body.classList.contains("detail-open") && !document.body.classList.contains("radar-open")) {
           const heroH = document.getElementById("hero")?.offsetHeight || 300;
-          const o = y <= 0 ? 1 : Math.max(0, 1 - y / (heroH * 0.9));
-          cv.style.opacity = String(Math.round(o * 1000) / 1000);
+          const p = Math.max(0, Math.min(1, y / (heroH * 0.9)));
+          const vh = window.innerHeight || 800;
+          // Le canvas se replie vers le haut jusqu'à la hauteur de la barre
+          // d'outils (64px) : l'animation continue dedans, aspirée par la barre.
+          const visiblePx = vh - p * Math.max(0, vh - 64);
+          const pct = Math.max(0, ((vh - visiblePx) / vh) * 100);
+          cv.style.clipPath = `inset(0 0 ${pct.toFixed(2)}% 0)`;
+          cv.style.opacity = "";
         }
       });
     };

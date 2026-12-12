@@ -466,7 +466,7 @@ button, [role="button"], .card, .chip { -webkit-tap-highlight-color: transparent
   pointer-events: none;
 }
 body { background: transparent; }
-body > *:not(#weatherCanvas):not(#view-radar):not(#welcome):not(.drawer):not(.overlay):not(.fab) { position: relative; z-index: 1; }
+body > *:not(#weatherCanvas):not(#view-radar):not(#welcome):not(.drawer):not(.settings-drawer):not(.overlay):not(.fab) { position: relative; z-index: 1; }
 .toolbar, .fab { z-index: 50; }
 .drawer { z-index: 100; }
 .overlay { z-index: 99; }
@@ -1345,4 +1345,11 @@ body:not(.weather-dark-text) .toolbar {
 /* Au scroll : le dégradé météo passe dans la barre d'outils */
 body.scrolled .toolbar {
   background: linear-gradient(180deg, var(--sky-top, #5E68BD), var(--sky-mid, #8FA8D8), var(--sky-bot, #DFE9F5));
+}
+
+/* Fond de page aux couleurs du ciel courant : quand le canvas animé se
+   replie dans la barre d'outils au scroll, la couleur principale de la
+   scène reste derrière tout le contenu (dégradé fixe). */
+body {
+  background: linear-gradient(180deg, var(--sky-top, #5E68BD), var(--sky-mid, #8FA8D8), var(--sky-bot, #DFE9F5)) fixed;
 }
