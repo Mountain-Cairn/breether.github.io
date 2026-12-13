@@ -52,6 +52,11 @@ const BreetherWeatherView = (() => {
   const rand = (a, b) => a + Math.random() * (b - a);
 
   let W = 0, H = 0, diag = 0;
+  // Référence de taille des particules : sur grand écran, on garde la taille
+  // absolue d'un écran de 640px de large (comme avant), mais SANS réduire les
+  // positions vers le centre — sinon tout le fond animé se retrouve confiné
+  // au milieu de l'écran desktop. Mobile (<640px) : inchangé (s = 1).
+  let refW = 0, refDiag = 0;
   let kind = "cloudy", isDay = true;
   let parts = [], startedAt = performance.now(), raf = null, flash = null;
   let bgCacheKey = "", bgGradient = null;
@@ -68,6 +73,8 @@ const BreetherWeatherView = (() => {
     curDpr = dpr;
     W = Math.round(vw); H = Math.round(vh);
     diag = Math.hypot(W, H);
+    const refScale = Math.min(1, 640 / Math.max(1, W));
+    refW = W * refScale; refDiag = diag * refScale;
     canvas.width = W * dpr; canvas.height = H * dpr;
     canvas.style.width = W + "px"; canvas.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -99,11 +106,14 @@ const BreetherWeatherView = (() => {
   // ---- Fabriques de particules (constantes Android) ----
   function buildClouds(type) {
     const w = W;
+    // Hauteur de référence des nuages : sur mobile = largeur (inchangé) ;
+    // sur desktop paysage, bornée à 1,35×H pour ne pas les pousser hors écran.
+    const yRef = Math.min(w, H * 1.35 || w);
     const day = isDay;
     let specs;
     if (type === "fog" || type === "haze") {
       const c = type === "fog" ? (day ? "#93B9FF" : "#2A5476") : (day ? "#FFDDA1" : "#4D3314");
-      const R = (x, y, r, sr, mf, dur) => ({ x: w * x, y: w * y, r: w * r, sr, mf, dur, color: c, alpha: 0.3 });
+      const R = (x, y, r, sr, mf, dur) => ({ x: w * x, y: yRef * y, r: refW * r, sr, mf, dur, color: c, alpha: 0.3 });
       specs = [
         R(1.0699, 1.19 * 0.2286 + 0.11, 0.4694 * 0.9, 1.10, rand(1.3, 1.8), 9000),
         R(0.4866, 0.4866 * 0.6064 + 0.085, 0.3946 * 0.9, 1.10, rand(1.3, 1.8), 10500),
@@ -117,7 +127,7 @@ const BreetherWeatherView = (() => {
       ];
     } else if (type === "cloudy" || type === "thunder") {
       const c = type === "thunder" ? (day ? "#AB90DB" : "#2C1C4D") : (day ? "#A0B3BF" : "#5F686C");
-      const R = (x, y, r, sr, mf, a, dur) => ({ x: w * x, y: w * y, r: w * r, sr, mf, dur, color: c, alpha: a });
+      const R = (x, y, r, sr, mf, a, dur) => ({ x: w * x, y: yRef * y, r: refW * r, sr, mf, dur, color: c, alpha: a });
       specs = [
         R(1.0699, 1.19 * 0.2286 + 0.11, 0.4694 * 0.9, 1.10, rand(1.3, 1.8), 0.3, 9000),
         R(0.4866, 0.4866 * 0.6064 + 0.085, 0.3946 * 0.9, 1.10, rand(1.3, 1.8), 0.3, 10500),
@@ -128,7 +138,7 @@ const BreetherWeatherView = (() => {
       ];
     } else { // partly (TYPE_CLOUD)
       const c = day ? "#CBF5FF" : "#97A8CA";
-      const R = (x, y, r, sr, mf, a, dur) => ({ x: w * x, y: w * y, r: w * r, sr, mf, dur, color: c, alpha: a });
+      const R = (x, y, r, sr, mf, a, dur) => ({ x: w * x, y: yRef * y, r: refW * r, sr, mf, dur, color: c, alpha: a });
       specs = [
         R(0.1529, 0.1529 * 0.5568 + 0.05, 0.2649, 1.20, rand(1.5, 1.8), 0.40, 7000),
         R(0.4793, 0.4793 * 0.2185 + 0.05, 0.2426, 1.20, rand(1.5, 1.8), 0.40, 8500),
@@ -152,13 +162,13 @@ const BreetherWeatherView = (() => {
       : (isDay ? ["#80C5FF", "#B9DEFF", "#FFFFFF"] : ["#28669B", "#6390B6", "#FFFFFF"]);
     const vel = type === "sleet" ? 3.0 : 5.0;
     parts = Array.from({ length: count }, (_, i) => {
-      const maxW = (type === "sleet" ? 0.006 : 0.003) * diag;
-      const minW = (type === "sleet" ? 0.004 : 0.002) * diag;
+      const maxW = (type === "sleet" ? 0.006 : 0.003) * refDiag;
+      const minW = (type === "sleet" ? 0.004 : 0.002) * refDiag;
       const wdt = rand(minW, maxW);
       return {
         x: rand(0, diag), y: rand(-diag, H),
         w: wdt, h: rand(wdt * 6, wdt * 10),
-        speed: diag / (1000 * rand(1.75, 2.75)) * vel * 1000,
+        speed: refDiag / (1000 * rand(1.75, 2.75)) * vel * 1000,
         color: cols[Math.floor(i * 3 / count)], scale: [0.6, 0.8, 1][Math.floor(i * 3 / count)],
       };
     });
@@ -231,9 +241,9 @@ const BreetherWeatherView = (() => {
 
   function drawSun(t) {
     // SunImplementor : 3 couches de carrés tournants (vitesses 90/(3000+1000i) °/ms)
-    const cx = W, cy = 0.5 * W;
+    const cx = W, cy = Math.min(0.5 * W, 0.55 * H);
     const alphas = [0.16, 0.08, 0.04];
-    const units = [0.5 * 0.47 * W, 1.7794 * 0.5 * 0.47 * W, 3.0594 * 0.5 * 0.47 * W];
+    const units = [0.5 * 0.47 * refW, 1.7794 * 0.5 * 0.47 * refW, 3.0594 * 0.5 * 0.47 * refW];
     ctx.save();
     ctx.translate(cx, cy);
     ctx.fillStyle = "#FFFFFF";
@@ -305,12 +315,12 @@ const BreetherWeatherView = (() => {
 
   function drawSnow(dt, t) {
     for (const p of parts) {
-      p.y += diag * 0.028 * p.speed * dt + Math.sin(t * 0.001 + p.phase) * 0.4;
+      p.y += refDiag * 0.028 * p.speed * dt + Math.sin(t * 0.001 + p.phase) * 0.4;
       p.x += Math.sin(t * 0.0008 + p.phase) * 0.6;
       if (p.y > H + 6) { p.y = -6; p.x = rand(0, W); }
       ctx.globalAlpha = 0.9;
       ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, (1.1 + p.scale * 2.4) * (diag / 900 + 0.4), 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, (1.1 + p.scale * 2.4) * (refDiag / 900 + 0.4), 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
@@ -319,7 +329,7 @@ const BreetherWeatherView = (() => {
     ctx.save();
     ctx.translate(W / 2, H / 2); ctx.rotate(-16 * Math.PI / 180); ctx.translate(-W / 2, -H / 2);
     for (const p of parts) {
-      p.x += diag * 0.22 * p.speed * dt;
+      p.x += refDiag * 0.22 * p.speed * dt;
       if (p.x > W + 50) { p.x = -50; p.y = rand(0, H); }
       ctx.globalAlpha = isDay ? 0.55 : 0.3;
       ctx.fillStyle = p.color;
@@ -331,7 +341,7 @@ const BreetherWeatherView = (() => {
 
   function drawHail(dt) {
     for (const p of parts) {
-      p.y += diag * 0.35 * p.speed * dt;
+      p.y += refDiag * 0.35 * p.speed * dt;
       if (p.y > H + 8) { p.y = -8; p.x = rand(0, W); }
       ctx.globalAlpha = 0.9;
       ctx.fillStyle = p.color;
@@ -351,7 +361,7 @@ const BreetherWeatherView = (() => {
         if (!p.active && t > p.next) { p.active = true; p.t = 0; p.x = rand(W * 0.15, W * 0.95); p.y = rand(0, H * 0.25); }
         if (p.active) {
           p.t += dt;
-          const len = diag * 0.16, vx = Math.sin(Math.PI / 3) * 0, vy = diag * 0.32 * dt;
+          const len = refDiag * 0.16, vx = Math.sin(Math.PI / 3) * 0, vy = refDiag * 0.32 * dt;
           p.y += vy; p.x -= vy * 0.577;
           ctx.save();
           ctx.translate(p.x, p.y); ctx.rotate(60 * Math.PI / 180);
@@ -559,22 +569,16 @@ const BreetherWeatherView = (() => {
     if (bgMode === "material") { drawSoftSky(now, dt); return; }
     drawBackground();
     if (bgMode === "none") return;
-    // Sur grand écran, les particules restent à une taille comparable au
-    // mobile (référence 950px) au lieu de grandir avec la fenêtre.
-    ctx.save();
-    const bgScale = Math.min(1, 640 / Math.max(1, W));
-    if (bgScale < 1) {
-      ctx.translate(W / 2, H / 2);
-      ctx.scale(bgScale, bgScale);
-      ctx.translate(-W / 2, -H / 2);
-    }
+    // Sur grand écran, seules les TAILLES des particules (refW/refDiag,
+    // plafonnées à 640px) restent comparables au mobile : leurs positions
+    // couvrent tout l'écran. Ne surtout pas appliquer de scale() global
+    // autour du centre — il confinait l'animation au milieu sur desktop.
     if (kind === "clear") isDay ? drawSun(now - startedAt) : drawMeteors(dt, now);
     else if (["partly", "cloudy", "fog", "haze", "thunder"].includes(kind)) drawClouds(now - startedAt);
     else if (["rain", "sleet", "thunderstorm"].includes(kind)) drawRain(dt, now);
     else if (kind === "snow") drawSnow(dt, now);
     else if (kind === "wind") drawWind(dt);
     else if (kind === "hail") drawHail(dt);
-    ctx.restore();
   }
 
   // Throttling : les nuages bougent de <1px/image (comme l'original Android
