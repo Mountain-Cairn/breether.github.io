@@ -12,13 +12,53 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Breether">
 <link rel="apple-touch-icon" href="assets/icons/pwa/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=75">
+<link rel="stylesheet" href="css/style.css?v=76">
 </head>
 <body>
 
 <canvas id="weatherCanvas" aria-hidden="true"></canvas>
 <div id="useweatherBg" aria-hidden="true" hidden></div>
 <div id="atmosceneBg" aria-hidden="true" hidden></div>
+
+<!-- Décoration de Noël (14-28 décembre, réglable dans les Paramètres) -->
+<div id="xmasGarland" aria-hidden="true">
+  <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+    <path d="M0 6 Q300 52 600 20 T1200 8" fill="none" stroke="#1E6B3A" stroke-width="3"/>
+    <circle class="xmas-bulb" cx="100" cy="26" r="6" fill="#E63946"/>
+    <circle class="xmas-bulb" cx="200" cy="38" r="6" fill="#FFC300" style="animation-delay:-0.4s"/>
+    <circle class="xmas-bulb" cx="300" cy="43" r="6" fill="#2A9D8F" style="animation-delay:-0.8s"/>
+    <circle class="xmas-bulb" cx="400" cy="38" r="6" fill="#E63946" style="animation-delay:-1.2s"/>
+    <circle class="xmas-bulb" cx="500" cy="30" r="6" fill="#FFC300" style="animation-delay:-0.2s"/>
+    <circle class="xmas-bulb" cx="600" cy="24" r="6" fill="#4EA8FF" style="animation-delay:-0.9s"/>
+    <circle class="xmas-bulb" cx="700" cy="28" r="6" fill="#E63946" style="animation-delay:-0.6s"/>
+    <circle class="xmas-bulb" cx="800" cy="36" r="6" fill="#FFC300" style="animation-delay:-1.4s"/>
+    <circle class="xmas-bulb" cx="900" cy="40" r="6" fill="#2A9D8F" style="animation-delay:-0.3s"/>
+    <circle class="xmas-bulb" cx="1000" cy="34" r="6" fill="#E63946" style="animation-delay:-1.0s"/>
+    <circle class="xmas-bulb" cx="1100" cy="22" r="6" fill="#FFC300" style="animation-delay:-0.7s"/>
+  </svg>
+</div>
+<div id="xmasTree" aria-hidden="true">
+  <svg viewBox="0 0 120 175">
+    <rect x="52" y="148" width="16" height="20" rx="3" fill="#7A4A21"/>
+    <path d="M60 18 L88 66 L32 66 Z" fill="#2E7D46"/>
+    <path d="M60 52 L96 108 L24 108 Z" fill="#256B3B"/>
+    <path d="M60 92 L104 150 L16 150 Z" fill="#1E5B32"/>
+    <path d="M36 62 Q60 78 84 62" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+    <path d="M28 102 Q60 122 92 102" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+    <circle class="xmas-bulb" cx="48" cy="58" r="4" fill="#E63946"/>
+    <circle class="xmas-bulb" cx="72" cy="54" r="4" fill="#FFC300" style="animation-delay:-0.5s"/>
+    <circle class="xmas-bulb" cx="40" cy="96" r="4" fill="#4EA8FF" style="animation-delay:-1s"/>
+    <circle class="xmas-bulb" cx="80" cy="98" r="4" fill="#E63946" style="animation-delay:-0.3s"/>
+    <circle class="xmas-bulb" cx="60" cy="118" r="4" fill="#FFC300" style="animation-delay:-0.8s"/>
+    <circle class="xmas-bulb" cx="34" cy="132" r="4" fill="#2A9D8F" style="animation-delay:-1.3s"/>
+    <circle class="xmas-bulb" cx="86" cy="134" r="4" fill="#E63946" style="animation-delay:-0.6s"/>
+    <g transform="rotate(14 60 14)">
+      <path d="M38 22 C42 6 58 0 74 6 C62 10 58 16 57 24 L66 22 L66 26 L38 26 Z" fill="#D93636"/>
+      <rect x="36" y="22" width="34" height="9" rx="4.5" fill="#FFFFFF"/>
+      <circle cx="76" cy="8" r="6" fill="#FFFFFF"/>
+    </g>
+  </svg>
+</div>
 
 <!-- ============================ ICÔNES SVG (Geometric — Breezy Weather) ============================ -->
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -88,7 +128,7 @@
 <!-- ============================ PAGE D'ACCUEIL (bienvenue) ============================ -->
 <section id="welcome" aria-label="Bienvenue sur Breether">
   <div class="welcome-inner">
-    <span class="logo-crop welcome-logo"><img src="assets/logo-cropped.png" alt="Logo Breether"></span>
+    <span class="logo-crop welcome-logo"><img src="assets/logo-cropped.png" alt="Logo Breether"><svg class="santa-hat" viewBox="0 0 64 48" aria-hidden="true"><path d="M8 40 C16 14 36 4 56 8 C44 14 40 20 38 28 L48 40 Z" fill="#D93636"/><rect x="5" y="37" width="48" height="11" rx="5.5" fill="#FFFFFF"/><circle cx="57" cy="10" r="6.5" fill="#FFFFFF"/></svg></span>
     <h1 class="welcome-title">Breether</h1>
     <p class="welcome-subtitle" data-i18n="brand_subtitle">Un fork web de Breezy Weather</p>
     <div class="welcome-search">
@@ -166,6 +206,14 @@
         <option value="useweather" data-i18n="bg_useweather">Useweather</option>
         <option value="atmoscene" data-i18n="bg_atmoscene">Atmoscene</option>
         <option value="none" data-i18n="bg_none">Aucun</option>
+      </select>
+    </div>
+    <div class="settings-row">
+      <span data-i18n="xmas_title">Décoration de Noël</span>
+      <select class="settings-select" id="xmasSelect" aria-label="Décoration de Noël">
+        <option value="auto" data-i18n="xmas_auto">Automatique (14-28 déc.)</option>
+        <option value="on" data-i18n="xmas_on">Activée</option>
+        <option value="off" data-i18n="xmas_off">Désactivée</option>
       </select>
     </div>
     <h3 class="settings-section" data-i18n="units_title">Unités</h3>
@@ -535,9 +583,9 @@
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/useweather-core.js?v=75"></script>
-<script src="js/weather-view.js?v=75"></script>
-<script src="js/radar.js?v=75"></script>
-<script src="js/app.js?v=75"></script>
+<script src="js/useweather-core.js?v=76"></script>
+<script src="js/weather-view.js?v=76"></script>
+<script src="js/radar.js?v=76"></script>
+<script src="js/app.js?v=76"></script>
 </body>
 </html>

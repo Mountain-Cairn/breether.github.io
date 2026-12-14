@@ -13,7 +13,7 @@ const app = (() => {
       card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
       tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
       tile_vis: "Visibilité", tile_aqi: "Qual. de l'air", tile_pollen: "Pollen", tile_pressure: "Pression",
-      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", bg_atmoscene: "Atmoscene", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager", install_app: "Installer l'application", install_btn: "Installer", arc_night: "Nuit", tiles_title: "Tuiles de l'accueil", tile_hide: "Masquer", tile_show: "Afficher", models_title: "Fourchette des modèles (ECMWF · GFS · ICON)", season_vs: "Saison : {d} vs normale 1991-2020",
+      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", bg_atmoscene: "Atmoscene", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager", install_app: "Installer l'application", install_btn: "Installer", arc_night: "Nuit", xmas_title: "Décoration de Noël", xmas_auto: "Automatique (14-28 déc.)", xmas_on: "Activée", xmas_off: "Désactivée", tiles_title: "Tuiles de l'accueil", tile_hide: "Masquer", tile_show: "Afficher", models_title: "Fourchette des modèles (ECMWF · GFS · ICON)", season_vs: "Saison : {d} vs normale 1991-2020",
       journee: "Journée", nuit: "Nuit", feels: "Ressenti", jour: "Jour",
       rafales: "Rafales :", quantite: "Quantité :", ecart: "Écart :",
       degree_day: "Degré-jour de chauffe", precip_prob_title: "Probabilité de précipitation",
@@ -43,7 +43,7 @@ const app = (() => {
       card_hourly: "Hourly forecast", card_daily: "Daily forecast", alert_title: "Weather alerts",
       tile_precip: "Precipitation", tile_humidity: "Humidity", tile_uv: "UV index", tile_wind: "Wind",
       tile_vis: "Visibility", tile_aqi: "Air quality", tile_pollen: "Pollen", tile_pressure: "Pressure",
-      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", bg_atmoscene: "Atmoscene", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share", install_app: "Install the app", install_btn: "Install", arc_night: "Night", tiles_title: "Home tiles", tile_hide: "Hide", tile_show: "Show", models_title: "Model spread (ECMWF · GFS · ICON)", season_vs: "Season: {d} vs 1991–2020 normal",
+      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", bg_atmoscene: "Atmoscene", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share", install_app: "Install the app", install_btn: "Install", arc_night: "Night", xmas_title: "Christmas decoration", xmas_auto: "Automatic (Dec 14-28)", xmas_on: "On", xmas_off: "Off", tiles_title: "Home tiles", tile_hide: "Hide", tile_show: "Show", models_title: "Model spread (ECMWF · GFS · ICON)", season_vs: "Season: {d} vs 1991–2020 normal",
       journee: "Daytime", nuit: "Night", feels: "Feels like", jour: "Day",
       rafales: "Gusts:", quantite: "Amount:", ecart: "Difference:",
       degree_day: "Heating degree-day", precip_prob_title: "Precipitation probability",
@@ -346,6 +346,14 @@ const app = (() => {
   function saveUnits() { try { localStorage.setItem(UNITS_KEY, JSON.stringify(units)); } catch (e) {} }
   let deferredInstallPrompt = null;
 
+  // --- Décoration de Noël : automatique du 14 au 28 décembre --------------
+  let xmasMode = "auto";
+  function applyXmas() {
+    const now = new Date();
+    const inWindow = (now.getMonth() === 11 && now.getDate() >= 14) || (now.getMonth() === 0 && now.getDate() <= 28);
+    document.body.classList.toggle("xmas", xmasMode === "on" || (xmasMode === "auto" && inWindow));
+  }
+
   // --- Tuiles personnalisables : ordre + visibilité persistés -------------
   const TILE_DEFS = [
     { key: "precip", labelKey: "tile_precip", measure: "precipitation" },
@@ -491,6 +499,11 @@ const app = (() => {
     lang = resolveLang();
     loadTilesLayout();
     try {
+      const xm = localStorage.getItem("breether-xmas") || "auto";
+      if (["auto", "on", "off"].includes(xm)) xmasMode = xm;
+    } catch (e) {}
+    applyXmas();
+    try {
       const u = JSON.parse(localStorage.getItem(UNITS_KEY) || "null");
       if (u && typeof u === "object") {
         if (["c", "f"].includes(u.temp)) units.temp = u.temp;
@@ -531,6 +544,8 @@ const app = (() => {
       b.classList.toggle("active", b.getAttribute("data-accent").toLowerCase() === cur.toLowerCase());
     });
     renderTilesSettings();
+    const xmasSel = $("#xmasSelect");
+    if (xmasSel) xmasSel.value = xmasMode;
   }
 
   function setupSettings() {
@@ -588,6 +603,11 @@ const app = (() => {
     bindUnit("unitPressure", "pressure");
     bindUnit("unitHour", "hour");
     $("#shareCardBtn")?.addEventListener("click", () => shareWeatherCard());
+    $("#xmasSelect")?.addEventListener("change", (e) => {
+      xmasMode = e.target.value;
+      try { localStorage.setItem("breether-xmas", xmasMode); } catch (err) {}
+      applyXmas();
+    });
     // Tuiles personnalisables : ordre (↑/↓) et visibilité, persistés.
     $("#tilesSettingsList")?.addEventListener("click", (e) => {
       const row = e.target.closest("[data-tile-row]");

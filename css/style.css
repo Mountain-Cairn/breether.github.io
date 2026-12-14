@@ -411,6 +411,23 @@ body.weather-dark-text .toolbar .nav-share, body.uw-dark-sky .toolbar .nav-share
 .tile-mini-btn { min-width: 40px; min-height: 40px; padding: 0 10px; border-radius: 10px; border: none; background: var(--bw-surface); color: var(--bw-onSurface); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .tile-mini-btn:disabled { opacity: 0.35; cursor: default; }
 .arc-readout { min-height: 20px; font-size: 12.5px; }
+/* Décoration de Noël (body.xmas, 14-28 décembre en mode auto) */
+#xmasGarland { display: none; position: fixed; top: 0; left: 0; right: 0; height: 54px; z-index: 70; pointer-events: none; }
+#xmasGarland svg { width: 100%; height: 100%; display: block; }
+body.xmas #xmasGarland { display: block; }
+#xmasTree { display: none; position: fixed; right: 4px; bottom: 0; width: 102px; z-index: 40; pointer-events: none; }
+#xmasTree svg { display: block; width: 100%; height: auto; }
+body.xmas #xmasTree { display: block; }
+@media (min-width: 1024px) { #xmasTree { width: 126px; } }
+.xmas-bulb { animation: xmasTwinkle 1.6s ease-in-out infinite; }
+@keyframes xmasTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.welcome-logo { position: relative; }
+.santa-hat { display: none; position: absolute; top: -20px; right: -12px; width: 58px; transform: rotate(16deg); z-index: 2; pointer-events: none; }
+body.xmas .santa-hat { display: block; }
+body.xmas .welcome-logo { overflow: visible; }
+body.detail-open #xmasGarland, body.detail-open #xmasTree,
+body.radar-open #xmasGarland, body.radar-open #xmasTree { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .xmas-bulb { animation: none; } }
 .locate-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--bw-outline); background: var(--bw-surfaceVariant); color: var(--bw-onSurface); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .locate-btn:active { transform: scale(0.98); }
 .locate-btn.is-error { color: var(--bw-error); border-color: var(--bw-error); }
