@@ -421,15 +421,16 @@ body.weather-dark-text .toolbar .nav-share, body.uw-dark-sky .toolbar .nav-share
 /* ==========================================================================
    MaterialWeatherView (canvas) — fond animé plein écran derrière l'UI
    ========================================================================== */
-#weatherCanvas, #useweatherBg {
+#weatherCanvas, #useweatherBg, #atmosceneBg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
 }
-#useweatherBg[hidden] { display: none; }
+#useweatherBg[hidden], #atmosceneBg[hidden] { display: none; }
+#atmosceneBg .wx-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 body { background: transparent; }
-body > *:not(#weatherCanvas):not(#useweatherBg):not(#view-radar):not(#welcome):not(.drawer):not(.settings-drawer):not(.overlay):not(.fab):not(.toolbar) { position: relative; z-index: 1; }
+body > *:not(#weatherCanvas):not(#useweatherBg):not(#atmosceneBg):not(#view-radar):not(#welcome):not(.drawer):not(.settings-drawer):not(.overlay):not(.fab):not(.toolbar) { position: relative; z-index: 1; }
 .toolbar, .fab { z-index: 50; }
 .drawer { z-index: 100; }
 .overlay { z-index: 99; }
@@ -772,7 +773,7 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
 /* Page détail : fond uni (aucune animation derrière, comme la capture) */
 body.detail-open { background: var(--bw-surface); }
 [data-theme="dark"] body.detail-open { background: #0E0F16; }
-body.detail-open #weatherCanvas, body.detail-open #useweatherBg { display: none; }
+body.detail-open #weatherCanvas, body.detail-open #useweatherBg, body.detail-open #atmosceneBg { display: none; }
 #view-detail { background: var(--bw-surface); min-height: 100vh; }
 [data-theme="dark"] #view-detail { background: #0E0F16; }
 .detail-instant { padding: 12px var(--margin-l) 2px var(--margin-l); }
@@ -855,7 +856,7 @@ body.detail-open #weatherCanvas, body.detail-open #useweatherBg { display: none;
   overflow: hidden;
 }
 [data-theme="dark"] #view-radar { background: #262626; }
-body.radar-open #weatherCanvas, body.radar-open #useweatherBg { display: none; }
+body.radar-open #weatherCanvas, body.radar-open #useweatherBg, body.radar-open #atmosceneBg { display: none; }
 .radar-close {
   position: absolute;
   top: 14px;
@@ -1283,7 +1284,7 @@ body:not(.welcome-active) #welcome { display: none; }
 .settings-content .settings-section { margin-top: 16px; }
 
 /* Overlays toujours fixes, quelle que soit la spécificité des règles génériques */
-#welcome, #view-radar, .drawer, .settings-drawer, .overlay, #weatherCanvas, #useweatherBg {
+#welcome, #view-radar, .drawer, .settings-drawer, .overlay, #weatherCanvas, #useweatherBg, #atmosceneBg {
   position: fixed !important;
 }
 

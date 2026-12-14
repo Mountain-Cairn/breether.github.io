@@ -12,12 +12,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Breether">
 <link rel="apple-touch-icon" href="assets/icons/pwa/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=74">
+<link rel="stylesheet" href="css/style.css?v=75">
 </head>
 <body>
 
 <canvas id="weatherCanvas" aria-hidden="true"></canvas>
 <div id="useweatherBg" aria-hidden="true" hidden></div>
+<div id="atmosceneBg" aria-hidden="true" hidden></div>
 
 <!-- ============================ ICÔNES SVG (Geometric — Breezy Weather) ============================ -->
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -163,6 +164,7 @@
         <option value="breezy" data-i18n="bg_breezy">Breezy (actuel)</option>
         <option value="material" data-i18n="bg_material">Material (Frosty)</option>
         <option value="useweather" data-i18n="bg_useweather">Useweather</option>
+        <option value="atmoscene" data-i18n="bg_atmoscene">Atmoscene</option>
         <option value="none" data-i18n="bg_none">Aucun</option>
       </select>
     </div>
@@ -533,9 +535,9 @@
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/useweather-core.js?v=74"></script>
-<script src="js/weather-view.js?v=74"></script>
-<script src="js/radar.js?v=74"></script>
-<script src="js/app.js?v=74"></script>
+<script src="js/useweather-core.js?v=75"></script>
+<script src="js/weather-view.js?v=75"></script>
+<script src="js/radar.js?v=75"></script>
+<script src="js/app.js?v=75"></script>
 </body>
 </html>

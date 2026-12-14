@@ -604,7 +604,69 @@ const BreetherWeatherView = (() => {
     } catch (e) { uwScene = null; uwAppliedKey = ""; }
   }
 
+  // --- Mode Atmoscene : scènes de l'API publique atmoscene (client vendorisé)
+  const atmoContainer = document.getElementById("atmosceneBg");
+  const ATMO_DAY = { clear: "clear-mild", partly: "partly-cloudy", cloudy: "overcast", fog: "fog", haze: "haze", rain: "rain", sleet: "drizzle", thunderstorm: "storm", thunder: "storm", snow: "moderate-snow", wind: "windy", hail: "heavy-rain" };
+  const ATMO_NIGHT = { clear: "clear-night", partly: "partly-cloudy-night", cloudy: "overcast-night", fog: "fog-night", haze: "haze-night", rain: "rain-night", sleet: "drizzle-night", thunderstorm: "storm-night", thunder: "storm-night", snow: "moderate-snow-night", wind: "windy-night", hail: "heavy-rain-night" };
+  let atmoClient = null, atmoAppliedKey = "", atmoMountSeq = 0;
+  function atmoPhase() {
+    const h = new Date().getHours();
+    if (isDay) {
+      if (h < 7) return "dawn";
+      if (h < 11) return "morning";
+      if (h < 15) return "noon";
+      if (h < 18) return "afternoon";
+      if (h < 20) return "sunset";
+      return "dusk";
+    }
+    if (h >= 19 && h < 21) return "evening";
+    if (h >= 21 && h < 23) return "moonrise";
+    if (h < 2) return "midnight";
+    if (h < 4) return "late-night";
+    if (h < 5) return "moonset";
+    return "pre-dawn-night";
+  }
+  function atmoMoonPhase() {
+    const synodic = 29.53058867;
+    let age = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % synodic;
+    if (age < 0) age += synodic;
+    const names = ["new", "waxing-crescent", "first-quarter", "waxing-gibbous", "full", "waning-gibbous", "last-quarter", "waning-crescent"];
+    return names[Math.round((age / synodic) * 8) % 8];
+  }
+  async function syncAtmoScene() {
+    if (!atmoContainer || !canvas) return;
+    const active = bgMode === "atmoscene";
+    atmoContainer.hidden = !active;
+    canvas.style.display = active ? "none" : "";
+    if (!active) { atmoAppliedKey = ""; return; }
+    const weather = (isDay ? ATMO_DAY : ATMO_NIGHT)[kind] || (isDay ? "overcast" : "overcast-night");
+    const phase = atmoPhase();
+    const moonPhase = isDay ? null : atmoMoonPhase();
+    const key = `${weather}|${phase}|${moonPhase}`;
+    if (atmoAppliedKey === key) return;
+    atmoAppliedKey = key;
+    const seq = ++atmoMountSeq;
+    try {
+      if (!atmoClient) {
+        const mod = await import("./atmoscene-client.mjs");
+        atmoClient = new mod.AtmosceneClient({});
+      }
+      if (seq !== atmoMountSeq || bgMode !== "atmoscene") return;
+      const scene = await atmoClient.resolve({ mode: isDay ? "day" : "night", phase, moonPhase, weather });
+      if (seq !== atmoMountSeq || bgMode !== "atmoscene") return;
+      await atmoClient.mount(atmoContainer, scene);
+    } catch (e) {
+      // API distante injoignable : repli sur le dégradé statique de notre canvas.
+      if (seq === atmoMountSeq && bgMode === "atmoscene") {
+        atmoContainer.hidden = true;
+        canvas.style.display = "";
+        try { drawBackground(); } catch (err) {}
+      }
+    }
+  }
+
   function drawScene(now, dt) {
+    if (bgMode === "atmoscene") { syncAtmoScene(); return; }
     if (bgMode === "useweather") { syncUwScene(); return; }
     if (bgMode === "material") { drawSoftSky(now, dt); return; }
     drawBackground();
@@ -677,6 +739,7 @@ const BreetherWeatherView = (() => {
     kind = nextKind;
     isDay = nextIsDay;
     if (bgMode === "useweather") syncUwScene();
+    if (bgMode === "atmoscene") syncAtmoScene();
     startedAt = performance.now();
     lastT = startedAt;
     document.body.classList.toggle("weather-dark-text", !isDay && kind !== "snow");
@@ -838,6 +901,7 @@ const BreetherWeatherView = (() => {
   function setPaused(p) {
     paused = !!p;
     syncUwScene();
+    syncAtmoScene();
     if (paused) {
       if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
     } else if (!reduced && raf === null) {
@@ -870,15 +934,24 @@ const BreetherWeatherView = (() => {
 
   function setBgMode(m) {
     const uwAvail = window.UseWeatherCore && typeof window.UseWeatherCore.createWeatherScene === "function";
-    bgMode = m === "material" || m === "none" || (m === "useweather" && uwAvail) ? m : "breezy";
+    bgMode = m === "material" || m === "none" || (m === "useweather" && uwAvail) || m === "atmoscene" ? m : "breezy";
+    if (bgMode === "atmoscene") {
+      syncUwScene();
+      if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+      syncAtmoScene();
+      if (document.body.classList.contains("welcome-active")) startWelcomeCycle();
+      return;
+    }
     if (bgMode === "useweather") {
       // La scène useweather a sa propre boucle : arrêter la nôtre.
       if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+      syncAtmoScene();
       syncUwScene();
       if (document.body.classList.contains("welcome-active")) startWelcomeCycle();
       return;
     }
     syncUwScene();
+    syncAtmoScene();
     if (bgMode === "none") {
       stopWelcomeCycle();
       if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
