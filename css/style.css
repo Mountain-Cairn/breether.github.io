@@ -431,9 +431,9 @@ body.xmas #xmasTree { display: block; }
 .xmas-bulb { animation: xmasTwinkle 1.6s ease-in-out infinite; }
 @keyframes xmasTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 .welcome-logo { position: relative; }
-.santa-hat { display: none; position: absolute; top: -34px; left: 50%; margin-left: -54px; width: 118px; transform: rotate(10deg); z-index: 2; pointer-events: none; }
+.santa-hat { display: none; position: absolute; top: -70px; left: 50%; margin-left: -56px; width: 118px; transform: rotate(10deg); z-index: 2; pointer-events: none; }
 .drawer-brand-img { position: relative; }
-.drawer-brand-img .drawer-hat { top: -15px; margin-left: -24px; width: 52px; }
+.drawer-brand-img .drawer-hat { top: -30px; margin-left: -24px; width: 52px; }
 body.xmas .santa-hat { display: block; }
 body.xmas .welcome-logo { overflow: visible; }
 body.detail-open #xmasGarland, body.detail-open #xmasTree,
@@ -647,6 +647,9 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
 .detail-chart {
   width: 100%;
   height: auto;
+  /* Ratio intrinsèque explicite : sans lui, certains navigateurs desktop
+     (Safari notamment) écrasent un SVG viewBox-only à hauteur nulle. */
+  aspect-ratio: 1000 / 400;
   display: block;
   background: var(--bw-surface);
   border-radius: var(--radius-xl);
