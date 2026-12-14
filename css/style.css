@@ -402,14 +402,15 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 /* ==========================================================================
    MaterialWeatherView (canvas) — fond animé plein écran derrière l'UI
    ========================================================================== */
-#weatherCanvas {
+#weatherCanvas, #useweatherBg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
 }
+#useweatherBg[hidden] { display: none; }
 body { background: transparent; }
-body > *:not(#weatherCanvas):not(#view-radar):not(#welcome):not(.drawer):not(.settings-drawer):not(.overlay):not(.fab):not(.toolbar) { position: relative; z-index: 1; }
+body > *:not(#weatherCanvas):not(#useweatherBg):not(#view-radar):not(#welcome):not(.drawer):not(.settings-drawer):not(.overlay):not(.fab):not(.toolbar) { position: relative; z-index: 1; }
 .toolbar, .fab { z-index: 50; }
 .drawer { z-index: 100; }
 .overlay { z-index: 99; }
@@ -425,6 +426,10 @@ body.weather-dark-text .toolbar .nav-close { color: #FFFFFF; }
 body.weather-dark-text .quick-info-item { background: rgba(255,255,255,0.18); }
 body.weather-dark-text .quick-info-label { color: rgba(255,255,255,0.75); }
 body.weather-dark-text .quick-info-value { color: #FFFFFF; }
+/* Ciel useweather sombre (pluie/nuit…) : textes des quick-info en blanc */
+body.uw-dark-sky .quick-info-item { background: rgba(255,255,255,0.18); }
+body.uw-dark-sky .quick-info-label { color: rgba(255,255,255,0.75); }
+body.uw-dark-sky .quick-info-value { color: #FFFFFF; }
 
 /* Icônes Geometric : taille explicite + couleur par condition */
 .wicon { display: inline-block; vertical-align: middle; flex: none; }
@@ -748,7 +753,7 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
 /* Page détail : fond uni (aucune animation derrière, comme la capture) */
 body.detail-open { background: var(--bw-surface); }
 [data-theme="dark"] body.detail-open { background: #0E0F16; }
-body.detail-open #weatherCanvas { display: none; }
+body.detail-open #weatherCanvas, body.detail-open #useweatherBg { display: none; }
 #view-detail { background: var(--bw-surface); min-height: 100vh; }
 [data-theme="dark"] #view-detail { background: #0E0F16; }
 .detail-instant { padding: 12px var(--margin-l) 2px var(--margin-l); }
@@ -831,7 +836,7 @@ body.detail-open #weatherCanvas { display: none; }
   overflow: hidden;
 }
 [data-theme="dark"] #view-radar { background: #262626; }
-body.radar-open #weatherCanvas { display: none; }
+body.radar-open #weatherCanvas, body.radar-open #useweatherBg { display: none; }
 .radar-close {
   position: absolute;
   top: 14px;
@@ -1256,7 +1261,7 @@ body:not(.welcome-active) #welcome { display: none; }
 .settings-content .settings-section { margin-top: 16px; }
 
 /* Overlays toujours fixes, quelle que soit la spécificité des règles génériques */
-#welcome, #view-radar, .drawer, .settings-drawer, .overlay, #weatherCanvas {
+#welcome, #view-radar, .drawer, .settings-drawer, .overlay, #weatherCanvas, #useweatherBg {
   position: fixed !important;
 }
 
@@ -1270,6 +1275,13 @@ body:not(.weather-dark-text) .toolbar {
   background: color-mix(in srgb, var(--bw-surface) 80%, transparent);
   backdrop-filter: blur(8px);
 }
+/* ...sauf sur ciel useweather sombre : textes blancs, barre transparente.
+   Doit suivre (!important) la règle body:not(.weather-dark-text) ci-dessus. */
+body.uw-dark-sky .hero-content,
+body.uw-dark-sky .toolbar .title,
+body.uw-dark-sky .toolbar .nav-list,
+body.uw-dark-sky .toolbar .nav-close { color: #FFFFFF !important; }
+body.uw-dark-sky .toolbar { background: transparent; backdrop-filter: none; }
 
 /* Tendances : glisser-déplacer au pointeur (desktop) */
 .trend-scroll { cursor: grab; }

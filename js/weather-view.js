@@ -565,7 +565,47 @@ const BreetherWeatherView = (() => {
     }
   }
 
+  // --- Mode useweather : scène du bundle @useweather/core (js/useweather-core.js)
+  const uwContainer = document.getElementById("useweatherBg");
+  const UW_CONDITIONS = { clear: "clear", partly: "partly-cloudy", cloudy: "cloudy", fog: "fog", haze: "fog", rain: "rain", sleet: "sleet", thunderstorm: "thunderstorm", thunder: "thunderstorm", snow: "snow", wind: "wind", hail: "hail" };
+  let uwScene = null, uwAppliedKey = "";
+  function syncUwScene() {
+    if (!uwContainer || !canvas) return;
+    const active = bgMode === "useweather";
+    uwContainer.hidden = !active;
+    canvas.style.display = active ? "none" : "";
+    if (!active) {
+      if (uwScene) { try { uwScene.pause(); } catch (e) {} }
+      uwAppliedKey = "";
+      document.body.classList.remove("uw-dark-sky");
+      return;
+    }
+    const UW = window.UseWeatherCore;
+    if (!UW || typeof UW.createWeatherScene !== "function") return;
+    // 30 fps + pixelRatio plafonné : certains navigateurs/GPU lents peinent
+    // à 60 fps plein écran ; le contrôleur de qualité interne dégrade encore
+    // la densité de particules si la machine ne suit pas.
+    const opts = { condition: UW_CONDITIONS[kind] || "cloudy", timeOfDay: isDay ? "day" : "night", intensity: 0.75, maxFps: 30, maxPixelRatio: 1.5 };
+    const key = JSON.stringify(opts) + "|" + (paused ? "p" : "r");
+    if (uwScene && uwAppliedKey === key) return;
+    try {
+      const pal = UW.getSkyPalette ? UW.getSkyPalette(opts.condition, opts.timeOfDay) : null;
+      if (pal && pal.top) {
+        const n = parseInt(pal.top.slice(1), 16);
+        const lum = (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255;
+        document.body.classList.toggle("uw-dark-sky", lum < 0.5);
+      }
+    } catch (e) {}
+    try {
+      if (!uwScene) uwScene = UW.createWeatherScene(uwContainer, opts);
+      else uwScene.update(opts);
+      if (paused) uwScene.pause(); else uwScene.resume();
+      uwAppliedKey = key;
+    } catch (e) { uwScene = null; uwAppliedKey = ""; }
+  }
+
   function drawScene(now, dt) {
+    if (bgMode === "useweather") { syncUwScene(); return; }
     if (bgMode === "material") { drawSoftSky(now, dt); return; }
     drawBackground();
     if (bgMode === "none") return;
@@ -636,6 +676,7 @@ const BreetherWeatherView = (() => {
     }
     kind = nextKind;
     isDay = nextIsDay;
+    if (bgMode === "useweather") syncUwScene();
     startedAt = performance.now();
     lastT = startedAt;
     document.body.classList.toggle("weather-dark-text", !isDay && kind !== "snow");
@@ -796,6 +837,7 @@ const BreetherWeatherView = (() => {
 
   function setPaused(p) {
     paused = !!p;
+    syncUwScene();
     if (paused) {
       if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
     } else if (!reduced && raf === null) {
@@ -827,7 +869,16 @@ const BreetherWeatherView = (() => {
   }
 
   function setBgMode(m) {
-    bgMode = m === "material" || m === "none" ? m : "breezy";
+    const uwAvail = window.UseWeatherCore && typeof window.UseWeatherCore.createWeatherScene === "function";
+    bgMode = m === "material" || m === "none" || (m === "useweather" && uwAvail) ? m : "breezy";
+    if (bgMode === "useweather") {
+      // La scène useweather a sa propre boucle : arrêter la nôtre.
+      if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+      syncUwScene();
+      if (document.body.classList.contains("welcome-active")) startWelcomeCycle();
+      return;
+    }
+    syncUwScene();
     if (bgMode === "none") {
       stopWelcomeCycle();
       if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
