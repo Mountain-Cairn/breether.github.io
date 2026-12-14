@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Breether">
 <link rel="apple-touch-icon" href="assets/icons/pwa/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=79">
+<link rel="stylesheet" href="css/style.css?v=80">
 </head>
 <body>
 
@@ -22,9 +22,6 @@
 
 <!-- Décoration de Noël (14-28 décembre, réglable dans les Paramètres) -->
 <div id="xmasGarland" aria-hidden="true">
-  <svg class="garland-wire" viewBox="0 0 1200 60" preserveAspectRatio="none">
-    <path d="M0 6 Q300 52 600 20 T1200 8" fill="none" stroke="#1E6B3A" stroke-width="3"/>
-  </svg>
   <span class="gbulb" style="left:5%;top:20%;--c:#E63946"></span>
   <span class="gbulb" style="left:13%;top:38%;--c:#FFC300;animation-delay:-0.4s"></span>
   <span class="gbulb" style="left:21%;top:50%;--c:#2A9D8F;animation-delay:-0.8s"></span>
@@ -157,7 +154,7 @@
 <aside class="drawer" id="drawer" role="navigation" aria-label="Villes">
   <div class="drawer-header">
     <div class="drawer-brand">
-      <span class="logo-crop drawer-brand-img"><img src="assets/logo-cropped.png" alt="Logo Breether"></span>
+      <span class="logo-crop drawer-brand-img"><img src="assets/logo-cropped.png" alt="Logo Breether"><svg class="santa-hat drawer-hat" viewBox="0 0 64 48" aria-hidden="true"><path d="M8 40 C16 14 36 4 56 8 C44 14 40 20 38 28 L48 40 Z" fill="#D93636"/><rect x="5" y="37" width="48" height="11" rx="5.5" fill="#FFFFFF"/><circle cx="57" cy="10" r="6.5" fill="#FFFFFF"/></svg></span>
       <div>
         <div class="drawer-brand-name">Breether</div>
         <div class="drawer-brand-subtitle" data-i18n="brand_subtitle">Un fork web de Breezy Weather</div>
@@ -600,9 +597,8 @@
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/useweather-core.js?v=79"></script>
-<script src="js/weather-view.js?v=79"></script>
-<script src="js/radar.js?v=79"></script>
-<script src="js/app.js?v=79"></script>
+<script src="js/weather-view.js?v=80"></script>
+<script src="js/radar.js?v=80"></script>
+<script src="js/app.js?v=80"></script>
 </body>
 </html>

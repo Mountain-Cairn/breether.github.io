@@ -2414,13 +2414,22 @@ const app = (() => {
   }
 
   // Horloge locale de la ville affichée (tuile Clock, doc HOMEPAGE.md)
+  let clockFmtCache = { key: "", fmt: null };
   function updateClock() {
     const el = $("#tileClock");
     if (!el) return;
     const tz = state.data?.timezone || undefined;
     try {
-      const fmt = new Intl.DateTimeFormat(loc(), { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: units.hour === "12" ? "h12" : "h23" });
-      el.textContent = fmt.format(new Date());
+      // Formateur mis en cache (recréé seulement si fuseau/langue/cycle change) :
+      // new Intl.DateTimeFormat chaque seconde coûte cher sur mobile.
+      const cacheKey = `${tz || ""}|${loc()}|${units.hour}`;
+      if (clockFmtCache.key !== cacheKey) {
+        clockFmtCache = {
+          key: cacheKey,
+          fmt: new Intl.DateTimeFormat(loc(), { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: units.hour === "12" ? "h12" : "h23" }),
+        };
+      }
+      el.textContent = clockFmtCache.fmt.format(new Date());
     } catch (e) {
       const d = new Date();
       el.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":");

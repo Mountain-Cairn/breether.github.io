@@ -59,7 +59,7 @@ const BreetherWeatherView = (() => {
   let refW = 0, refDiag = 0;
   let kind = "cloudy", isDay = true;
   let parts = [], startedAt = performance.now(), raf = null, flash = null;
-  let bgCacheKey = "", bgGradient = null;
+  let bgCacheKey = "", bgBitmap = null;
   let bgMode = "breezy";
   let curDpr = 1;
   let fadeFrom = null, fadeStart = 0, hasDrawn = false;
@@ -69,7 +69,9 @@ const BreetherWeatherView = (() => {
     const vv = window.visualViewport;
     const vw = vv ? vv.width : window.innerWidth;
     const vh = vv ? vv.height : window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, vw > 1024 ? 1 : 1.25);
+    // DPR=1 partout : le fond animé est fait de dégradés/particules souples,
+    // le gain de netteté du 1,25 mobile ne justifie pas ~56 % de pixels en plus.
+    const dpr = 1;
     curDpr = dpr;
     W = Math.round(vw); H = Math.round(vh);
     diag = Math.hypot(W, H);
@@ -225,18 +227,28 @@ const BreetherWeatherView = (() => {
   function drawBackground() {
     const [c1, c2, c3] = bgColors();
     const key = [kind, isDay, W, H, c1, c2, c3].join("|");
-    if (key !== bgCacheKey || !bgGradient) {
+    if (key !== bgCacheKey || !bgBitmap) {
       const rootStyle = document.documentElement.style;
       rootStyle.setProperty("--sky-top", c1);
       rootStyle.setProperty("--sky-mid", c2);
       rootStyle.setProperty("--sky-bot", c3);
-      const g = ctx.createLinearGradient(0, 0, 0, H);
+      // Dégradé rendu UNE fois dans un bitmap hors écran : drawImage d'un
+      // bitmap plein écran coûte bien moins cher qu'un fillRect en dégradé
+      // à chaque frame sur les GPU/navigateurs lents.
+      bgBitmap = document.createElement("canvas");
+      bgBitmap.width = Math.max(1, W * curDpr);
+      bgBitmap.height = Math.max(1, H * curDpr);
+      const bctx = bgBitmap.getContext("2d");
+      const g = bctx.createLinearGradient(0, 0, 0, bgBitmap.height);
       g.addColorStop(0, c1); g.addColorStop(0.5, c2); g.addColorStop(1, c3);
-      bgGradient = g;
+      bctx.fillStyle = g;
+      bctx.fillRect(0, 0, bgBitmap.width, bgBitmap.height);
       bgCacheKey = key;
     }
-    ctx.fillStyle = bgGradient;
-    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(bgBitmap, 0, 0);
+    ctx.restore();
   }
 
   function drawSun(t) {
@@ -569,6 +581,21 @@ const BreetherWeatherView = (() => {
   const uwContainer = document.getElementById("useweatherBg");
   const UW_CONDITIONS = { clear: "clear", partly: "partly-cloudy", cloudy: "cloudy", fog: "fog", haze: "fog", rain: "rain", sleet: "sleet", thunderstorm: "thunderstorm", thunder: "thunderstorm", snow: "snow", wind: "wind", hail: "hail" };
   let uwScene = null, uwAppliedKey = "";
+  // Bundle chargé paresseusement, uniquement si l'utilisateur choisit ce mode :
+  // 24 Ko de JS qu'il est inutile de parser au démarrage pour les autres modes.
+  let uwLoadPromise = null;
+  function loadUwBundle() {
+    if (window.UseWeatherCore && typeof window.UseWeatherCore.createWeatherScene === "function") return Promise.resolve(true);
+    if (uwLoadPromise) return uwLoadPromise;
+    uwLoadPromise = new Promise((resolve) => {
+      const sc = document.createElement("script");
+      sc.src = "js/useweather-core.js";
+      sc.onload = () => resolve(true);
+      sc.onerror = () => resolve(false);
+      document.head.appendChild(sc);
+    }).then((ok) => { if (!ok) uwLoadPromise = null; return ok; });
+    return uwLoadPromise;
+  }
   function syncUwScene() {
     if (!uwContainer || !canvas) return;
     const active = bgMode === "useweather";
@@ -581,7 +608,10 @@ const BreetherWeatherView = (() => {
       return;
     }
     const UW = window.UseWeatherCore;
-    if (!UW || typeof UW.createWeatherScene !== "function") return;
+    if (!UW || typeof UW.createWeatherScene !== "function") {
+      loadUwBundle().then((ok) => { if (ok && bgMode === "useweather") syncUwScene(); });
+      return;
+    }
     // 30 fps + pixelRatio plafonné : certains navigateurs/GPU lents peinent
     // à 60 fps plein écran ; le contrôleur de qualité interne dégrade encore
     // la densité de particules si la machine ne suit pas.
@@ -933,8 +963,7 @@ const BreetherWeatherView = (() => {
   }
 
   function setBgMode(m) {
-    const uwAvail = window.UseWeatherCore && typeof window.UseWeatherCore.createWeatherScene === "function";
-    bgMode = m === "material" || m === "none" || (m === "useweather" && uwAvail) || m === "atmoscene" ? m : "breezy";
+    bgMode = m === "material" || m === "none" || m === "useweather" || m === "atmoscene" ? m : "breezy";
     if (bgMode === "atmoscene") {
       syncUwScene();
       if (raf !== null) { cancelAnimationFrame(raf); raf = null; }

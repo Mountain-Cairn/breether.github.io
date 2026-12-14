@@ -7,7 +7,7 @@
  *  - tuiles cartographiques : cache-first avec plafond d'entrées.
  * Incrémenter VERSION à chaque changement de stratégie ou de shell critique.
  */
-const VERSION = "breether-v2";
+const VERSION = "breether-v3";
 const STATIC_CACHE = VERSION + "-static";
 const DATA_CACHE = VERSION + "-data";
 const TILE_CACHE = VERSION + "-tiles";
@@ -36,6 +36,7 @@ const SHELL = [
   "assets/icons/weather_thunder.png",
   "assets/icons/weather_thunderstorm.png",
   "assets/icons/weather_wind.png",
+  "js/useweather-core.js",
   "js/atmoscene-client.mjs",
 ];
 

@@ -421,9 +421,7 @@ body.weather-dark-text .toolbar .nav-share, body.uw-dark-sky .toolbar .nav-share
 .seg-cards button.active { background: var(--bw-primary); color: var(--bw-onPrimary); }
 .arc-readout { min-height: 20px; font-size: 12.5px; }
 /* Décoration de Noël (body.xmas, 14-28 décembre en mode auto) */
-#xmasGarland { display: none; position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 70; pointer-events: none; }
-#xmasGarland svg { width: 100%; height: 100%; display: block; }
-.garland-wire { position: absolute; inset: 0; }
+#xmasGarland { display: none; position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 45; pointer-events: none; }
 .gbulb { position: absolute; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: var(--c, #E63946); box-shadow: 0 0 10px 2px var(--c, #E63946); animation: xmasTwinkle 1.6s ease-in-out infinite; }
 body.xmas #xmasGarland { display: block; }
 #xmasTree { display: none; position: fixed; right: 4px; bottom: 0; width: 102px; z-index: 40; pointer-events: none; }
@@ -433,7 +431,9 @@ body.xmas #xmasTree { display: block; }
 .xmas-bulb { animation: xmasTwinkle 1.6s ease-in-out infinite; }
 @keyframes xmasTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 .welcome-logo { position: relative; }
-.santa-hat { display: none; position: absolute; top: -32px; left: 50%; margin-left: -26px; width: 88px; transform: rotate(13deg); z-index: 2; pointer-events: none; }
+.santa-hat { display: none; position: absolute; top: -34px; left: 50%; margin-left: -54px; width: 118px; transform: rotate(10deg); z-index: 2; pointer-events: none; }
+.drawer-brand-img { position: relative; }
+.drawer-brand-img .drawer-hat { top: -15px; margin-left: -24px; width: 52px; }
 body.xmas .santa-hat { display: block; }
 body.xmas .welcome-logo { overflow: visible; }
 body.detail-open #xmasGarland, body.detail-open #xmasTree,
