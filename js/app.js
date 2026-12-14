@@ -13,7 +13,7 @@ const app = (() => {
       card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
       tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
       tile_vis: "Visibilité", tile_aqi: "Qual. de l'air", tile_pollen: "Pollen", tile_pressure: "Pression",
-      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager", install_app: "Installer l'application", install_btn: "Installer", models_title: "Fourchette des modèles (ECMWF · GFS · ICON)", season_vs: "Saison : {d} vs normale 1991-2020",
+      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager", install_app: "Installer l'application", install_btn: "Installer", arc_night: "Nuit", models_title: "Fourchette des modèles (ECMWF · GFS · ICON)", season_vs: "Saison : {d} vs normale 1991-2020",
       journee: "Journée", nuit: "Nuit", feels: "Ressenti", jour: "Jour",
       rafales: "Rafales :", quantite: "Quantité :", ecart: "Écart :",
       degree_day: "Degré-jour de chauffe", precip_prob_title: "Probabilité de précipitation",
@@ -43,7 +43,7 @@ const app = (() => {
       card_hourly: "Hourly forecast", card_daily: "Daily forecast", alert_title: "Weather alerts",
       tile_precip: "Precipitation", tile_humidity: "Humidity", tile_uv: "UV index", tile_wind: "Wind",
       tile_vis: "Visibility", tile_aqi: "Air quality", tile_pollen: "Pollen", tile_pressure: "Pressure",
-      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share", install_app: "Install the app", install_btn: "Install", models_title: "Model spread (ECMWF · GFS · ICON)", season_vs: "Season: {d} vs 1991–2020 normal",
+      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share", install_app: "Install the app", install_btn: "Install", arc_night: "Night", models_title: "Model spread (ECMWF · GFS · ICON)", season_vs: "Season: {d} vs 1991–2020 normal",
       journee: "Daytime", nuit: "Night", feels: "Feels like", jour: "Day",
       rafales: "Gusts:", quantite: "Amount:", ecart: "Difference:",
       degree_day: "Heating degree-day", precip_prob_title: "Precipitation probability",
@@ -925,29 +925,24 @@ const app = (() => {
       pArc.setAttribute("stroke-dasharray", `${Math.round(CIRC * frac)} ${CIRC}`);
     }
 
-    // Soleil : position du soleil sur son arc selon l'heure locale de la ville
+    // Soleil : position sur l'arc selon l'heure LOCALE DE LA VILLE (pas l'appareil)
     setText("tileSunrise", data.sunrise);
     setText("tileSunset", data.sunset);
-    const toMin = (s) => { const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i.exec(s || ""); if (!m) return null; let hh = +m[1]; if (m[3]) { const pm = m[3].toUpperCase() === "PM"; if (pm && hh < 12) hh += 12; if (!pm && hh === 12) hh = 0; } return hh * 60 + (+m[2]); };
-    const sr = toMin(data.sunrise), ss = toMin(data.sunset);
-    const nowDate = new Date();
-    const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
-    const sunDot = document.getElementById("sunDot");
-    if (sunDot && sr != null && ss != null && ss > sr) {
-      const p = Math.max(0, Math.min(1, (nowMin - sr) / (ss - sr)));
-      const ang = Math.PI * (1 - p);
-      sunDot.setAttribute("cx", (50 + 44 * Math.cos(ang)).toFixed(1));
-      sunDot.setAttribute("cy", (58 - 44 * Math.sin(ang)).toFixed(1));
+    const sr = parseHMToMin(data.sunrise), ss = parseHMToMin(data.sunset);
+    const nowCityMin = cityMinutesNow(data.timezone);
+    if (sr != null && ss != null && ss > sr) {
+      const p = Math.max(0, Math.min(1, (nowCityMin - sr) / (ss - sr)));
+      setArcDot(document.getElementById("sunDot"), p);
+      const isNight = nowCityMin < sr || nowCityMin > ss;
+      setText("sunArcInfo", isNight
+        ? `${fmtMinutesHM(nowCityMin)} · ${t("arc_night")}`
+        : `${fmtMinutesHM(nowCityMin)} · ≈${Math.round(sunElevationApprox(cityByKey(state.cityKey)?.lat, new Date(), p))}°`);
     }
-    // Lune : phase + marqueur sur l'arc
-    setText("tileMoonText", data.moon);
-    const moonDot = document.getElementById("moonDot");
-    if (moonDot) {
-      const mp = ((nowDate.getDate() % 30) / 30);
-      const ang = Math.PI * (1 - mp);
-      moonDot.setAttribute("cx", (50 + 44 * Math.cos(ang)).toFixed(1));
-      moonDot.setAttribute("cy", (58 - 44 * Math.sin(ang)).toFixed(1));
-    }
+    // Lune : vraie phase astronomique (âge depuis une nouvelle lune de référence)
+    const moonInfo = moonPhaseInfo(new Date());
+    setText("tileMoonText", moonInfo.name);
+    setArcDot(document.getElementById("moonDot"), moonInfo.frac);
+    setText("moonArcInfo", `${Math.round(moonInfo.illum * 100)} % · ${fmtFr1(moonInfo.age)} j`);
   }
 
 
@@ -2101,6 +2096,103 @@ const app = (() => {
     el.hidden = false;
   }
 
+  // --- Arcs Soleil/Lune interactifs ---------------------------------------
+  function parseHMToMin(s) {
+    const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i.exec(s || "");
+    if (!m) return null;
+    let hh = +m[1];
+    if (m[3]) { const pm = m[3].toUpperCase() === "PM"; if (pm && hh < 12) hh += 12; if (!pm && hh === 12) hh = 0; }
+    return hh * 60 + (+m[2]);
+  }
+  function fmtMinutesHM(min) {
+    const hh = Math.floor(min / 60) % 24;
+    const mm = Math.floor(min % 60);
+    return fmtTimeHM(`${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`);
+  }
+  function cityMinutesNow(tz) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz || undefined, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+      const get = (type) => Number(parts.find((p) => p.type === type)?.value);
+      return (get("hour") % 24) * 60 + get("minute");
+    } catch (e) {
+      const n = new Date();
+      return n.getHours() * 60 + n.getMinutes();
+    }
+  }
+  function sunElevationApprox(lat, date, p) {
+    const start = new Date(date.getFullYear(), 0, 0);
+    const doy = Math.floor((date - start) / 86400000);
+    const decl = -23.44 * Math.cos((2 * Math.PI * (doy + 10)) / 365);
+    const maxEl = 90 - Math.abs((isFinite(lat) ? lat : 48) - decl);
+    return Math.max(0, Math.sin(Math.PI * Math.max(0, Math.min(1, p))) * maxEl);
+  }
+  const MOON_NAMES_FR = ["Nouvelle lune", "Premier croissant", "Premier quartier", "Gibbeuse croissante", "Pleine lune", "Gibbeuse décroissante", "Dernier quartier", "Dernier croissant"];
+  const MOON_NAMES_EN = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"];
+  function moonNameForFraction(frac) {
+    const names = String(lang || "").startsWith("en") ? MOON_NAMES_EN : MOON_NAMES_FR;
+    return names[Math.round(frac * 8) % 8];
+  }
+  function moonPhaseInfo(date) {
+    const synodic = 29.53058867;
+    const epoch = Date.UTC(2000, 0, 6, 18, 14);
+    let age = ((date.getTime() - epoch) / 86400000) % synodic;
+    if (age < 0) age += synodic;
+    const frac = age / synodic;
+    return { age, frac, illum: (1 - Math.cos(2 * Math.PI * frac)) / 2, name: moonNameForFraction(frac) };
+  }
+  let sunScrubbing = false, moonScrubbing = false;
+  function setArcDot(dot, p) {
+    if (!dot) return;
+    const ang = Math.PI * (1 - Math.max(0, Math.min(1, p)));
+    dot.setAttribute("cx", (50 + 44 * Math.cos(ang)).toFixed(1));
+    dot.setAttribute("cy", (58 - 44 * Math.sin(ang)).toFixed(1));
+  }
+  function arcFractionFromEvent(svg, e) {
+    const r = svg.getBoundingClientRect();
+    if (!r.width) return null;
+    const fracX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    const cx = 6 + 88 * fracX;
+    const cosv = Math.max(-1, Math.min(1, (cx - 50) / 44));
+    return 1 - Math.acos(cosv) / Math.PI;
+  }
+  function setupArcInteractions() {
+    const sunSvg = $("#sunArcSvg");
+    if (sunSvg) {
+      const scrub = (e) => {
+        const data = state.data;
+        if (!data) return;
+        const sr = parseHMToMin(data.sunrise), ss = parseHMToMin(data.sunset);
+        if (sr == null || ss == null || ss <= sr) return;
+        const p = arcFractionFromEvent(sunSvg, e);
+        if (p == null) return;
+        sunScrubbing = true;
+        setArcDot($("#sunDot"), p);
+        const el = $("#sunArcInfo");
+        if (el) el.textContent = `${fmtMinutesHM(sr + p * (ss - sr))} · ≈${Math.round(sunElevationApprox(cityByKey(state.cityKey)?.lat, new Date(), p))}°`;
+      };
+      sunSvg.addEventListener("pointerdown", (e) => { try { sunSvg.setPointerCapture(e.pointerId); } catch (err) {} scrub(e); });
+      sunSvg.addEventListener("pointermove", (e) => { if (sunScrubbing) scrub(e); });
+      sunSvg.addEventListener("pointerup", () => { sunScrubbing = false; });
+      sunSvg.addEventListener("pointercancel", () => { sunScrubbing = false; });
+    }
+    const moonSvg = $("#moonArcSvg");
+    if (moonSvg) {
+      const scrub = (e) => {
+        const p = arcFractionFromEvent(moonSvg, e);
+        if (p == null) return;
+        moonScrubbing = true;
+        setArcDot($("#moonDot"), p);
+        const illum = (1 - Math.cos(2 * Math.PI * p)) / 2;
+        const el = $("#moonArcInfo");
+        if (el) el.textContent = `${moonNameForFraction(p)} · ${Math.round(illum * 100)} % · ${fmtFr1(p * 29.53058867)} j`;
+      };
+      moonSvg.addEventListener("pointerdown", (e) => { try { moonSvg.setPointerCapture(e.pointerId); } catch (err) {} scrub(e); });
+      moonSvg.addEventListener("pointermove", (e) => { if (moonScrubbing) scrub(e); });
+      moonSvg.addEventListener("pointerup", () => { moonScrubbing = false; });
+      moonSvg.addEventListener("pointercancel", () => { moonScrubbing = false; });
+    }
+  }
+
   // Horloge locale de la ville affichée (tuile Clock, doc HOMEPAGE.md)
   function updateClock() {
     const el = $("#tileClock");
@@ -2647,6 +2739,7 @@ const app = (() => {
     setupToolbarScroll();
     setupTrendDrag();
     setupTrendHover();
+    setupArcInteractions();
     setupDetailSwipe();
 
     // Toutes les tuiles sont tapables -> page détail de la mesure (doc Breezy)
