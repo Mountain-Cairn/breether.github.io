@@ -299,7 +299,16 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
   box-shadow: 0 2px 8px var(--bw-shadow);
 }
 .tile-dark { background: #14151C; color: #FFFFFF; border: none; }
+/* Tuile webcam (à côté de l'horloge) : image plein cadre + voile bas */
+.tile-webcam { padding: 0; background: #14151C; color: #FFFFFF; }
+/* Spécificité par id obligatoire : .tile > *:not(...) impose position:relative */
+#tileWebcam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#tileWebcam .webcam-overlay { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 28px 12px 12px; text-align: left; background: linear-gradient(to top, rgba(0,0,0,0.72), transparent); }
+.webcam-title { font-weight: 700; font-size: 14px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tileWebcam .webcam-overlay .tile-sub { opacity: 0.92; }
+#tileWebcam .webcam-link { position: absolute; inset: 0; z-index: 3; }
 .tile-circle { border-radius: 50%; }
+.tile-webcam.is-error img { display: none; }
 .tile-gold { background: linear-gradient(160deg, #C9A227, #8A6D1F); color: #FFFFFF; border: none; }
 .tile-blob { background: transparent; border: none; box-shadow: none; color: #FFFFFF; }
 .blob-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }

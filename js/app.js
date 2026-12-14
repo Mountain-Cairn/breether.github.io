@@ -13,7 +13,7 @@ const app = (() => {
       card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
       tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
       tile_vis: "Visibilité", tile_aqi: "Qual. de l'air", tile_pollen: "Pollen", tile_pressure: "Pression",
-      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun",
+      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun",
       journee: "Journée", nuit: "Nuit", feels: "Ressenti", jour: "Jour",
       rafales: "Rafales :", quantite: "Quantité :", ecart: "Écart :",
       degree_day: "Degré-jour de chauffe", precip_prob_title: "Probabilité de précipitation",
@@ -43,7 +43,7 @@ const app = (() => {
       card_hourly: "Hourly forecast", card_daily: "Daily forecast", alert_title: "Weather alerts",
       tile_precip: "Precipitation", tile_humidity: "Humidity", tile_uv: "UV index", tile_wind: "Wind",
       tile_vis: "Visibility", tile_aqi: "Air quality", tile_pollen: "Pollen", tile_pressure: "Pressure",
-      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None",
+      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None",
       journee: "Daytime", nuit: "Night", feels: "Feels like", jour: "Day",
       rafales: "Gusts:", quantite: "Amount:", ecart: "Difference:",
       degree_day: "Heating degree-day", precip_prob_title: "Precipitation probability",
@@ -73,7 +73,7 @@ const app = (() => {
       card_hourly: "Stündliche Vorhersage", card_daily: "Tägliche Vorhersage", alert_title: "Wetterwarnungen",
       tile_precip: "Niederschlag", tile_humidity: "Luftfeuchtigkeit", tile_uv: "UV-Index", tile_wind: "Wind",
       tile_vis: "Sichtbarkeit", tile_aqi: "Luftqualität", tile_pollen: "Pollen", tile_pressure: "Druck",
-      tile_sun: "Sonne", tile_moon: "Mond", tile_clock: "Ortszeit",
+      tile_sun: "Sonne", tile_moon: "Mond", tile_clock: "Ortszeit", tile_webcam: "Webcam", webcam_unavailable: "Webcam nicht verfügbar",
       journee: "Tag", nuit: "Nacht", feels: "Gefühlt", jour: "Tag",
       rafales: "Böen:", quantite: "Menge:", ecart: "Abweichung:",
       degree_day: "Heizgradtage", precip_prob_title: "Niederschlagswahrscheinlichkeit",
@@ -103,7 +103,7 @@ const app = (() => {
       card_hourly: "Previsión por hora", card_daily: "Previsión diaria", alert_title: "Alertas meteorológicas",
       tile_precip: "Precipitación", tile_humidity: "Humedad", tile_uv: "Índice UV", tile_wind: "Viento",
       tile_vis: "Visibilidad", tile_aqi: "Calidad del aire", tile_pollen: "Polen", tile_pressure: "Presión",
-      tile_sun: "Sol", tile_moon: "Luna", tile_clock: "Hora local",
+      tile_sun: "Sol", tile_moon: "Luna", tile_clock: "Hora local", tile_webcam: "Webcam", webcam_unavailable: "Webcam no disponible",
       journee: "Día", nuit: "Noche", feels: "Sensación", jour: "Día",
       rafales: "Ráfagas:", quantite: "Cantidad:", ecart: "Desviación:",
       degree_day: "Días de calefacción", precip_prob_title: "Probabilidad de precipitación",
@@ -133,7 +133,7 @@ const app = (() => {
       card_hourly: "Previsioni orarie", card_daily: "Previsioni giornaliere", alert_title: "Allerte meteo",
       tile_precip: "Precipitazioni", tile_humidity: "Umidità", tile_uv: "Indice UV", tile_wind: "Vento",
       tile_vis: "Visibilità", tile_aqi: "Qualità dell'aria", tile_pollen: "Polline", tile_pressure: "Pressione",
-      tile_sun: "Sole", tile_moon: "Luna", tile_clock: "Ora locale",
+      tile_sun: "Sole", tile_moon: "Luna", tile_clock: "Ora locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam non disponibile",
       journee: "Giorno", nuit: "Notte", feels: "Percepita", jour: "Giorno",
       rafales: "Raffiche:", quantite: "Quantità:", ecart: "Scarto:",
       degree_day: "Gradi giorno di riscaldamento", precip_prob_title: "Probabilità di precipitazione",
@@ -163,7 +163,7 @@ const app = (() => {
       card_hourly: "Previsão por hora", card_daily: "Previsão diária", alert_title: "Alertas meteorológicos",
       tile_precip: "Precipitação", tile_humidity: "Humidade", tile_uv: "Índice UV", tile_wind: "Vento",
       tile_vis: "Visibilidade", tile_aqi: "Qualidade do ar", tile_pollen: "Pólen", tile_pressure: "Pressão",
-      tile_sun: "Sol", tile_moon: "Lua", tile_clock: "Hora local",
+      tile_sun: "Sol", tile_moon: "Lua", tile_clock: "Hora local", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponível",
       journee: "Dia", nuit: "Noite", feels: "Sensação", jour: "Dia",
       rafales: "Rajadas:", quantite: "Quantidade:", ecart: "Desvio:",
       degree_day: "Graus-dia de aquecimento", precip_prob_title: "Probabilidade de precipitação",
@@ -720,6 +720,7 @@ const app = (() => {
     }
     state.data = data;
     state.loading = false;
+    loadWebcamTile(city, false);
     if (typeof BreetherRadar !== "undefined") BreetherRadar.setCity(cityByKey(state.cityKey));
     renderHome(data);
     if (state.view === "detail") renderDetail();
@@ -1921,6 +1922,113 @@ const app = (() => {
     if (sub) sub.textContent = gmtLabel(tz) || (tz || "");
   }
 
+  // --- Webcam la plus proche (Windy Webcams API v3) -----------------------
+  // nearby=<lat>,<lon>,<rayon km>, résultats triés par distance croissante.
+  // Les URLs d'images gratuites expirent après ~10 min : on recharge donc
+  // l'API toutes les 10 minutes (et dès que la ville change).
+  const WINDY_WEBCAMS_KEY = "IwKMGPOfD2jovoPZ80lQ8rYgddaWah6m";
+  const WEBCAM_REFRESH_MS = 10 * 60 * 1000;
+  let webcamLoadedFor = "", webcamLoadedAt = 0, webcamInflightKey = "";
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371, rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  function formatDistanceKm(km) {
+    if (!isFinite(km)) return "—";
+    if (km < 1) return `${Math.round(km * 1000)} m`;
+    if (km < 10) return `${km.toFixed(1).replace(".", ",")} km`;
+    return `${Math.round(km)} km`;
+  }
+
+  async function fetchNearestWebcam(city) {
+    // Rayon max accepté par l'API : 250 km. Au-delà de 250 km sans webcam,
+    // la tuile passe en « indisponible » plutôt que d'agrandir encore le rayon.
+    for (const radiusKm of [25, 100, 250]) {
+      const url = `https://api.windy.com/webcams/api/v3/webcams?nearby=${city.lat},${city.lon},${radiusKm}&limit=8&include=images,location`;
+      const resp = await fetch(url, { headers: { "x-windy-api-key": WINDY_WEBCAMS_KEY } });
+      if (!resp.ok) continue;
+      const json = await resp.json();
+      const webcams = Array.isArray(json.webcams) ? json.webcams : [];
+      const usable = webcams.find((w) => {
+        const img = w.images?.current?.preview || w.images?.daylight?.preview;
+        const loc = w.location || {};
+        return img && isFinite(loc.latitude) && isFinite(loc.longitude);
+      });
+      if (usable) {
+        const loc = usable.location;
+        return {
+          id: usable.webcamId,
+          title: usable.title || "Webcam",
+          img: usable.images?.current?.preview || usable.images?.daylight?.preview,
+          distKm: haversineKm(city.lat, city.lon, loc.latitude, loc.longitude),
+        };
+      }
+    }
+    return null;
+  }
+
+  function setWebcamTileError() {
+    const tile = $("#tileWebcam");
+    if (tile) tile.classList.add("is-error");
+    const img = $("#webcamImg");
+    if (img) img.hidden = true;
+    const titleEl = $("#webcamTitle");
+    if (titleEl) titleEl.textContent = t("webcam_unavailable");
+    const distEl = $("#webcamDist");
+    if (distEl) distEl.textContent = "—";
+    const link = $("#webcamLink");
+    if (link) link.hidden = true;
+  }
+
+  async function loadWebcamTile(city, force) {
+    if (!city || !isFinite(city.lat) || !isFinite(city.lon)) return;
+    const key = `${city.lat},${city.lon}`;
+    if (webcamInflightKey === key) return;
+    const now = Date.now();
+    if (!force && webcamLoadedFor === key && now - webcamLoadedAt < WEBCAM_REFRESH_MS) return;
+    webcamInflightKey = key;
+    try {
+      const w = await fetchNearestWebcam(city);
+      // La ville a pu changer pendant le chargement : ne pas écraser la tuile.
+      const current = cityByKey(state.cityKey);
+      if (!current || `${current.lat},${current.lon}` !== key) return;
+      webcamLoadedFor = key;
+      webcamLoadedAt = Date.now();
+      if (!w) { setWebcamTileError(); return; }
+      const tile = $("#tileWebcam");
+      if (tile) tile.classList.remove("is-error");
+      const img = $("#webcamImg");
+      if (img) {
+        img.hidden = false;
+        img.alt = w.title;
+        // Param anti-cache : forcer un vrai rechargement toutes les 10 min.
+        img.src = w.img + (w.img.includes("?") ? "&" : "?") + "t=" + Date.now();
+      }
+      const titleEl = $("#webcamTitle");
+      if (titleEl) titleEl.textContent = w.title;
+      const distEl = $("#webcamDist");
+      if (distEl) distEl.textContent = formatDistanceKm(w.distKm);
+      const link = $("#webcamLink");
+      if (link && w.id != null) {
+        link.href = `https://webcams.windy.com/webcams/${w.id}`;
+        link.hidden = false;
+      }
+    } catch (e) {
+      const current = cityByKey(state.cityKey);
+      if (current && `${current.lat},${current.lon}` === key) {
+        webcamLoadedFor = key;
+        webcamLoadedAt = Date.now();
+        setWebcamTileError();
+      }
+    } finally {
+      if (webcamInflightKey === key) webcamInflightKey = "";
+    }
+  }
+
   // Barre d'outils : fond plein dès que la page défile (lisibilité sur les cartes)
   function setupToolbarScroll() {
     let ticking = false;
@@ -2218,13 +2326,15 @@ const app = (() => {
     setupDetailSwipe();
 
     // Toutes les tuiles sont tapables -> page détail de la mesure (doc Breezy)
-    const tileMeasures = ["precipitation", "relative_humidity_2m", "uv_index", "wind_speed_10m", "visibility", "__aqi", "__pollen", "pressure_msl", "sunshine_duration", "sunshine_duration", null];
+    const tileMeasures = ["precipitation", "relative_humidity_2m", "uv_index", "wind_speed_10m", "visibility", "__aqi", "__pollen", "pressure_msl", "sunshine_duration", "sunshine_duration", null, null];
     document.querySelectorAll("#tilesGrid .tile").forEach((tile, i) => {
       const mk = tileMeasures[i];
       if (mk) tile.addEventListener("click", () => app.openDetailMeasure(mk));
     });
     updateClock();
     setInterval(updateClock, 1000);
+    // Webcam : recharge forcée toutes les 10 minutes (URLs d'images temporaires)
+    setInterval(() => { const c = cityByKey(state.cityKey); if (c) loadWebcamTile(c, true); }, WEBCAM_REFRESH_MS);
     setupDetailChartHover();
 
     const searchInput = $("#citySearch");
