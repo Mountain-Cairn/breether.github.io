@@ -399,6 +399,7 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 .toolbar .nav-list:hover, .toolbar .nav-close:hover, .toolbar .nav-share:hover { background: var(--bw-surfaceVariant); }
 .toolbar .nav-share.copied { color: var(--bw-primary); background: var(--bw-primaryContainer); }
 body.weather-dark-text .toolbar .nav-share, body.uw-dark-sky .toolbar .nav-share { color: #FFFFFF; }
+.hero-season { font-size: 13px; opacity: 0.85; margin-top: 2px; }
 .locate-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--bw-outline); background: var(--bw-surfaceVariant); color: var(--bw-onSurface); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .locate-btn:active { transform: scale(0.98); }
 .locate-btn.is-error { color: var(--bw-error); border-color: var(--bw-error); }

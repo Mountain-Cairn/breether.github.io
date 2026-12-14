@@ -13,7 +13,7 @@ const app = (() => {
       card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
       tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
       tile_vis: "Visibilité", tile_aqi: "Qual. de l'air", tile_pollen: "Pollen", tile_pressure: "Pression",
-      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager", install_app: "Installer l'application", install_btn: "Installer",
+      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager", install_app: "Installer l'application", install_btn: "Installer", models_title: "Fourchette des modèles (ECMWF · GFS · ICON)", season_vs: "Saison : {d} vs normale 1991-2020",
       journee: "Journée", nuit: "Nuit", feels: "Ressenti", jour: "Jour",
       rafales: "Rafales :", quantite: "Quantité :", ecart: "Écart :",
       degree_day: "Degré-jour de chauffe", precip_prob_title: "Probabilité de précipitation",
@@ -43,7 +43,7 @@ const app = (() => {
       card_hourly: "Hourly forecast", card_daily: "Daily forecast", alert_title: "Weather alerts",
       tile_precip: "Precipitation", tile_humidity: "Humidity", tile_uv: "UV index", tile_wind: "Wind",
       tile_vis: "Visibility", tile_aqi: "Air quality", tile_pollen: "Pollen", tile_pressure: "Pressure",
-      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share", install_app: "Install the app", install_btn: "Install",
+      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share", install_app: "Install the app", install_btn: "Install", models_title: "Model spread (ECMWF · GFS · ICON)", season_vs: "Season: {d} vs 1991–2020 normal",
       journee: "Daytime", nuit: "Night", feels: "Feels like", jour: "Day",
       rafales: "Gusts:", quantite: "Amount:", ecart: "Difference:",
       degree_day: "Heating degree-day", precip_prob_title: "Precipitation probability",
@@ -455,7 +455,7 @@ const app = (() => {
       document.getElementById(id)?.addEventListener("change", async (e) => {
         units[key] = e.target.value;
         saveUnits();
-        if (state.data) { state.data.hourlyFull = null; detailFetchPromise = null; }
+        if (state.data) { state.data.hourlyFull = null; state.data.modelsDaily = null; detailFetchPromise = null; }
         updateClock();
         await render();
         renderDrawer();
@@ -809,6 +809,7 @@ const app = (() => {
     loadWebcamTile(city, false);
     if (typeof BreetherRadar !== "undefined") BreetherRadar.setCity(cityByKey(state.cityKey));
     renderHome(data);
+    loadSeasonNormal(city, data);
     if (state.view === "detail") renderDetail();
   }
 
@@ -1619,6 +1620,34 @@ const app = (() => {
       ddEl.textContent = ddDisp != null ? fmtFr1(ddDisp) + " " + tempUnitLabel() : "—";
     }
 
+    // Fourchette des modèles (ECMWF / GFS / ICON) pour le jour affiché
+    const mrVal = $("#modelRangeValue");
+    const mrSub = $("#modelRangeSub");
+    if (mrVal) {
+      const md = state.data && state.data.modelsDaily;
+      let vals = [];
+      if (md && day && day.iso && Array.isArray(md.time)) {
+        const idx = md.time.indexOf(day.iso);
+        if (idx >= 0) {
+          for (const [key, name] of [["ecmwf_ifs", "ECMWF"], ["gfs_seamless", "GFS"], ["icon_seamless", "ICON"]]) {
+            const mx = md[`temperature_2m_max_${key}`]?.[idx];
+            const mn = md[`temperature_2m_min_${key}`]?.[idx];
+            if (isFinite(mx) && isFinite(mn)) vals.push({ name, mx, mn });
+          }
+        }
+      }
+      if (vals.length) {
+        const maxHi = Math.max(...vals.map((v) => v.mx)), minHi = Math.min(...vals.map((v) => v.mx));
+        const maxLo = Math.max(...vals.map((v) => v.mn)), minLo = Math.min(...vals.map((v) => v.mn));
+        const hot = vals.find((v) => v.mx === maxHi), cold = vals.find((v) => v.mx === minHi);
+        mrVal.textContent = `Max ${Math.round(minHi)}°–${Math.round(maxHi)}° · Min ${Math.round(minLo)}°–${Math.round(maxLo)}°`;
+        if (mrSub) mrSub.textContent = `${hot.name} ${Math.round(maxHi)}° · ${cold.name} ${Math.round(minHi)}° (max)`;
+      } else {
+        mrVal.textContent = "—";
+        if (mrSub) mrSub.textContent = "";
+      }
+    }
+
     // Probabilité de précipitation journée / nuit (max horaire)
     const dayProbs = points.filter((p) => { const h = p.hour24 != null ? p.hour24 : parseInt(p.label, 10); return h >= 6 && h < 19 && typeof p.prob === "number"; }).map((p) => p.prob);
     const nightProbs = points.filter((p) => { const h = p.hour24 != null ? p.hour24 : parseInt(p.label, 10); return (h < 6 || h >= 19) && typeof p.prob === "number"; }).map((p) => p.prob);
@@ -1711,10 +1740,19 @@ const app = (() => {
       + `?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}`
       + "&hourly=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,dew_point_2m,cloud_cover,precipitation,precipitation_probability,relative_humidity_2m,pressure_msl,sunshine_duration,uv_index,visibility"
       + "&daily=temperature_2m_max&forecast_days=16&timezone=auto" + unitsQueryParams();
-    detailFetchPromise = fetch(url)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
-      .then((json) => { if (state.data) state.data.hourlyFull = json.hourly; })
-      .catch(() => { detailFetchPromise = null; });
+    const modelsUrl = "https://api.open-meteo.com/v1/forecast"
+      + `?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}`
+      + "&daily=temperature_2m_max,temperature_2m_min&forecast_days=16&timezone=auto"
+      + "&models=ecmwf_ifs,gfs_seamless,icon_seamless" + unitsQueryParams();
+    const modelsFetch = fetch(modelsUrl)
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      .then((json) => { if (state.data && json && json.daily) state.data.modelsDaily = json.daily; });
+    detailFetchPromise = Promise.all([
+      fetch(url)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+        .then((json) => { if (state.data) state.data.hourlyFull = json.hourly; }),
+      modelsFetch,
+    ]).catch(() => { detailFetchPromise = null; });
     return detailFetchPromise;
   }
 
@@ -2005,6 +2043,62 @@ const app = (() => {
       else if (dx > 0 && cur > 0) setDetailDay(cur - 1);
     });
     zone.addEventListener("pointercancel", () => { startX = null; });
+  }
+
+  // --- « Est-ce normal pour la saison ? » (normales 1991-2020, archive) --
+  const seasonCache = {};
+  async function loadSeasonNormal(city, data) {
+    const el = $("#heroSeason");
+    if (!el || !city || !data || !Array.isArray(data.days) || !data.days.length) return;
+    const week = data.days.slice(0, 7);
+    if (week.some((d) => typeof d.hi !== "number" || typeof d.lo !== "number" || !d.iso)) return;
+    const mmdds = week.map((d) => d.iso.slice(5));
+    const cacheKey = `${Number(city.lat).toFixed(2)},${Number(city.lon).toFixed(2)}|${mmdds[0]}`;
+    let normals = seasonCache[cacheKey];
+    if (!normals) {
+      try {
+        const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}&start_date=1991-${mmdds[0]}&end_date=2020-${mmdds[mmdds.length - 1]}&daily=temperature_2m_max,temperature_2m_min&timezone=auto`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("archive HTTP " + resp.status);
+        const json = await resp.json();
+        const daily = json.daily || {};
+        const acc = {};
+        (daily.time || []).forEach((iso, i) => {
+          const mmdd = String(iso).slice(5);
+          if (!mmdds.includes(mmdd)) return;
+          const a = acc[mmdd] || (acc[mmdd] = { hi: [], lo: [] });
+          if (isFinite(daily.temperature_2m_max?.[i])) a.hi.push(daily.temperature_2m_max[i]);
+          if (isFinite(daily.temperature_2m_min?.[i])) a.lo.push(daily.temperature_2m_min[i]);
+        });
+        normals = {};
+        for (const mmdd of mmdds) {
+          const a = acc[mmdd];
+          if (a && a.hi.length && a.lo.length) {
+            normals[mmdd] = {
+              hi: a.hi.reduce((x, y) => x + y, 0) / a.hi.length,
+              lo: a.lo.reduce((x, y) => x + y, 0) / a.lo.length,
+            };
+          }
+        }
+        seasonCache[cacheKey] = normals;
+      } catch (e) { return; }
+    }
+    const cur = cityByKey(state.cityKey);
+    if (!cur || cur.lat !== city.lat || cur.lon !== city.lon) return;
+    const toC = (v) => (units.temp === "f" ? (v - 32) * 5 / 9 : v);
+    let sum = 0, n = 0;
+    for (const d of week) {
+      const nm = normals[d.iso.slice(5)];
+      if (!nm) continue;
+      sum += (toC(d.hi) - nm.hi) + (toC(d.lo) - nm.lo);
+      n += 2;
+    }
+    if (!n) return;
+    const deltaC = sum / n;
+    const disp = units.temp === "f" ? deltaC * 1.8 : deltaC;
+    const dTxt = Math.abs(disp) < 0.3 ? "≈ 0°" : (disp > 0 ? "+" : "") + fmtFr1(disp) + "°";
+    el.textContent = t("season_vs").replace("{d}", dTxt);
+    el.hidden = false;
   }
 
   // Horloge locale de la ville affichée (tuile Clock, doc HOMEPAGE.md)

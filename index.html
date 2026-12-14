@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Breether">
 <link rel="apple-touch-icon" href="assets/icons/pwa/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=70">
+<link rel="stylesheet" href="css/style.css?v=71">
 </head>
 <body>
 
@@ -241,6 +241,7 @@
     <div class="temp"><span id="heroTempValue">—</span><span class="temp-unit" id="heroTempUnit">°C</span></div>
     <div class="feels-like" id="heroFeels">Ressenti —°</div>
     <div class="range" id="heroRange">Nuit —° • Jour —°</div>
+    <div class="range hero-season" id="heroSeason" hidden></div>
   </div>
 </section>
 
@@ -457,6 +458,15 @@
     </div>
   </div>
 
+  <div class="degree-days" id="modelRangeBlock">
+    <svg width="26" height="26" viewBox="0 0 24 24" style="flex:none;margin-top:2px"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <div>
+      <div class="dd-title" data-i18n="models_title">Fourchette des modèles (ECMWF · GFS · ICON)</div>
+      <div class="dd-value" id="modelRangeValue">—</div>
+      <div class="tile-sub" id="modelRangeSub"></div>
+    </div>
+  </div>
+
   <h3 class="detail-section-title" data-i18n="precip_prob_title">Probabilité de précipitation</h3>
   <div class="detail-precip-summary">
     <div class="sum-block">
@@ -498,9 +508,9 @@
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/useweather-core.js?v=70"></script>
-<script src="js/weather-view.js?v=70"></script>
-<script src="js/radar.js?v=70"></script>
-<script src="js/app.js?v=70"></script>
+<script src="js/useweather-core.js?v=71"></script>
+<script src="js/weather-view.js?v=71"></script>
+<script src="js/radar.js?v=71"></script>
+<script src="js/app.js?v=71"></script>
 </body>
 </html>
