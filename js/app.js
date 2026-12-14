@@ -474,10 +474,30 @@ const app = (() => {
     renderDrawer();
   }
 
+  // Lien direct d'une ville : rouvrir cette URL sélectionne la ville
+  // (voir le parsing ?city= dans init). Aussi utilisé pour synchroniser
+  // l'URL courante, afin qu'un favori du navigateur (Ctrl+D / menu ⋮)
+  // enregistre la ville affichée et pas seulement la page d'accueil.
+  function cityShareUrl(c) {
+    return `${location.origin}${location.pathname}?city=${c.lat},${c.lon}&name=${encodeURIComponent(c.name || "")}&country=${encodeURIComponent(c.country || "")}`;
+  }
+
+  function syncCityUrl(c) {
+    try {
+      if (c && isFinite(c.lat) && isFinite(c.lon)) {
+        history.replaceState(null, "", cityShareUrl(c));
+        document.title = c.name ? `${c.name} — Breether` : "Breether — A Breezy Weather fork for the web";
+      } else {
+        history.replaceState(null, "", location.pathname);
+        document.title = "Breether — A Breezy Weather fork for the web";
+      }
+    } catch (e) {}
+  }
+
   async function shareCity(key) {
     const c = cityByKey(key);
     if (!c) return;
-    const url = `${location.origin}${location.pathname}?city=${c.lat},${c.lon}&name=${encodeURIComponent(c.name)}&country=${encodeURIComponent(c.country || "")}`;
+    const url = cityShareUrl(c);
     const text = `${c.name}${c.country ? ", " + c.country : ""} — Breether`;
     try {
       if (navigator.share) { await navigator.share({ title: "Breether", text, url }); return; }
@@ -682,6 +702,7 @@ const app = (() => {
 
   async function render() {
     const city = cityByKey(state.cityKey);
+    syncCityUrl(city);
     if (!city) return;
     state.loading = true;
     let data;
@@ -2151,14 +2172,19 @@ const app = (() => {
       if (cc) {
         const parts = cc.split(",").map(Number);
         if (parts.length === 2 && isFinite(parts[0]) && isFinite(parts[1])) {
-          const entry = { key: "c" + Date.now(), name: qs.get("name") || "Ville", country: qs.get("country") || "", lat: parts[0], lon: parts[1] };
-          customCity = entry;
-          if (!historyCities.some((c) => Math.abs(c.lat - parts[0]) < 0.0001 && Math.abs(c.lon - parts[1]) < 0.0001)) {
+          // Ville déjà en historique (favori rouvert) : réutiliser sa clé,
+          // sinon cityByKey() échoue et on retombe sur l'écran de bienvenue.
+          const existing = historyCities.find((c) => Math.abs(c.lat - parts[0]) < 0.0001 && Math.abs(c.lon - parts[1]) < 0.0001);
+          if (existing) {
+            state.cityKey = existing.key;
+          } else {
+            const entry = { key: "c" + Date.now(), name: qs.get("name") || "Ville", country: qs.get("country") || "", lat: parts[0], lon: parts[1] };
+            customCity = entry;
             historyCities.unshift(entry);
             historyCities = historyCities.slice(0, 8);
             saveHistory();
+            state.cityKey = entry.key;
           }
-          state.cityKey = entry.key;
         }
       }
     } catch (e) {}
