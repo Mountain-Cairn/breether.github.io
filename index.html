@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Breether">
 <link rel="apple-touch-icon" href="assets/icons/pwa/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=72">
+<link rel="stylesheet" href="css/style.css?v=73">
 </head>
 <body>
 
@@ -497,7 +497,12 @@
     <button type="button" onclick="BreetherRadar.zoomBy(-1)" aria-label="Dézoomer">−</button>
   </div>
   <div class="radar-attribution-full">© OpenStreetMap contributors</div>
-  <div class="radar-legend"><span>light</span><div class="radar-legend-bar"></div><span>heavy</span></div>
+  <div class="radar-layers" role="group" aria-label="Couche radar">
+    <button type="button" data-radar-layer="rain" class="active" onclick="BreetherRadar.setLayer('rain')">Pluie</button>
+    <button type="button" data-radar-layer="wind" onclick="BreetherRadar.setLayer('wind')">Vent</button>
+    <button type="button" data-radar-layer="pressure" onclick="BreetherRadar.setLayer('pressure')">Pression</button>
+  </div>
+  <div class="radar-legend"><span id="radarLegendMin">light</span><div class="radar-legend-bar"></div><span id="radarLegendMax">heavy</span></div>
   <div class="radar-controls">
     <button type="button" class="radar-play" id="radarPlayBtn" onclick="BreetherRadar.togglePlay()" aria-label="Lire l'animation radar"></button>
     <div class="radar-slider-wrap"><input type="range" id="radarSlider" min="0" max="10" value="10" step="1" aria-label="Choisir l'heure du radar"></div>
@@ -510,9 +515,9 @@
   <svg class="refresh-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z" fill="currentColor"/></svg>
 </button>
 
-<script src="js/useweather-core.js?v=72"></script>
-<script src="js/weather-view.js?v=72"></script>
-<script src="js/radar.js?v=72"></script>
-<script src="js/app.js?v=72"></script>
+<script src="js/useweather-core.js?v=73"></script>
+<script src="js/weather-view.js?v=73"></script>
+<script src="js/radar.js?v=73"></script>
+<script src="js/app.js?v=73"></script>
 </body>
 </html>

@@ -15,6 +15,25 @@ const BreetherRadar = (() => {
   let playing = null;
   let framesPromise = null;
   let miniRenderedFor = null;
+  // Couches du plein écran : pluie (RainViewer + prévision WeatherAPI),
+  // vent et pression (tuiles horaires WeatherAPI, mêmes stamps que precip).
+  let layer = "rain";
+  const wxFramesCache = {};
+  function wxFramesFor(layerKey) {
+    if (wxFramesCache[layerKey]) return wxFramesCache[layerKey];
+    const nowH = new Date();
+    nowH.setMinutes(0, 0, 0);
+    const list = [];
+    for (let k = -2; k <= 3; k++) {
+      const d = new Date(nowH.getTime() + k * 3600 * 1000);
+      list.push({ t: d.getTime(), wx: d.toISOString().slice(0, 13).replace(/[-T:]/g, ""), kind: "wxapi", wxLayer: layerKey });
+    }
+    wxFramesCache[layerKey] = list;
+    return list;
+  }
+  function activeFrames() {
+    return layer === "rain" ? frames : wxFramesFor(layer);
+  }
   const full = { zoom: 7, panX: 0, panY: 0, open: false, front: "a" };
 
   function isDark() {
@@ -41,7 +60,7 @@ const BreetherRadar = (() => {
         for (let k = 1; k <= 3; k++) {
           const d = new Date(nowH.getTime() + k * 3600 * 1000);
           const ds = d.toISOString().slice(0, 13).replace(/[-T:]/g, "");
-          frames.push({ t: d.getTime(), wx: ds, kind: "wxapi" });
+          frames.push({ t: d.getTime(), wx: ds, kind: "wxapi", wxLayer: "precip" });
         }
       })
       .catch(() => { frames = []; framesPromise = null; });
@@ -108,7 +127,7 @@ const BreetherRadar = (() => {
       return (x, y) => {
         const fx = x;
         const fy = y;
-        return { url: `https://weathermaps.weatherapi.com/precip/tiles/${frame.wx}/${tz}/${fx}/${fy}.png`, cls: "radar-tile radar-layer", z: tz };
+        return { url: `https://weathermaps.weatherapi.com/${frame.wxLayer || "precip"}/tiles/${frame.wx}/${tz}/${fx}/${fy}.png`, cls: "radar-tile radar-layer", z: tz };
       };
     }
     return (x, y) => ({
@@ -161,8 +180,9 @@ const BreetherRadar = (() => {
 
   // --- Plein écran : couches séparées + fondu enchaîné -----------------------
   function frameLabel() {
-    if (!frames.length) return "—";
-    const d = new Date(frames[frameIdx].t);
+    const list = activeFrames();
+    if (!list.length) return "—";
+    const d = new Date(list[frameIdx].t);
     return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   }
 
@@ -208,7 +228,7 @@ const BreetherRadar = (() => {
     const box = document.getElementById("radarFullTiles");
     const els = layerEls();
     if (!box || !els.a || !els.b || !city) return;
-    const frame = frames[idx];
+    const frame = activeFrames()[idx];
     const back = full.front === "a" ? els.b : els.a;
     const frontEl = full.front === "a" ? els.a : els.b;
     const W = box.clientWidth || window.innerWidth || 360;
@@ -228,7 +248,7 @@ const BreetherRadar = (() => {
     frontEl.style.opacity = "0";
     full.front = full.front === "a" ? "b" : "a";
     const slider = document.getElementById("radarSlider");
-    if (slider) { slider.max = Math.max(0, frames.length - 1); slider.value = idx; }
+    if (slider) { slider.max = Math.max(0, activeFrames().length - 1); slider.value = idx; }
     const lab = document.getElementById("radarTimeLabel");
     if (lab) lab.textContent = frameLabel();
     updatePlayIcon();
@@ -252,10 +272,12 @@ const BreetherRadar = (() => {
 
   function togglePlay() {
     if (playing) { stopPlay(); updatePlayIcon(); return; }
-    if (frameIdx >= frames.length - 1) frameIdx = 0;
+    const n = activeFrames().length;
+    if (!n) return;
+    if (frameIdx >= n - 1) frameIdx = 0;
     playing = setInterval(() => {
       frameIdx += 1;
-      if (frameIdx >= frames.length) frameIdx = 0;
+      if (frameIdx >= activeFrames().length) frameIdx = 0;
       showFrame(frameIdx, true);
     }, 700);
     updatePlayIcon();
@@ -263,8 +285,33 @@ const BreetherRadar = (() => {
 
   function setFrame(i) {
     stopPlay();
-    frameIdx = Math.max(0, Math.min(frames.length - 1, i | 0));
+    frameIdx = Math.max(0, Math.min(Math.max(0, activeFrames().length - 1), i | 0));
     showFrame(frameIdx, true);
+    updatePlayIcon();
+  }
+
+  function setLayer(next) {
+    if (!["rain", "wind", "pressure"].includes(next)) return;
+    stopPlay();
+    layer = next;
+    document.querySelectorAll("[data-radar-layer]").forEach((b) => b.classList.toggle("active", b.dataset.radarLayer === next));
+    const en = String(document.documentElement.lang || "").startsWith("en");
+    const legends = {
+      rain: ["light", "heavy"],
+      wind: en ? ["Light", "Strong"] : ["Faible", "Fort"],
+      pressure: en ? ["Low pressure", "High pressure"] : ["Basses pressions", "Hautes pressions"],
+    };
+    const mn = document.getElementById("radarLegendMin"), mx = document.getElementById("radarLegendMax");
+    if (mn) mn.textContent = legends[next][0];
+    if (mx) mx.textContent = legends[next][1];
+    const rebuild = () => { if (full.open) buildFullStructure(); };
+    if (next === "rain") {
+      fetchFrames().then(() => { frameIdx = Math.max(0, frames.length - 4); rebuild(); });
+    } else {
+      wxFramesFor(next);
+      frameIdx = 2; // heure courante (frames -2h..+3h)
+      rebuild();
+    }
     updatePlayIcon();
   }
 
@@ -329,7 +376,7 @@ const BreetherRadar = (() => {
   }
 
   const api = {
-    init, setCity, refreshMini, open, close, togglePlay, setFrame, zoomBy,
+    init, setCity, refreshMini, open, close, togglePlay, setFrame, setLayer, zoomBy,
     getState: () => ({ frames: frames.length, frameIdx, playing: !!playing, cityKey: city?.key || null }),
   };
   window.BreetherRadar = api;
