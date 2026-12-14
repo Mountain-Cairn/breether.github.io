@@ -421,7 +421,12 @@ body.weather-dark-text .toolbar .nav-share, body.uw-dark-sky .toolbar .nav-share
 .seg-cards button.active { background: var(--bw-primary); color: var(--bw-onPrimary); }
 .arc-readout { min-height: 20px; font-size: 12.5px; }
 /* Décoration de Noël (body.xmas, 14-28 décembre en mode auto) */
-#xmasGarland { display: none; position: fixed; top: 0; left: 0; right: 0; height: 40px; z-index: 85; pointer-events: none; }
+#xmasGarland { display: none; position: absolute; top: 0; left: 14px; right: 14px; height: 40px; z-index: 0; pointer-events: none; }
+/* Guirlande dans la barre : au-dessus du fond flouté, sous le texte/les icônes
+   (les enfants de la barre passent au premier plan), et réaffichée pendant
+   l'accueil alors que la barre elle-même y est masquée. */
+.toolbar > *:not(#xmasGarland) { position: relative; z-index: 1; }
+body.welcome-active #xmasGarland { visibility: visible; }
 .gbulb { position: absolute; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: var(--c, #E63946); box-shadow: 0 0 10px 2px var(--c, #E63946); animation: xmasTwinkle 1.6s ease-in-out infinite; }
 body.xmas #xmasGarland { display: block; }
 #xmasTree { display: none; position: fixed; right: 4px; bottom: 0; width: 102px; z-index: 40; pointer-events: none; }
@@ -1426,21 +1431,29 @@ body {
 .search-result.mini-night .name,
 .search-result.mini-night .sub { text-shadow: 0 1px 10px rgba(0,0,0,0.55); }
 
-/* Barre d'outils : transparente en haut de page, floutée au défilement
-   (verre dépoli) sur tous les navigateurs — préfixe -webkit- pour Safari/
-   anciens WebView, repli rgba si color-mix n'est pas supporté. */
+/* Barre d'outils en pilule flottante : transparente en haut de page,
+   verre dépoli léger au défilement, sur tous les navigateurs
+   (préfixe -webkit- pour Safari/anciens WebView, repli rgba si
+   color-mix n'est pas supporté). */
 .toolbar {
+  margin: 10px 12px 0;
+  border-radius: 999px;
+  height: 56px;
+  padding: 0 18px;
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: none;
 }
+@media (min-width: 1024px) {
+  .toolbar { margin-left: calc(312px + max(0px, (100vw - 1060px) / 2)); }
+}
 body.scrolled .toolbar {
-  background: rgba(127, 127, 127, 0.34);
-  background: color-mix(in srgb, var(--bw-surface) 68%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 1px 12px rgba(0, 0, 0, 0.08);
+  background: rgba(127, 127, 127, 0.22);
+  background: color-mix(in srgb, var(--bw-surface) 45%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
 }
 body.scrolled .toolbar .title,
 body.scrolled .toolbar .nav-list,
