@@ -1669,6 +1669,130 @@ const app = (() => {
     if (guide) guide.setAttribute("opacity", "0");
   }
 
+  // Sélection façon Breezy : pas de bulle — la valeur s'affiche en grand
+  // en haut (heure + valeur + condition), une ligne guide la courbe.
+  function showInstantInfo(p) {
+    const data = state.data;
+    if (!data || !p) return;
+    const measure = MEASURES.find((mm) => mm.key === state.detailMeasure) || MEASURES[0];
+    const v = measureValue(p, measure.key);
+    const tEl = $("#instantTime"), vEl = $("#instantValue"), iEl = $("#instantIcon"), lEl = $("#instantLabel");
+    if (tEl) tEl.textContent = p.label;
+    if (vEl) vEl.textContent = measure.key === "temperature_2m" && isFinite(v) ? fmtFr1(v) + "°" : (isFinite(v) ? measure.fmt(v) : "--");
+    if (iEl) iEl.innerHTML = renderIcon(iconKeyFor(p.icon, p.isDayHour), 38);
+    if (lEl) lEl.textContent = cityConditionLabel(p.icon);
+    const inst = $("#detailInstant"), wrap = $("#detailSummaryWrap");
+    if (inst) inst.classList.remove("hidden");
+    if (wrap) wrap.classList.add("hidden");
+  }
+
+  function hideInstantInfo() {
+    const inst = $("#detailInstant"), wrap = $("#detailSummaryWrap");
+    if (inst) inst.classList.add("hidden");
+    if (wrap) wrap.classList.remove("hidden");
+  }
+
+  // Comme le marker Vico officiel (ShowOnPress) : pas d'épinglage,
+  // l'instantané ne s'affiche que pendant l'appui/glisser.
+  function syncDetailInstant() {
+    hideInstantInfo();
+  }
+
+  function setupDetailChartHover() {
+    const svg = $("#detailChart");
+    if (!svg) return;
+    const W = 1000, H = 400, m = { top: 36, right: 58, bottom: 56, left: 14 };
+    const iw = W - m.left - m.right;
+    const move = (e) => {
+      // Comportement Breezy (Vico ShowOnPress) : le marker ne répond qu'à
+      // l'appui maintenu (souris boutonnée ou tactile), jamais au survol.
+      if (e.type === "pointermove" && e.pointerType === "mouse" && e.buttons === 0) return;
+      if (e.type === "pointerdown") {
+        try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      const data = state.data;
+      if (!data) return;
+      const day = data.days[Math.min(state.detailDay || 0, data.days.length - 1)];
+      if (!day) return;
+      let points = hourlyForDay(day.iso);
+      if (!points.length) return;
+      // Même fenêtre zoomée que le dessin (sinon le guide est décalé après zoom)
+      if (state.chartSpan && state.chartSpan < 24 && points.length > 4) {
+        const zStart = Math.max(0, Math.min(state.chartStart || 0, 24 - state.chartSpan));
+        points = points.slice(zStart, zStart + state.chartSpan);
+      }
+      const measure = MEASURES.find((mm) => mm.key === state.detailMeasure) || MEASURES[0];
+      const pt = svgPoint(svg, e, W, H);
+      if (!pt) return;
+      const n = points.length;
+      const i = Math.max(0, Math.min(n - 1, Math.round((pt.x - m.left) / iw * (n - 1))));
+      const p = points[i];
+      const X = m.left + (i / Math.max(1, n - 1)) * iw;
+      const vals2 = points.map((pp) => measureValue(pp, measure.key)).filter((v) => isFinite(v));
+      if (!vals2.length) return;
+      let vmin = Math.min(...vals2), vmax = Math.max(...vals2);
+      // Mêmes bornes que drawHourlyChart (normales incluses + marges par type)
+      if (measure.key === "temperature_2m") {
+        if (state.detailMode === "feels") points.forEach((pp) => { if (typeof pp.temp === "number") { vmin = Math.min(vmin, pp.temp); vmax = Math.max(vmax, pp.temp); } });
+        const dall = data.days || [];
+        if (dall.length) {
+          const avgHiB = dall.reduce((a, d) => a + (typeof d.hi === "number" ? d.hi : 0), 0) / dall.length;
+          const avgLoB = dall.reduce((a, d) => a + (typeof d.lo === "number" ? d.lo : 0), 0) / dall.length;
+          vmin = Math.min(vmin, avgLoB); vmax = Math.max(vmax, avgHiB);
+        }
+        const padB = Math.max((vmax - vmin) * 0.06, 0.4);
+        vmin -= padB; vmax += padB;
+      } else if (measure.key === "precipitation") {
+        vmin = 0; vmax = Math.max(100, ...vals2) * 1.06;
+      } else {
+        const pad = Math.max((vmax - vmin) * 0.15, Math.abs(vmax) * 0.08, 0.5);
+        vmin -= pad; vmax += pad;
+      }
+      const ih = H - m.top - m.bottom;
+      const Y = (v) => H - m.bottom - ((v - vmin) / (vmax - vmin)) * ih;
+      const v = measureValue(p, measure.key);
+      const guide = document.getElementById("detailGuide");
+      if (guide && isFinite(v)) {
+        guide.setAttribute("opacity", "1");
+        const ln = document.getElementById("detailGuideLine");
+        if (ln) { ln.setAttribute("x1", X); ln.setAttribute("x2", X); }
+        const dot = document.getElementById("detailGuideDot");
+        if (dot) {
+          dot.setAttribute("cx", X); dot.setAttribute("cy", Y(v));
+          dot.setAttribute("fill", scaleColorFor(measure, v));
+        }
+      }
+      showInstantInfo(p);
+      svg._hoverPoint = p;
+    };
+    svg.addEventListener("pointermove", move);
+    svg.addEventListener("pointerdown", move);
+    const hideMarker = () => {
+      const guide = document.getElementById("detailGuide");
+      if (guide) guide.setAttribute("opacity", "0");
+      syncDetailInstant();
+    };
+    svg.addEventListener("pointerup", hideMarker);
+    svg.addEventListener("pointercancel", hideMarker);
+    svg.addEventListener("pointerleave", (e) => { if (e.buttons === 0) hideMarker(); });
+    // Zoom molette sur le graphique (équivalent du pinch Vico, bureau)
+    svg.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const day = state.data?.days[Math.min(state.detailDay || 0, (state.data.days.length || 1) - 1)];
+      if (!day) return;
+      const rect = svg.getBoundingClientRect();
+      const frac = rect.width ? (e.clientX - rect.left) / rect.width : 0.5;
+      const span = state.chartSpan || 24;
+      const start = state.chartStart || 0;
+      const center = start + span * Math.max(0, Math.min(1, frac));
+      const nextSpan = Math.max(4, Math.min(24, span * (e.deltaY < 0 ? 0.8 : 1.25)));
+      state.chartSpan = Math.round(nextSpan);
+      state.chartStart = Math.max(0, Math.min(24 - state.chartSpan, Math.round(center - state.chartSpan / 2)));
+      renderDetail();
+    }, { passive: false });
+  }
+
+
   // Blobs lissés des tuiles UV/Visibilité : scallops doux façon Material
   // (courbe fermée de Catmull-Rom, bosses arrondies plutôt que dents).
   function buildBlobs() {
@@ -1702,17 +1826,23 @@ const app = (() => {
   // pointerdown/move/up ajustent scrollLeft, un clic après glissade est annulé.
   function setupTrendDrag() {
     document.querySelectorAll(".trend-scroll").forEach((box) => {
-      let down = false, startX = 0, startScroll = 0, moved = 0;
+      let down = false, startX = 0, startScroll = 0, moved = 0, captured = false;
       box.addEventListener("pointerdown", (e) => {
         if (e.pointerType === "mouse" && e.button !== 0) return;
-        down = true; moved = 0; startX = e.clientX; startScroll = box.scrollLeft;
-        box.classList.add("dragging");
-        try { box.setPointerCapture(e.pointerId); } catch (err) {}
+        down = true; moved = 0; captured = false; startX = e.clientX; startScroll = box.scrollLeft;
+        // Pas de capture immédiate : elle détournerait le clic de l'élément
+        // visé (colonne heure/jour) vers la boîte, empêchant l'ouverture du
+        // détail au clic simple sur desktop. Capture seulement si glissade.
       });
       box.addEventListener("pointermove", (e) => {
         if (!down) return;
         const dx = e.clientX - startX;
         moved = Math.max(moved, Math.abs(dx));
+        if (moved > 6 && !captured) {
+          captured = true;
+          box.classList.add("dragging");
+          try { box.setPointerCapture(e.pointerId); } catch (err) {}
+        }
         box.scrollLeft = startScroll - dx;
       });
       const endDrag = () => {
