@@ -421,7 +421,12 @@ body.weather-dark-text .toolbar .nav-share, body.uw-dark-sky .toolbar .nav-share
 .seg-cards button.active { background: var(--bw-primary); color: var(--bw-onPrimary); }
 .arc-readout { min-height: 20px; font-size: 12.5px; }
 /* Décoration de Noël (body.xmas, 14-28 décembre en mode auto) */
-#xmasGarland { display: none; position: absolute; top: 0; left: 14px; right: 14px; height: 40px; z-index: 0; pointer-events: none; }
+#xmasGarland { display: none; position: absolute; top: 0; left: -12px; right: -12px; height: 40px; z-index: 0; pointer-events: none; }
+/* Desktop : la pilule est décalée à droite du tiroir — la guirlande repart
+   du bord gauche de l'écran pour couvrir toute la largeur du fond animé. */
+@media (min-width: 1024px) {
+  #xmasGarland { left: calc(-312px - max(0px, (100vw - 1060px) / 2)); }
+}
 /* Guirlande dans la barre : au-dessus du fond flouté, sous le texte/les icônes
    (les enfants de la barre passent au premier plan), et réaffichée pendant
    l'accueil alors que la barre elle-même y est masquée. */
