@@ -401,6 +401,15 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 body.weather-dark-text .toolbar .nav-share, body.uw-dark-sky .toolbar .nav-share { color: #FFFFFF; }
 .hero-season { font-size: 13px; opacity: 0.85; margin-top: 2px; }
 .arc-svg { touch-action: none; cursor: ew-resize; }
+.tile-hidden { display: none !important; }
+.wind-compass { width: 56px; margin-top: 2px; touch-action: none; cursor: ew-resize; color: #FFFFFF; }
+.wind-compass svg { display: block; width: 100%; height: auto; }
+.tiles-settings-list { display: flex; flex-direction: column; gap: 6px; padding: 0 20px 10px; }
+.tile-setting-row { display: flex; align-items: center; gap: 6px; background: var(--bw-surfaceVariant); border-radius: 14px; padding: 6px 8px 6px 14px; }
+.tile-setting-row.is-hidden { opacity: 0.55; }
+.tile-setting-name { flex: 1; font-weight: 600; font-size: 14px; }
+.tile-mini-btn { min-width: 40px; min-height: 40px; padding: 0 10px; border-radius: 10px; border: none; background: var(--bw-surface); color: var(--bw-onSurface); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.tile-mini-btn:disabled { opacity: 0.35; cursor: default; }
 .arc-readout { min-height: 20px; font-size: 12.5px; }
 .locate-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--bw-outline); background: var(--bw-surfaceVariant); color: var(--bw-onSurface); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .locate-btn:active { transform: scale(0.98); }

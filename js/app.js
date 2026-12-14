@@ -13,7 +13,7 @@ const app = (() => {
       card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
       tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
       tile_vis: "Visibilité", tile_aqi: "Qual. de l'air", tile_pollen: "Pollen", tile_pressure: "Pression",
-      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager", install_app: "Installer l'application", install_btn: "Installer", arc_night: "Nuit", models_title: "Fourchette des modèles (ECMWF · GFS · ICON)", season_vs: "Saison : {d} vs normale 1991-2020",
+      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager", install_app: "Installer l'application", install_btn: "Installer", arc_night: "Nuit", tiles_title: "Tuiles de l'accueil", tile_hide: "Masquer", tile_show: "Afficher", models_title: "Fourchette des modèles (ECMWF · GFS · ICON)", season_vs: "Saison : {d} vs normale 1991-2020",
       journee: "Journée", nuit: "Nuit", feels: "Ressenti", jour: "Jour",
       rafales: "Rafales :", quantite: "Quantité :", ecart: "Écart :",
       degree_day: "Degré-jour de chauffe", precip_prob_title: "Probabilité de précipitation",
@@ -43,7 +43,7 @@ const app = (() => {
       card_hourly: "Hourly forecast", card_daily: "Daily forecast", alert_title: "Weather alerts",
       tile_precip: "Precipitation", tile_humidity: "Humidity", tile_uv: "UV index", tile_wind: "Wind",
       tile_vis: "Visibility", tile_aqi: "Air quality", tile_pollen: "Pollen", tile_pressure: "Pressure",
-      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share", install_app: "Install the app", install_btn: "Install", arc_night: "Night", models_title: "Model spread (ECMWF · GFS · ICON)", season_vs: "Season: {d} vs 1991–2020 normal",
+      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share", install_app: "Install the app", install_btn: "Install", arc_night: "Night", tiles_title: "Home tiles", tile_hide: "Hide", tile_show: "Show", models_title: "Model spread (ECMWF · GFS · ICON)", season_vs: "Season: {d} vs 1991–2020 normal",
       journee: "Daytime", nuit: "Night", feels: "Feels like", jour: "Day",
       rafales: "Gusts:", quantite: "Amount:", ecart: "Difference:",
       degree_day: "Heating degree-day", precip_prob_title: "Precipitation probability",
@@ -345,6 +345,121 @@ const app = (() => {
   }
   function saveUnits() { try { localStorage.setItem(UNITS_KEY, JSON.stringify(units)); } catch (e) {} }
   let deferredInstallPrompt = null;
+
+  // --- Tuiles personnalisables : ordre + visibilité persistés -------------
+  const TILE_DEFS = [
+    { key: "precip", labelKey: "tile_precip", measure: "precipitation" },
+    { key: "humidity", labelKey: "tile_humidity", measure: "relative_humidity_2m" },
+    { key: "uv", labelKey: "tile_uv", measure: "uv_index" },
+    { key: "wind", labelKey: "tile_wind", measure: "wind_speed_10m" },
+    { key: "visibility", labelKey: "tile_vis", measure: "visibility" },
+    { key: "aqi", labelKey: "tile_aqi", measure: "__aqi" },
+    { key: "pollen", labelKey: "tile_pollen", measure: "__pollen" },
+    { key: "pressure", labelKey: "tile_pressure", measure: "pressure_msl" },
+    { key: "sun", labelKey: "tile_sun", measure: "sunshine_duration" },
+    { key: "moon", labelKey: "tile_moon", measure: "sunshine_duration" },
+    { key: "clock", labelKey: "tile_clock", measure: null },
+    { key: "webcam", labelKey: "tile_webcam", measure: null },
+  ];
+  const TILE_KEYS = TILE_DEFS.map((d) => d.key);
+  let tilesLayout = { order: TILE_KEYS.slice(), hidden: [] };
+  function saveTilesLayout() { try { localStorage.setItem("breether-tiles", JSON.stringify(tilesLayout)); } catch (e) {} }
+  function loadTilesLayout() {
+    try {
+      const raw = JSON.parse(localStorage.getItem("breether-tiles") || "null");
+      if (raw && Array.isArray(raw.order)) {
+        const clean = raw.order.filter((k) => TILE_KEYS.includes(k));
+        TILE_KEYS.forEach((k) => { if (!clean.includes(k)) clean.push(k); });
+        tilesLayout.order = clean;
+      }
+      if (raw && Array.isArray(raw.hidden)) tilesLayout.hidden = raw.hidden.filter((k) => TILE_KEYS.includes(k));
+    } catch (e) {}
+  }
+  function applyTilesLayout() {
+    const grid = $("#tilesGrid");
+    if (!grid) return;
+    const byKey = {};
+    grid.querySelectorAll("[data-tile]").forEach((el) => { byKey[el.dataset.tile] = el; });
+    tilesLayout.order.forEach((k) => { if (byKey[k]) grid.appendChild(byKey[k]); });
+    grid.querySelectorAll("[data-tile]").forEach((el) => {
+      el.classList.toggle("tile-hidden", tilesLayout.hidden.includes(el.dataset.tile));
+    });
+  }
+  function renderTilesSettings() {
+    const box = $("#tilesSettingsList");
+    if (!box) return;
+    box.innerHTML = tilesLayout.order.map((k, i) => {
+      const def = TILE_DEFS.find((d) => d.key === k);
+      const hidden = tilesLayout.hidden.includes(k);
+      return `<div class="tile-setting-row${hidden ? " is-hidden" : ""}" data-tile-row="${k}">
+        <span class="tile-setting-name">${t(def.labelKey)}</span>
+        <button type="button" class="tile-mini-btn" data-tile-move="-1" ${i === 0 ? "disabled" : ""} aria-label="Monter">↑</button>
+        <button type="button" class="tile-mini-btn" data-tile-move="1" ${i === tilesLayout.order.length - 1 ? "disabled" : ""} aria-label="Descendre">↓</button>
+        <button type="button" class="tile-mini-btn" data-tile-toggle>${hidden ? t("tile_show") : t("tile_hide")}</button>
+      </div>`;
+    }).join("");
+  }
+
+  // --- Boussole de vent interactive ---------------------------------------
+  const CARDINALS16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
+  let windDirBase = null;
+  let windRestoreTimer = null;
+  function setWindArrow(deg) {
+    const arrow = $("#windArrow");
+    if (arrow) arrow.setAttribute("transform", `rotate(${deg} 50 50)`);
+    const label = $("#windDirLabel");
+    if (label) label.textContent = `${CARDINALS16[Math.round(deg / 22.5) % 16]} · ${Math.round(deg)}°`;
+  }
+  function setupWindCompass() {
+    const comp = $("#windCompass");
+    if (!comp) return;
+    let scrubbing = false;
+    const scrub = (e) => {
+      const r = comp.getBoundingClientRect();
+      if (!r.width) return;
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const deg = ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
+      scrubbing = true;
+      if (windRestoreTimer) { clearTimeout(windRestoreTimer); windRestoreTimer = null; }
+      setWindArrow(deg);
+    };
+    comp.addEventListener("pointerdown", (e) => { try { comp.setPointerCapture(e.pointerId); } catch (err) {} scrub(e); });
+    comp.addEventListener("pointermove", (e) => { if (scrubbing) scrub(e); });
+    const release = () => {
+      if (!scrubbing) return;
+      scrubbing = false;
+      windRestoreTimer = setTimeout(() => { if (windDirBase != null) setWindArrow(windDirBase); }, 2500);
+    };
+    comp.addEventListener("pointerup", release);
+    comp.addEventListener("pointercancel", release);
+    // Le glisser sur la boussole ne doit pas ouvrir le détail de la mesure vent.
+    comp.addEventListener("click", (e) => e.stopPropagation(), true);
+  }
+
+  // --- PM2,5 / PM10 (tuile qualité de l'air) --------------------------------
+  const pmCache = {};
+  async function loadPmValues(city) {
+    if (!city) return;
+    const key = `${Number(city.lat).toFixed(2)},${Number(city.lon).toFixed(2)}`;
+    const hit = pmCache[key];
+    const apply = (pm25, pm10) => {
+      const el = $("#tilePmSub");
+      if (el && isFinite(pm25) && isFinite(pm10)) {
+        el.textContent = `PM2,5 ${Math.round(pm25)} · PM10 ${Math.round(pm10)} µg/m³`;
+      }
+    };
+    if (hit && Date.now() - hit.at < 10 * 60 * 1000) { apply(hit.pm25, hit.pm10); return; }
+    try {
+      const resp = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}&current=pm2_5,pm10`);
+      if (!resp.ok) return;
+      const json = await resp.json();
+      const pm25 = json.current?.pm2_5, pm10 = json.current?.pm10;
+      pmCache[key] = { at: Date.now(), pm25, pm10 };
+      const cur = cityByKey(state.cityKey);
+      if (cur && cur.lat === city.lat && cur.lon === city.lon) apply(pm25, pm10);
+    } catch (e) {}
+  }
   let themeMode = "system";
 
   function applyThemeMode() {
@@ -374,6 +489,7 @@ const app = (() => {
     try { langMode = localStorage.getItem(LANG_KEY) || "system"; } catch (e) { langMode = "system"; }
     if (langMode !== "system" && !LANGS.includes(langMode)) langMode = "system";
     lang = resolveLang();
+    loadTilesLayout();
     try {
       const u = JSON.parse(localStorage.getItem(UNITS_KEY) || "null");
       if (u && typeof u === "object") {
@@ -414,6 +530,7 @@ const app = (() => {
     document.querySelectorAll(".accent-swatch").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-accent").toLowerCase() === cur.toLowerCase());
     });
+    renderTilesSettings();
   }
 
   function setupSettings() {
@@ -471,6 +588,31 @@ const app = (() => {
     bindUnit("unitPressure", "pressure");
     bindUnit("unitHour", "hour");
     $("#shareCardBtn")?.addEventListener("click", () => shareWeatherCard());
+    // Tuiles personnalisables : ordre (↑/↓) et visibilité, persistés.
+    $("#tilesSettingsList")?.addEventListener("click", (e) => {
+      const row = e.target.closest("[data-tile-row]");
+      if (!row) return;
+      const key = row.dataset.tileRow;
+      const idx = tilesLayout.order.indexOf(key);
+      if (idx < 0) return;
+      const moveBtn = e.target.closest("[data-tile-move]");
+      const toggleBtn = e.target.closest("[data-tile-toggle]");
+      if (moveBtn && !moveBtn.disabled) {
+        const dir = Number(moveBtn.dataset.tileMove);
+        const j = idx + dir;
+        if (j >= 0 && j < tilesLayout.order.length) {
+          [tilesLayout.order[idx], tilesLayout.order[j]] = [tilesLayout.order[j], tilesLayout.order[idx]];
+        }
+      } else if (toggleBtn) {
+        const h = tilesLayout.hidden.indexOf(key);
+        if (h >= 0) tilesLayout.hidden.splice(h, 1); else tilesLayout.hidden.push(key);
+      } else {
+        return;
+      }
+      saveTilesLayout();
+      applyTilesLayout();
+      renderTilesSettings();
+    });
     $("#installAppBtn")?.addEventListener("click", async () => {
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
@@ -807,6 +949,7 @@ const app = (() => {
     state.data = data;
     state.loading = false;
     loadWebcamTile(city, false);
+    loadPmValues(city);
     if (typeof BreetherRadar !== "undefined") BreetherRadar.setCity(cityByKey(state.cityKey));
     renderHome(data);
     loadSeasonNormal(city, data);
@@ -889,6 +1032,8 @@ const app = (() => {
 
     // Vent + rafales
     setText("tileWindVal", data.windVal != null ? data.windVal : "—");
+    windDirBase = data.windDir != null ? data.windDir : null;
+    if (windDirBase != null) setWindArrow(windDirBase);
     setText("tileWindUnit", windUnitLabel());
     if (data.gusts != null) setText("tileGust", "Rafales : " + data.gusts + " " + windUnitLabel());
 
@@ -2740,13 +2885,16 @@ const app = (() => {
     setupTrendDrag();
     setupTrendHover();
     setupArcInteractions();
+    setupWindCompass();
     setupDetailSwipe();
 
-    // Toutes les tuiles sont tapables -> page détail de la mesure (doc Breezy)
-    const tileMeasures = ["precipitation", "relative_humidity_2m", "uv_index", "wind_speed_10m", "visibility", "__aqi", "__pollen", "pressure_msl", "sunshine_duration", "sunshine_duration", null, null];
-    document.querySelectorAll("#tilesGrid .tile").forEach((tile, i) => {
-      const mk = tileMeasures[i];
-      if (mk) tile.addEventListener("click", () => app.openDetailMeasure(mk));
+    // Toutes les tuiles sont tapables -> page détail de la mesure (doc Breezy).
+    // Branchement par clé data-tile (et non par position) : l'ordre
+    // personnalisé des tuiles ne peut pas les permuter.
+    applyTilesLayout();
+    document.querySelectorAll("#tilesGrid .tile[data-tile]").forEach((tile) => {
+      const def = TILE_DEFS.find((d) => d.key === tile.dataset.tile);
+      if (def && def.measure) tile.addEventListener("click", () => app.openDetailMeasure(def.measure));
     });
     updateClock();
     setInterval(updateClock, 1000);
