@@ -13,7 +13,7 @@ const app = (() => {
       card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
       tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
       tile_vis: "Visibilité", tile_aqi: "Qual. de l'air", tile_pollen: "Pollen", tile_pressure: "Pression",
-      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", bg_atmoscene: "Atmoscene", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager", install_app: "Installer l'application", install_btn: "Installer", arc_night: "Nuit", xmas_title: "Décoration de Noël", xmas_auto: "Automatique (14-28 déc.)", xmas_on: "Activée", xmas_off: "Désactivée", tiles_title: "Tuiles de l'accueil", tile_hide: "Masquer", tile_show: "Afficher", models_title: "Fourchette des modèles (ECMWF · GFS · ICON)", season_vs: "Saison : {d} vs normale 1991-2020",
+      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", bg_atmoscene: "Atmoscene", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager", install_app: "Installer l'application", install_btn: "Installer", arc_night: "Nuit", webcam_refresh: "Actualiser l'image", tiles_title: "Tuiles de l'accueil", tile_hide: "Masquer", tile_show: "Afficher", models_title: "Fourchette des modèles (ECMWF · GFS · ICON)", season_vs: "Saison : {d} vs normale 1991-2020",
       journee: "Journée", nuit: "Nuit", feels: "Ressenti", jour: "Jour",
       rafales: "Rafales :", quantite: "Quantité :", ecart: "Écart :",
       degree_day: "Degré-jour de chauffe", precip_prob_title: "Probabilité de précipitation",
@@ -43,7 +43,7 @@ const app = (() => {
       card_hourly: "Hourly forecast", card_daily: "Daily forecast", alert_title: "Weather alerts",
       tile_precip: "Precipitation", tile_humidity: "Humidity", tile_uv: "UV index", tile_wind: "Wind",
       tile_vis: "Visibility", tile_aqi: "Air quality", tile_pollen: "Pollen", tile_pressure: "Pressure",
-      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", bg_atmoscene: "Atmoscene", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share", install_app: "Install the app", install_btn: "Install", arc_night: "Night", xmas_title: "Christmas decoration", xmas_auto: "Automatic (Dec 14-28)", xmas_on: "On", xmas_off: "Off", tiles_title: "Home tiles", tile_hide: "Hide", tile_show: "Show", models_title: "Model spread (ECMWF · GFS · ICON)", season_vs: "Season: {d} vs 1991–2020 normal",
+      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", bg_atmoscene: "Atmoscene", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share", install_app: "Install the app", install_btn: "Install", arc_night: "Night", webcam_refresh: "Refresh image", tiles_title: "Home tiles", tile_hide: "Hide", tile_show: "Show", models_title: "Model spread (ECMWF · GFS · ICON)", season_vs: "Season: {d} vs 1991–2020 normal",
       journee: "Daytime", nuit: "Night", feels: "Feels like", jour: "Day",
       rafales: "Gusts:", quantite: "Amount:", ecart: "Difference:",
       degree_day: "Heating degree-day", precip_prob_title: "Precipitation probability",
@@ -346,12 +346,11 @@ const app = (() => {
   function saveUnits() { try { localStorage.setItem(UNITS_KEY, JSON.stringify(units)); } catch (e) {} }
   let deferredInstallPrompt = null;
 
-  // --- Décoration de Noël : automatique du 14 au 28 décembre --------------
-  let xmasMode = "auto";
+  // --- Décoration de Noël : obligatoire du 14 au 28 décembre --------------
   function applyXmas() {
     const now = new Date();
     const inWindow = (now.getMonth() === 11 && now.getDate() >= 14) || (now.getMonth() === 0 && now.getDate() <= 28);
-    document.body.classList.toggle("xmas", xmasMode === "on" || (xmasMode === "auto" && inWindow));
+    document.body.classList.toggle("xmas", inWindow);
   }
 
   // --- Tuiles personnalisables : ordre + visibilité persistés -------------
@@ -399,11 +398,13 @@ const app = (() => {
     box.innerHTML = tilesLayout.order.map((k, i) => {
       const def = TILE_DEFS.find((d) => d.key === k);
       const hidden = tilesLayout.hidden.includes(k);
-      return `<div class="tile-setting-row${hidden ? " is-hidden" : ""}" data-tile-row="${k}">
-        <span class="tile-setting-name">${t(def.labelKey)}</span>
-        <button type="button" class="tile-mini-btn" data-tile-move="-1" ${i === 0 ? "disabled" : ""} aria-label="Monter">↑</button>
-        <button type="button" class="tile-mini-btn" data-tile-move="1" ${i === tilesLayout.order.length - 1 ? "disabled" : ""} aria-label="Descendre">↓</button>
-        <button type="button" class="tile-mini-btn" data-tile-toggle>${hidden ? t("tile_show") : t("tile_hide")}</button>
+      return `<div class="tile-card${hidden ? " is-hidden" : ""}" data-tile-row="${k}" draggable="true">
+        <span class="tile-card-name">${t(def.labelKey)}</span>
+        <div class="tile-card-actions">
+          <button type="button" class="tile-mini-btn" data-tile-move="-1" ${i === 0 ? "disabled" : ""} aria-label="Monter">↑</button>
+          <button type="button" class="tile-mini-btn" data-tile-move="1" ${i === tilesLayout.order.length - 1 ? "disabled" : ""} aria-label="Descendre">↓</button>
+          <button type="button" class="tile-mini-btn" data-tile-toggle>${hidden ? t("tile_show") : t("tile_hide")}</button>
+        </div>
       </div>`;
     }).join("");
   }
@@ -498,10 +499,6 @@ const app = (() => {
     if (langMode !== "system" && !LANGS.includes(langMode)) langMode = "system";
     lang = resolveLang();
     loadTilesLayout();
-    try {
-      const xm = localStorage.getItem("breether-xmas") || "auto";
-      if (["auto", "on", "off"].includes(xm)) xmasMode = xm;
-    } catch (e) {}
     applyXmas();
     try {
       const u = JSON.parse(localStorage.getItem(UNITS_KEY) || "null");
@@ -537,15 +534,15 @@ const app = (() => {
     });
     const langSel = $("#langSelect");
     if (langSel) langSel.value = langMode;
-    const unitSels = { unitTemp: units.temp, unitWind: units.wind, unitPrecip: units.precip, unitPressure: units.pressure, unitHour: units.hour };
-    for (const [id, v] of Object.entries(unitSels)) { const el = document.getElementById(id); if (el) el.value = v; }
+    document.querySelectorAll("[data-unit-group]").forEach((g) => {
+      const key = g.dataset.unitGroup;
+      g.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.unitValue === units[key]));
+    });
     const cur = (document.documentElement.style.getPropertyValue("--bw-primary") || "#205DAF").trim();
     document.querySelectorAll(".accent-swatch").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-accent").toLowerCase() === cur.toLowerCase());
     });
     renderTilesSettings();
-    const xmasSel = $("#xmasSelect");
-    if (xmasSel) xmasSel.value = xmasMode;
   }
 
   function setupSettings() {
@@ -581,33 +578,27 @@ const app = (() => {
         BreetherWeatherView.setBgMode(mode);
       }
     });
-    // Unités : les valeurs viennent de l'API (sauf pression, convertie à
-    // l'affichage) — on recharge donc les données de la ville affichée.
-    const bindUnit = (id, key) => {
-      document.getElementById(id)?.addEventListener("change", async (e) => {
-        units[key] = e.target.value;
-        saveUnits();
-        if (state.data) { state.data.hourlyFull = null; state.data.modelsDaily = null; detailFetchPromise = null; }
-        updateClock();
-        await render();
-        renderDrawer();
-        if (state.view === "detail" && state.data) {
-          await ensureDetailData();
-          renderDetail();
-        }
-      });
-    };
-    bindUnit("unitTemp", "temp");
-    bindUnit("unitWind", "wind");
-    bindUnit("unitPrecip", "precip");
-    bindUnit("unitPressure", "pressure");
-    bindUnit("unitHour", "hour");
-    $("#shareCardBtn")?.addEventListener("click", () => shareWeatherCard());
-    $("#xmasSelect")?.addEventListener("change", (e) => {
-      xmasMode = e.target.value;
-      try { localStorage.setItem("breether-xmas", xmasMode); } catch (err) {}
-      applyXmas();
+    // Unités (cartes segmentées) : les valeurs viennent de l'API (sauf
+    // pression, convertie à l'affichage) — on recharge les données affichées.
+    document.querySelector(".units-cards")?.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-unit-value]");
+      if (!btn) return;
+      const group = btn.closest("[data-unit-group]");
+      const key = group?.dataset.unitGroup;
+      if (!key || units[key] === btn.dataset.unitValue) return;
+      units[key] = btn.dataset.unitValue;
+      saveUnits();
+      renderSettingsState();
+      if (state.data) { state.data.hourlyFull = null; state.data.modelsDaily = null; detailFetchPromise = null; }
+      updateClock();
+      await render();
+      renderDrawer();
+      if (state.view === "detail" && state.data) {
+        await ensureDetailData();
+        renderDetail();
+      }
     });
+    $("#shareCardBtn")?.addEventListener("click", () => shareWeatherCard());
     // Tuiles personnalisables : ordre (↑/↓) et visibilité, persistés.
     $("#tilesSettingsList")?.addEventListener("click", (e) => {
       const row = e.target.closest("[data-tile-row]");
@@ -633,6 +624,33 @@ const app = (() => {
       applyTilesLayout();
       renderTilesSettings();
     });
+    // Glisser-déposer des cartes-tuiles (en plus des boutons ↑/↓, utile au tactile).
+    const tilesBox = $("#tilesSettingsList");
+    if (tilesBox) {
+      let dragEl = null;
+      tilesBox.addEventListener("dragstart", (e) => {
+        dragEl = e.target.closest("[data-tile-row]");
+        if (dragEl) { dragEl.classList.add("dragging"); try { e.dataTransfer.effectAllowed = "move"; } catch (err) {} }
+      });
+      tilesBox.addEventListener("dragover", (e) => {
+        if (!dragEl) return;
+        const over = e.target.closest("[data-tile-row]");
+        if (!over || over === dragEl) return;
+        e.preventDefault();
+        const rect = over.getBoundingClientRect();
+        const after = (e.clientY - rect.top) > rect.height / 2;
+        tilesBox.insertBefore(dragEl, after ? over.nextSibling : over);
+      });
+      tilesBox.addEventListener("dragend", () => {
+        if (!dragEl) return;
+        dragEl.classList.remove("dragging");
+        tilesLayout.order = [...tilesBox.querySelectorAll("[data-tile-row]")].map((el) => el.dataset.tileRow);
+        dragEl = null;
+        saveTilesLayout();
+        applyTilesLayout();
+        renderTilesSettings();
+      });
+    }
     $("#installAppBtn")?.addEventListener("click", async () => {
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
@@ -2205,6 +2223,43 @@ const app = (() => {
     zone.addEventListener("pointercancel", () => { startX = null; });
   }
 
+  // --- Webcam plein écran (même esprit que le radar plein écran) ----------
+  function openWebcamView() {
+    if (!currentWebcam) return;
+    const view = $("#view-webcam");
+    if (!view) return;
+    const titleEl = $("#webcamViewTitle");
+    if (titleEl) titleEl.textContent = currentWebcam.title;
+    const distEl = $("#webcamViewDist");
+    if (distEl) distEl.textContent = formatDistanceKm(currentWebcam.distKm);
+    const link = $("#webcamViewLink");
+    if (link && currentWebcam.id != null) link.href = `https://webcams.windy.com/webcams/${currentWebcam.id}`;
+    const img = $("#webcamBigImg");
+    if (img) {
+      img.alt = currentWebcam.title;
+      img.src = currentWebcam.img + (currentWebcam.img.includes("?") ? "&" : "?") + "t=" + Date.now();
+    }
+    view.classList.remove("hidden");
+    document.body.classList.add("webcam-open");
+    if (window.BreetherWeatherView?.setPaused) BreetherWeatherView.setPaused(true);
+    window.scrollTo(0, 0);
+  }
+
+  function closeWebcamView() {
+    const view = $("#view-webcam");
+    if (view) view.classList.add("hidden");
+    document.body.classList.remove("webcam-open");
+    if (window.BreetherWeatherView?.setPaused) {
+      BreetherWeatherView.setPaused(document.body.classList.contains("detail-open"));
+    }
+  }
+
+  async function refreshWebcamView() {
+    const city = cityByKey(state.cityKey);
+    if (city) await loadWebcamTile(city, true);
+    if (currentWebcam) openWebcamView();
+  }
+
   // --- « Est-ce normal pour la saison ? » (normales 1991-2020, archive) --
   const seasonCache = {};
   async function loadSeasonNormal(city, data) {
@@ -2381,6 +2436,7 @@ const app = (() => {
   const WINDY_WEBCAMS_KEY = "IwKMGPOfD2jovoPZ80lQ8rYgddaWah6m";
   const WEBCAM_REFRESH_MS = 10 * 60 * 1000;
   let webcamLoadedFor = "", webcamLoadedAt = 0, webcamInflightKey = "";
+  let currentWebcam = null;
 
   function haversineKm(lat1, lon1, lat2, lon2) {
     const R = 6371, rad = Math.PI / 180;
@@ -2424,6 +2480,7 @@ const app = (() => {
   }
 
   function setWebcamTileError() {
+    currentWebcam = null;
     const tile = $("#tileWebcam");
     if (tile) tile.classList.add("is-error");
     const img = $("#webcamImg");
@@ -2451,6 +2508,7 @@ const app = (() => {
       webcamLoadedFor = key;
       webcamLoadedAt = Date.now();
       if (!w) { setWebcamTileError(); return; }
+      currentWebcam = w;
       const tile = $("#tileWebcam");
       if (tile) tile.classList.remove("is-error");
       const img = $("#webcamImg");
@@ -2690,13 +2748,28 @@ const app = (() => {
   }
 
   function flashLocateError() {
-    document.querySelectorAll(".locate-btn").forEach((btn) => {
-      const label = btn.querySelector("span");
-      if (!label) return;
-      const prev = label.textContent;
-      label.textContent = t("locate_unavailable");
+    document.querySelectorAll(".search-locate-btn").forEach((btn) => {
       btn.classList.add("is-error");
-      setTimeout(() => { label.textContent = prev; btn.classList.remove("is-error"); }, 3000);
+      setTimeout(() => btn.classList.remove("is-error"), 3000);
+    });
+  }
+
+  // Barre de recherche : l'icône « Ma position » laisse place à la loupe
+  // dès la saisie ; la loupe ferme le clavier sur mobile (blur de l'input).
+  function setupSearchBars() {
+    document.querySelectorAll(".search-wrap").forEach((wrap) => {
+      const input = wrap.querySelector("input");
+      const locateBtn = wrap.querySelector(".search-locate-btn");
+      const submitBtn = wrap.querySelector(".search-submit-btn");
+      if (!input || !locateBtn || !submitBtn) return;
+      const sync = () => {
+        const hasText = input.value.length > 0;
+        locateBtn.hidden = hasText;
+        submitBtn.hidden = !hasText;
+      };
+      input.addEventListener("input", sync);
+      submitBtn.addEventListener("click", () => input.blur());
+      sync();
     });
   }
 
@@ -2905,6 +2978,7 @@ const app = (() => {
     setupTrendDrag();
     setupTrendHover();
     setupArcInteractions();
+    setupSearchBars();
     setupWindCompass();
     setupDetailSwipe();
 
@@ -2920,6 +2994,7 @@ const app = (() => {
     setInterval(updateClock, 1000);
     // Webcam : recharge forcée toutes les 10 minutes (URLs d'images temporaires)
     setInterval(() => { const c = cityByKey(state.cityKey); if (c) loadWebcamTile(c, true); }, WEBCAM_REFRESH_MS);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeWebcamView(); });
     // Raccourci PWA « Ma position » (?locate=1) : lancer la géolocalisation.
     try { if (new URLSearchParams(location.search).get("locate") === "1") setTimeout(() => locateMe(), 400); } catch (e) {}
     // PWA : service worker (cache hors-ligne) + bouton d'installation.
@@ -2957,7 +3032,7 @@ const app = (() => {
     });
   }
 
-  return { init, toggleDrawer, closeDrawer, selectCity, selectSearchedCity, locateMe, shareCurrent, shareWeatherCard, refresh, toggleTheme, openDetail, openDetailMeasure, openHour, setDetailDay, setMeasure, setDataMode, toggleMeasureMenu, showHome, toggleCityMenu, setPinned, shareCity, deleteCity };
+  return { init, toggleDrawer, closeDrawer, selectCity, selectSearchedCity, locateMe, shareCurrent, shareWeatherCard, openWebcamView, closeWebcamView, refreshWebcamView, refresh, toggleTheme, openDetail, openDetailMeasure, openHour, setDetailDay, setMeasure, setDataMode, toggleMeasureMenu, showHome, toggleCityMenu, setPinned, shareCity, deleteCity };
 })();
 
 // Exposition explicite pour les handlers inline (onclick="app.…") :
