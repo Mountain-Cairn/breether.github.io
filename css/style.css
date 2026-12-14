@@ -395,8 +395,15 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 .wicon.wind svg { fill: #6271B7; }
 [data-theme="dark"] .quick-info-item { background: var(--bw-surfaceVariant); }
 .toolbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: flex-start; gap: 4px; height: 64px; padding: 0 8px; background: transparent; }
-.toolbar .nav-list, .toolbar .nav-close { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; color: var(--bw-onSurface); background: transparent; border: none; cursor: pointer; font-size: 24px; }
-.toolbar .nav-list:hover, .toolbar .nav-close:hover { background: var(--bw-surfaceVariant); }
+.toolbar .nav-list, .toolbar .nav-close, .toolbar .nav-share { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; color: var(--bw-onSurface); background: transparent; border: none; cursor: pointer; font-size: 24px; flex: none; }
+.toolbar .nav-list:hover, .toolbar .nav-close:hover, .toolbar .nav-share:hover { background: var(--bw-surfaceVariant); }
+.toolbar .nav-share.copied { color: var(--bw-primary); background: var(--bw-primaryContainer); }
+body.weather-dark-text .toolbar .nav-share, body.uw-dark-sky .toolbar .nav-share { color: #FFFFFF; }
+.locate-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--bw-outline); background: var(--bw-surfaceVariant); color: var(--bw-onSurface); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.locate-btn:active { transform: scale(0.98); }
+.locate-btn.is-error { color: var(--bw-error); border-color: var(--bw-error); }
+.welcome-inner .locate-btn { margin-top: 18px; }
+.drawer-locate { width: calc(100% - 32px); margin: 10px 16px 2px; }
 .toolbar .title { font-size: var(--fs-title); font-weight: 700; letter-spacing: 0.01em; color: var(--bw-onSurface); margin-left: 2px; }
 
 /* ==========================================================================

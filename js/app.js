@@ -13,7 +13,7 @@ const app = (() => {
       card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
       tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
       tile_vis: "Visibilité", tile_aqi: "Qual. de l'air", tile_pollen: "Pollen", tile_pressure: "Pression",
-      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather",
+      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager",
       journee: "Journée", nuit: "Nuit", feels: "Ressenti", jour: "Jour",
       rafales: "Rafales :", quantite: "Quantité :", ecart: "Écart :",
       degree_day: "Degré-jour de chauffe", precip_prob_title: "Probabilité de précipitation",
@@ -43,7 +43,7 @@ const app = (() => {
       card_hourly: "Hourly forecast", card_daily: "Daily forecast", alert_title: "Weather alerts",
       tile_precip: "Precipitation", tile_humidity: "Humidity", tile_uv: "UV index", tile_wind: "Wind",
       tile_vis: "Visibility", tile_aqi: "Air quality", tile_pollen: "Pollen", tile_pressure: "Pressure",
-      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather",
+      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share",
       journee: "Daytime", nuit: "Night", feels: "Feels like", jour: "Day",
       rafales: "Gusts:", quantite: "Amount:", ecart: "Difference:",
       degree_day: "Heating degree-day", precip_prob_title: "Precipitation probability",
@@ -302,6 +302,48 @@ const app = (() => {
   const THEME_MODE_KEY = "breether-theme-mode";
   const LANG_KEY = "breether-lang";
   const ACCENT_KEY = "breether-accent";
+  const UNITS_KEY = "breether-units";
+  let units = { temp: "c", wind: "kmh", precip: "mm", pressure: "hpa", hour: "24" };
+  function windUnitLabel() { return units.wind === "ms" ? "m/s" : units.wind === "mph" ? "mph" : "km/h"; }
+  function precipUnitLabel() { return units.precip === "in" ? "in" : "mm"; }
+  function tempUnitLabel() { return units.temp === "f" ? "°F" : "°C"; }
+  function fmtPressure(hpa) {
+    if (hpa == null || !isFinite(hpa)) return "--";
+    return units.pressure === "inhg" ? (hpa * 0.02953).toFixed(2) + " inHg" : Math.round(hpa) + " hPa";
+  }
+  function fmtVisibility(m) {
+    if (m == null || !isFinite(m)) return "--";
+    if (units.wind === "mph") return (m / 1609.34).toFixed(1).replace(".", ",") + " mi";
+    return Math.round(m / 1000) + " km";
+  }
+  function fmtHourLabel(h) {
+    const hh = ((Math.round(h) % 24) + 24) % 24;
+    if (units.hour === "12") {
+      const h12 = ((hh + 11) % 12) + 1;
+      return `${h12} ${hh < 12 ? "AM" : "PM"}`;
+    }
+    return String(hh).padStart(2, "0") + ":00";
+  }
+  function fmtTimeHM(hm) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || ""));
+    if (!m) return hm || "--:--";
+    const h = Number(m[1]);
+    if (units.hour === "12") {
+      const h12 = ((h + 11) % 12) + 1;
+      return `${h12}:${m[2]} ${h < 12 ? "AM" : "PM"}`;
+    }
+    return `${String(h).padStart(2, "0")}:${m[2]}`;
+  }
+  // Unités demandées à Open-Meteo (la pression n'y est pas convertible : voir fmtPressure)
+  function unitsQueryParams() {
+    let q = "";
+    if (units.temp === "f") q += "&temperature_unit=fahrenheit";
+    if (units.wind === "ms") q += "&wind_speed_unit=ms";
+    else if (units.wind === "mph") q += "&wind_speed_unit=mph";
+    if (units.precip === "in") q += "&precipitation_unit=inch";
+    return q;
+  }
+  function saveUnits() { try { localStorage.setItem(UNITS_KEY, JSON.stringify(units)); } catch (e) {} }
   let themeMode = "system";
 
   function applyThemeMode() {
@@ -331,6 +373,16 @@ const app = (() => {
     try { langMode = localStorage.getItem(LANG_KEY) || "system"; } catch (e) { langMode = "system"; }
     if (langMode !== "system" && !LANGS.includes(langMode)) langMode = "system";
     lang = resolveLang();
+    try {
+      const u = JSON.parse(localStorage.getItem(UNITS_KEY) || "null");
+      if (u && typeof u === "object") {
+        if (["c", "f"].includes(u.temp)) units.temp = u.temp;
+        if (["kmh", "ms", "mph"].includes(u.wind)) units.wind = u.wind;
+        if (["mm", "in"].includes(u.precip)) units.precip = u.precip;
+        if (["hpa", "inhg"].includes(u.pressure)) units.pressure = u.pressure;
+        if (["24", "12"].includes(u.hour)) units.hour = u.hour;
+      }
+    } catch (e) {}
     applyThemeMode();
     try {
       const acc = localStorage.getItem(ACCENT_KEY);
@@ -355,6 +407,8 @@ const app = (() => {
     });
     const langSel = $("#langSelect");
     if (langSel) langSel.value = langMode;
+    const unitSels = { unitTemp: units.temp, unitWind: units.wind, unitPrecip: units.precip, unitPressure: units.pressure, unitHour: units.hour };
+    for (const [id, v] of Object.entries(unitSels)) { const el = document.getElementById(id); if (el) el.value = v; }
     const cur = (document.documentElement.style.getPropertyValue("--bw-primary") || "#205DAF").trim();
     document.querySelectorAll(".accent-swatch").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-accent").toLowerCase() === cur.toLowerCase());
@@ -394,6 +448,28 @@ const app = (() => {
         BreetherWeatherView.setBgMode(mode);
       }
     });
+    // Unités : les valeurs viennent de l'API (sauf pression, convertie à
+    // l'affichage) — on recharge donc les données de la ville affichée.
+    const bindUnit = (id, key) => {
+      document.getElementById(id)?.addEventListener("change", async (e) => {
+        units[key] = e.target.value;
+        saveUnits();
+        if (state.data) { state.data.hourlyFull = null; detailFetchPromise = null; }
+        updateClock();
+        await render();
+        renderDrawer();
+        if (state.view === "detail" && state.data) {
+          await ensureDetailData();
+          renderDetail();
+        }
+      });
+    };
+    bindUnit("unitTemp", "temp");
+    bindUnit("unitWind", "wind");
+    bindUnit("unitPrecip", "precip");
+    bindUnit("unitPressure", "pressure");
+    bindUnit("unitHour", "hour");
+    $("#shareCardBtn")?.addEventListener("click", () => shareWeatherCard());
     sw?.addEventListener("click", (e) => {
       const b = e.target.closest("[data-accent]");
       if (!b) return;
@@ -560,12 +636,12 @@ const app = (() => {
       `?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}` +
       "&current=temperature_2m,relative_humidity_2m,apparent_temperature," +
       "weather_code,is_day,pressure_msl,wind_speed_10m,uv_index,visibility," +
-      "precipitation,european_aqi,dew_point_2m,wind_gusts_10m" +
+      "precipitation,european_aqi,dew_point_2m,wind_gusts_10m,wind_direction_10m" +
       "&hourly=temperature_2m,weather_code" +
       "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise," +
       "sunset,precipitation_sum,precipitation_probability_max,uv_index_max" +
       "&forecast_days=16" +
-      "&timezone=auto";
+      "&timezone=auto" + unitsQueryParams();
     const resp = await fetch(url);
     if (!resp.ok) throw new Error("Open-Meteo HTTP " + resp.status);
     return resp.json();
@@ -590,7 +666,7 @@ const app = (() => {
       const t = new Date(hourly.time[i]).getTime();
       if (t < nowMs) continue;
       hours.push({
-        time: String(new Date(hourly.time[i]).getHours()).padStart(2, "0") + ":00",
+        time: fmtHourLabel(new Date(hourly.time[i]).getHours()),
         iso: hourly.time[i],
         dateIso: String(hourly.time[i]).slice(0, 10),
         icon: codeToIcon(hourly.weather_code[i] ?? 3),
@@ -651,18 +727,19 @@ const app = (() => {
       tempMax: halfDayMax != null ? Math.round(halfDayMax) : (days[0] ? days[0].hi : temp + 4),
       tempMin: halfNightMin != null ? Math.round(halfNightMin) : (days[0] ? days[0].lo : temp - 4),
       aqi: aqi ?? 0,
-      sunrise: sunrise ? sunrise.slice(11, 16) : "--:--",
-      sunset: sunset ? sunset.slice(11, 16) : "--:--",
+      sunrise: sunrise ? fmtTimeHM(sunrise.slice(11, 16)) : "--:--",
+      sunset: sunset ? fmtTimeHM(sunset.slice(11, 16)) : "--:--",
       moon: "Lune",
-      wind: cur.wind_speed_10m != null ? Math.round(cur.wind_speed_10m) + " km/h" : "--",
+      wind: cur.wind_speed_10m != null ? Math.round(cur.wind_speed_10m) + " " + windUnitLabel() : "--",
+      windDir: cur.wind_direction_10m != null ? Math.round(cur.wind_direction_10m) : null,
       windVal: cur.wind_speed_10m != null ? Math.round(cur.wind_speed_10m) : null,
       gusts: cur.wind_gusts_10m != null ? Math.round(cur.wind_gusts_10m) : null,
       dewPoint: cur.dew_point_2m != null ? Math.round(cur.dew_point_2m) : null,
       humidity: cur.relative_humidity_2m != null ? cur.relative_humidity_2m + "%" : "--",
-      pressure: cur.pressure_msl != null ? cur.pressure_msl + " hPa" : "--",
+      pressure: fmtPressure(cur.pressure_msl),
       uv: cur.uv_index != null ? Math.round(cur.uv_index) : "--",
-      visibility: cur.visibility != null ? Math.round(cur.visibility / 1000) + " km" : "--",
-      precip: cur.precipitation != null ? cur.precipitation + " mm" : "--",
+      visibility: fmtVisibility(cur.visibility),
+      precip: cur.precipitation != null ? cur.precipitation + " " + precipUnitLabel() : "--",
       hours,
       days,
       hourly: hourly,
@@ -750,6 +827,8 @@ const app = (() => {
     $("#toolbarTitle").textContent = data.name;
     const tempEl = $("#heroTempValue");
     if (tempEl) tempEl.textContent = data.temp;
+    const tempUnitEl = $("#heroTempUnit");
+    if (tempUnitEl) tempUnitEl.textContent = tempUnitLabel();
     $("#heroCondition").textContent = cityConditionLabel(data.condition);
     $("#heroRange").textContent = isDay
       ? t("jour") + " : " + data.tempMax + "° • " + t("nuit") + " : " + data.tempMin + "°"
@@ -779,7 +858,7 @@ const app = (() => {
 
     // Précipitation
     setText("tilePrecipVal", data.precip);
-    setText("tilePrecipSub", data.days[0] && data.days[0].precip != null ? "Total du jour " + data.days[0].precip + " mm" : "—");
+    setText("tilePrecipSub", data.days[0] && data.days[0].precip != null ? "Total du jour " + data.days[0].precip + " " + precipUnitLabel() : "—");
 
     // Humidité + point de rosée
     setText("tileHumidityVal", data.humidity);
@@ -800,11 +879,14 @@ const app = (() => {
 
     // Vent + rafales
     setText("tileWindVal", data.windVal != null ? data.windVal : "—");
-    if (data.gusts != null) setText("tileGust", "Rafales : " + data.gusts + " km/h");
+    setText("tileWindUnit", windUnitLabel());
+    if (data.gusts != null) setText("tileGust", "Rafales : " + data.gusts + " " + windUnitLabel());
 
     // Visibilité
-    const visKm = data.visibility && data.visibility !== "--" ? parseFloat(String(data.visibility)) : null;
-    setText("tileVisVal", data.visibility && data.visibility !== "--" ? String(data.visibility).replace(" km", "") : "—");
+    const visNum = data.visibility && data.visibility !== "--" ? parseFloat(String(data.visibility)) : null;
+    const visKm = visNum == null ? null : (units.wind === "mph" ? visNum * 1.60934 : visNum);
+    setText("tileVisVal", data.visibility && data.visibility !== "--" ? String(data.visibility).replace(/\s*(km|mi)$/, "") : "—");
+    setText("tileVisUnit", units.wind === "mph" ? "mi" : "km");
     setText("tileVisLevel", visKm == null ? "—" : visKm >= 10 ? t("vis_bonne") : visKm >= 4 ? t("vis_moderee") : visKm >= 1 ? t("uv_faible") : t("vis_tres_faible"));
 
     // Qualité de l'air : jauge circulaire colorée selon le niveau
@@ -819,7 +901,13 @@ const app = (() => {
 
     // Pression : jauge bleue 980-1050 hPa, valeur en atm
     const hpa = data.pressure && data.pressure !== "--" ? parseFloat(String(data.pressure)) : null;
-    setText("tilePressureVal", hpa ? (hpa / 1013.25).toFixed(2).replace(".", ",") : "—");
+    if (units.pressure === "inhg") {
+      setText("tilePressureVal", hpa ? (hpa * 0.02953).toFixed(2).replace(".", ",") : "—");
+      setText("tilePressureUnit", "inHg");
+    } else {
+      setText("tilePressureVal", hpa ? (hpa / 1013.25).toFixed(2).replace(".", ",") : "—");
+      setText("tilePressureUnit", "atm");
+    }
     setText("tilePressureSub", data.pressure);
     const pArc = document.getElementById("tilePressureArc");
     if (pArc && hpa) {
@@ -830,7 +918,7 @@ const app = (() => {
     // Soleil : position du soleil sur son arc selon l'heure locale de la ville
     setText("tileSunrise", data.sunrise);
     setText("tileSunset", data.sunset);
-    const toMin = (s) => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+    const toMin = (s) => { const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i.exec(s || ""); if (!m) return null; let hh = +m[1]; if (m[3]) { const pm = m[3].toUpperCase() === "PM"; if (pm && hh < 12) hh += 12; if (!pm && hh === 12) hh = 0; } return hh * 60 + (+m[2]); };
     const sr = toMin(data.sunrise), ss = toMin(data.sunset);
     const nowDate = new Date();
     const nowMin = nowDate.getHours() * 60 + nowDate.getMinutes();
@@ -1068,15 +1156,15 @@ const app = (() => {
   // ==========================================================================
   const MEASURES = [
     { key: "temperature_2m", label: "Température", title: "Conditions", icon: "ico-menu-device_thermostat", unit: "°C", color: "#4FA8C9", fmt: (v) => Math.round(v) + "°" },
-    { key: "wind_speed_10m", label: "Vent", title: "Vent", icon: "ico-menu-wind", unit: "km/h", color: "#3D7EC9", fmt: (v) => Math.round(v) + " km/h" },
+    { key: "wind_speed_10m", label: "Vent", title: "Vent", icon: "ico-menu-wind", unit: "km/h", color: "#3D7EC9", fmt: (v) => Math.round(v) + " " + windUnitLabel() },
     { key: "__aqi", label: "Qualité de l'air", title: "Qualité de l'air", icon: "ico-haze", unit: "", color: "#E8A317", fmt: (v) => String(v) },
     { key: "__pollen", label: "Pollen", title: "Pollen", icon: "ico-menu-allergy", unit: "", color: "#9AA0A6", fmt: (v) => String(v) },
     { key: "uv_index", label: "Indice UV", title: "Indice UV", icon: "ico-menu-uv", unit: "", color: "#E8A317", fmt: (v) => (Math.round(v * 10) / 10) + "" },
-    { key: "precipitation", label: "Précipitation", title: "Précipitation", icon: "ico-menu-precipitation", unit: "mm", color: "#3D7EC9", fmt: (v) => (Math.round(v * 10) / 10) + " mm" },
+    { key: "precipitation", label: "Précipitation", title: "Précipitation", icon: "ico-menu-precipitation", unit: "mm", color: "#3D7EC9", fmt: (v) => (Math.round(v * 10) / 10) + " " + precipUnitLabel() },
     { key: "relative_humidity_2m", label: "Humidité", title: "Humidité", icon: "ico-menu-humidity_percentage", unit: "%", color: "#4CAF50", fmt: (v) => Math.round(v) + " %" },
-    { key: "pressure_msl", label: "Pression", title: "Pression", icon: "ico-menu-gauge", unit: "hPa", color: "#7986CB", fmt: (v) => Math.round(v) + " hPa" },
+    { key: "pressure_msl", label: "Pression", title: "Pression", icon: "ico-menu-gauge", unit: "hPa", color: "#7986CB", fmt: (v) => fmtPressure(v) },
     { key: "cloud_cover", label: "Couverture nuageuse", title: "Couverture nuageuse", icon: "ico-menu-cloud", unit: "%", color: "#7E94A8", fmt: (v) => Math.round(v) + " %" },
-    { key: "visibility", label: "Visibilité", title: "Visibilité", icon: "ico-menu-eye", unit: "km", color: "#B5892E", fmt: (v) => (Math.round(v / 100) / 10) + " km" },
+    { key: "visibility", label: "Visibilité", title: "Visibilité", icon: "ico-menu-eye", unit: "km", color: "#B5892E", fmt: (v) => units.wind === "mph" ? (Math.round(v / 160.934) / 10) + " mi" : (Math.round(v / 100) / 10) + " km" },
     { key: "sunshine_duration", label: "Soleil & lune", title: "Soleil & lune", icon: "ico-moon", unit: "h", color: "#E8A317", fmt: (v) => (Math.round(v / 360) / 10) + " h" },
   ];
 
@@ -1140,7 +1228,8 @@ const app = (() => {
       if (!String(h.time[i]).startsWith(iso)) continue;
       const d = new Date(h.time[i]);
       out.push({
-        label: String(d.getHours()).padStart(2, "0") + ":00",
+        label: fmtHourLabel(d.getHours()),
+        hour24: d.getHours(),
         idx: i,
         icon: codeToIcon(h.weather_code?.[i] ?? 3),
         isDayHour: isDayAtIso(h.time[i]),
@@ -1339,7 +1428,7 @@ const app = (() => {
     if (!svgEl) {
       if (measure.key === "precipitation") {
         const qMax2 = Math.max(0, ...points.map((pp) => (typeof pp.precip === "number" ? pp.precip : 0)));
-        $("#detailChartCaption").textContent = `Probabilité max ${Math.round(Math.max(...vals))} % • quantité max ${(Math.round(qMax2 * 10) / 10)} mm`;
+        $("#detailChartCaption").textContent = `Probabilité max ${Math.round(Math.max(...vals))} % • quantité max ${(Math.round(qMax2 * 10) / 10)} ${precipUnitLabel()}`;
       } else {
         const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
         $("#detailChartCaption").textContent = `${measure.label} • min ${measure.fmt(Math.min(...vals))} • moy ${measure.fmt(avg)} • max ${measure.fmt(Math.max(...vals))}`;
@@ -1384,9 +1473,9 @@ const app = (() => {
     // Vent montre des km/h + rafales, UV un indice max, etc.)
     const isCond = measure.key === "temperature_2m";
     const nextDayPts = data.days[dayIdx + 1] ? hourlyForDay(data.days[dayIdx + 1].iso) : [];
-    const inDay = (p) => { const h = parseInt(p.label, 10); return h >= 6 && h < 18; };
+    const inDay = (p) => { const h = p.hour24 != null ? p.hour24 : parseInt(p.label, 10); return h >= 6 && h < 18; };
     const dayPtsM = points.filter(inDay);
-    const nightPtsM = points.filter((p) => !inDay(p)).concat(nextDayPts.filter((p) => parseInt(p.label, 10) < 6));
+    const nightPtsM = points.filter((p) => !inDay(p)).concat(nextDayPts.filter((p) => (p.hour24 != null ? p.hour24 : parseInt(p.label, 10)) < 6));
     const valsOf = (arr, key) => arr.map((p) => measureValue(p, key)).filter(isFinite);
     const aggOf = (arr, key) => {
       const vs = valsOf(arr, key);
@@ -1395,12 +1484,12 @@ const app = (() => {
     };
     const fmtVal = (key, v) => {
       if (v == null || !isFinite(v)) return "—";
-      if (key === "wind_speed_10m") return fmtFr1(v) + " km/h";
+      if (key === "wind_speed_10m") return fmtFr1(v) + " " + windUnitLabel();
       if (key === "uv_index") return fmtFr1(v);
       if (key === "precipitation") return Math.round(v) + " %";
       if (key === "sunshine_duration") return fmtFr1(v) + " h";
-      if (key === "visibility") return fmtFr1(v / 1000) + " km";
-      if (key === "pressure_msl") return Math.round(v) + " hPa";
+      if (key === "visibility") return units.wind === "mph" ? fmtFr1(v / 1609.34) + " mi" : fmtFr1(v / 1000) + " km";
+      if (key === "pressure_msl") return fmtPressure(v);
       return Math.round(v) + (key === "cloud_cover" || key === "relative_humidity_2m" ? " %" : "");
     };
     const meanDir = (arr) => {
@@ -1441,13 +1530,13 @@ const app = (() => {
       if (isWind) {
         const gDay = dayPtsM.map((p) => p.gusts).filter((v) => typeof v === "number");
         const gNight = nightPtsM.map((p) => p.gusts).filter((v) => typeof v === "number");
-        $("#sumDayEcart").textContent = gDay.length ? t("rafales") + " " + fmtFr1(Math.max(...gDay)) + " km/h" : "";
-        $("#sumNightEcart").textContent = gNight.length ? t("rafales") + " " + fmtFr1(Math.max(...gNight)) + " km/h" : "";
+        $("#sumDayEcart").textContent = gDay.length ? t("rafales") + " " + fmtFr1(Math.max(...gDay)) + " " + windUnitLabel() : "";
+        $("#sumNightEcart").textContent = gNight.length ? t("rafales") + " " + fmtFr1(Math.max(...gNight)) + " " + windUnitLabel() : "";
       } else if (key === "precipitation") {
         const qDay = dayPtsM.reduce((a, p) => a + (typeof p.precip === "number" ? p.precip : 0), 0);
         const qNight = nightPtsM.reduce((a, p) => a + (typeof p.precip === "number" ? p.precip : 0), 0);
-        $("#sumDayEcart").textContent = t("quantite") + " " + fmtFr1(qDay) + " mm";
-        $("#sumNightEcart").textContent = t("quantite") + " " + fmtFr1(qNight) + " mm";
+        $("#sumDayEcart").textContent = t("quantite") + " " + fmtFr1(qDay) + " " + precipUnitLabel();
+        $("#sumNightEcart").textContent = t("quantite") + " " + fmtFr1(qNight) + " " + precipUnitLabel();
       } else if (key === "uv_index") {
         $("#sumDayEcart").textContent = dayV != null ? (dayV <= 2 ? t("uv_faible") : dayV <= 5 ? t("uv_modere") : dayV <= 7 ? t("uv_eleve") : dayV <= 10 ? t("uv_tres_eleve") : t("uv_extreme")) : "";
         $("#sumNightEcart").textContent = "Nuit";
@@ -1513,14 +1602,17 @@ const app = (() => {
     // moyenne (min+max)/2 ; <15 -> 18-moy (chauffe), >24 -> moy-21 (froid)
     const ddEl = $("#degreeDaysValue");
     if (ddEl) {
-      const meanT = (typeof day.hi === "number" && typeof day.lo === "number") ? (day.hi + day.lo) / 2 : null;
-      const dd = meanT == null ? null : meanT < 15 ? 18 - meanT : meanT > 24 ? meanT - 21 : 0;
-      ddEl.textContent = dd != null ? fmtFr1(dd) + " °C" : "—";
+      // Degrés-jours définis en °C : reconvertir la moyenne si l'affichage est en °F
+      const meanRaw = (typeof day.hi === "number" && typeof day.lo === "number") ? (day.hi + day.lo) / 2 : null;
+      const meanC = meanRaw == null ? null : (units.temp === "f" ? (meanRaw - 32) * 5 / 9 : meanRaw);
+      const ddC = meanC == null ? null : meanC < 15 ? 18 - meanC : meanC > 24 ? meanC - 21 : 0;
+      const ddDisp = ddC == null ? null : (units.temp === "f" ? ddC * 1.8 : ddC);
+      ddEl.textContent = ddDisp != null ? fmtFr1(ddDisp) + " " + tempUnitLabel() : "—";
     }
 
     // Probabilité de précipitation journée / nuit (max horaire)
-    const dayProbs = points.filter((p) => { const h = parseInt(p.label, 10); return h >= 6 && h < 19 && typeof p.prob === "number"; }).map((p) => p.prob);
-    const nightProbs = points.filter((p) => { const h = parseInt(p.label, 10); return (h < 6 || h >= 19) && typeof p.prob === "number"; }).map((p) => p.prob);
+    const dayProbs = points.filter((p) => { const h = p.hour24 != null ? p.hour24 : parseInt(p.label, 10); return h >= 6 && h < 19 && typeof p.prob === "number"; }).map((p) => p.prob);
+    const nightProbs = points.filter((p) => { const h = p.hour24 != null ? p.hour24 : parseInt(p.label, 10); return (h < 6 || h >= 19) && typeof p.prob === "number"; }).map((p) => p.prob);
     $("#sumPrecipDay").textContent = dayProbs.length ? Math.round(Math.max(...dayProbs)) + " %" : (day.precipProb != null ? Math.round(day.precipProb) + " %" : "— %");
     $("#sumPrecipNight").textContent = nightProbs.length ? Math.round(Math.max(...nightProbs)) + " %" : "— %";
 
@@ -1609,7 +1701,7 @@ const app = (() => {
     const url = "https://api.open-meteo.com/v1/forecast"
       + `?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}`
       + "&hourly=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,dew_point_2m,cloud_cover,precipitation,precipitation_probability,relative_humidity_2m,pressure_msl,sunshine_duration,uv_index,visibility"
-      + "&daily=temperature_2m_max&forecast_days=16&timezone=auto";
+      + "&daily=temperature_2m_max&forecast_days=16&timezone=auto" + unitsQueryParams();
     detailFetchPromise = fetch(url)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
       .then((json) => { if (state.data) state.data.hourlyFull = json.hourly; })
@@ -1638,8 +1730,8 @@ const app = (() => {
       if (found >= 0) dayIndex = found;
     }
     let hl = null;
-    const m = /^(\d{1,2})(?::00|h)$/.exec(hourLabel || "");
-    if (m) hl = String(Number(m[1])).padStart(2, "0") + ":00";
+    const m = /^(\d{1,2})(?::00|h)?\s*(AM|PM)?$/i.exec(hourLabel || "");
+    if (m) { let hh = Number(m[1]); if (m[2]) { const pm = m[2].toUpperCase() === "PM"; if (pm && hh < 12) hh += 12; if (!pm && hh === 12) hh = 0; } hl = fmtHourLabel(hh); }
     openDetail(dayIndex, hl);
   }
 
@@ -1912,7 +2004,7 @@ const app = (() => {
     if (!el) return;
     const tz = state.data?.timezone || undefined;
     try {
-      const fmt = new Intl.DateTimeFormat(loc(), { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+      const fmt = new Intl.DateTimeFormat(loc(), { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: units.hour === "12" ? "h12" : "h23" });
       el.textContent = fmt.format(new Date());
     } catch (e) {
       const d = new Date();
@@ -2081,7 +2173,7 @@ const app = (() => {
     try {
       const url = "https://api.open-meteo.com/v1/forecast"
         + `?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lon)}`
-        + "&current=temperature_2m,weather_code,is_day&timezone=auto";
+        + "&current=temperature_2m,weather_code,is_day&timezone=auto" + unitsQueryParams();
       const resp = await fetch(url);
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const json = await resp.json();
@@ -2129,6 +2221,7 @@ const app = (() => {
 
   async function selectCity(key) {
     if (!cityByKey(key)) return;
+    stopGeoWatch();
     state.cityKey = key;
     localStorage.setItem(CITY_KEY, key);
     closeDrawer();
@@ -2198,13 +2291,13 @@ const app = (() => {
     }
   }
 
-  async function selectSearchedCity(index) {
-    const r = state.searchResults[index];
-    if (!r) return;
+  async function selectCoordsCity(r, fromGeo) {
+    if (!r || !isFinite(r.lat) || !isFinite(r.lon)) return;
+    if (!fromGeo) stopGeoWatch();
     // D'abord sortir de la bienvenue : quoi qu'il arrive ensuite, l'écran
     // de sélection ne doit jamais rester en place.
     dismissWelcome();
-    const entry = { key: "c" + Date.now(), name: r.name, country: r.country, lat: r.lat, lon: r.lon };
+    const entry = { key: "c" + Date.now(), name: r.name, country: r.country || "", lat: r.lat, lon: r.lon };
     customCity = entry;
     try { localStorage.setItem(CUSTOM_CITY_KEY, JSON.stringify(entry)); } catch (e) {}
     historyCities = historyCities.filter((c) => !(Math.abs(c.lat - r.lat) < 0.0001 && Math.abs(c.lon - r.lon) < 0.0001));
@@ -2218,6 +2311,134 @@ const app = (() => {
     closeDrawer();
     await render();
     renderDrawer();
+  }
+
+  async function selectSearchedCity(index) {
+    const r = state.searchResults[index];
+    if (r) await selectCoordsCity(r, false);
+  }
+
+  // --- Ma position : géolocalisation + suivi si l'utilisateur se déplace ---
+  let geoWatchId = null;
+  let geoLast = null;
+  function stopGeoWatch() {
+    if (geoWatchId != null && navigator.geolocation) {
+      try { navigator.geolocation.clearWatch(geoWatchId); } catch (e) {}
+    }
+    geoWatchId = null;
+    geoLast = null;
+  }
+
+  function flashLocateError() {
+    document.querySelectorAll(".locate-btn").forEach((btn) => {
+      const label = btn.querySelector("span");
+      if (!label) return;
+      const prev = label.textContent;
+      label.textContent = t("locate_unavailable");
+      btn.classList.add("is-error");
+      setTimeout(() => { label.textContent = prev; btn.classList.remove("is-error"); }, 3000);
+    });
+  }
+
+  async function reverseGeocode(lat, lon) {
+    try {
+      const resp = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=fr`);
+      if (!resp.ok) throw new Error("reverse geocode HTTP " + resp.status);
+      const j = await resp.json();
+      return {
+        name: j.city || j.locality || j.principalSubdivision || t("locate_fallback"),
+        country: j.countryName || "",
+        lat, lon,
+      };
+    } catch (e) {
+      return { name: t("locate_fallback"), country: "", lat, lon };
+    }
+  }
+
+  async function applyGeoPosition(lat, lon) {
+    geoLast = { lat, lon };
+    const place = await reverseGeocode(lat, lon);
+    await selectCoordsCity(place, true);
+  }
+
+  function startGeoWatch() {
+    if (geoWatchId != null || !navigator.geolocation) return;
+    geoWatchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { latitude: lat, longitude: lon } = pos.coords;
+        if (geoLast && haversineKm(geoLast.lat, geoLast.lon, lat, lon) > 2) applyGeoPosition(lat, lon);
+      },
+      () => { stopGeoWatch(); },
+      { enableHighAccuracy: false, timeout: 20000, maximumAge: 30000 }
+    );
+  }
+
+  function locateMe() {
+    if (!navigator.geolocation) { flashLocateError(); return; }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { applyGeoPosition(pos.coords.latitude, pos.coords.longitude).then(startGeoWatch); },
+      () => flashLocateError(),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+    );
+  }
+
+  // --- Partage : bouton barre d'outils (lien de la ville) + carte image ---
+  async function shareCurrent() {
+    const btn = $("#shareBtn");
+    if (state.cityKey) await shareCity(state.cityKey);
+    if (btn) {
+      btn.classList.add("copied");
+      setTimeout(() => btn.classList.remove("copied"), 1600);
+    }
+  }
+
+  async function shareWeatherCard() {
+    const data = state.data;
+    const city = cityByKey(state.cityKey);
+    if (!city || !data) return;
+    const W = 1200, H = 630;
+    const cvs = document.createElement("canvas");
+    cvs.width = W; cvs.height = H;
+    const ctx = cvs.getContext("2d");
+    const rootStyle = getComputedStyle(document.documentElement);
+    const top = rootStyle.getPropertyValue("--sky-top").trim() || "#5E68BD";
+    const mid = rootStyle.getPropertyValue("--sky-mid").trim() || "#8FA8D8";
+    const bot = rootStyle.getPropertyValue("--sky-bot").trim() || "#DFE9F5";
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, top); grad.addColorStop(0.55, mid); grad.addColorStop(1, bot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.textAlign = "center";
+    ctx.font = "600 54px system-ui, sans-serif";
+    ctx.fillText(city.name, W / 2, 150);
+    ctx.font = "400 34px system-ui, sans-serif";
+    if (city.country) ctx.fillText(city.country, W / 2, 200);
+    ctx.font = "800 240px system-ui, sans-serif";
+    ctx.fillText(`${data.temp}°`, W / 2, 400);
+    ctx.font = "400 44px system-ui, sans-serif";
+    ctx.fillText(cityConditionLabel(data.condition), W / 2, 468);
+    ctx.font = "400 34px system-ui, sans-serif";
+    const hl = units.temp === "f" ? `${data.tempMax}°F / ${data.tempMin}°F` : `${data.tempMax}°C / ${data.tempMin}°C`;
+    ctx.fillText(hl, W / 2, 522);
+    ctx.font = "600 28px system-ui, sans-serif";
+    ctx.fillText("Breether", W / 2, H - 42);
+    const blob = await new Promise((res) => cvs.toBlob(res, "image/png"));
+    if (!blob) return;
+    const file = new File([blob], "breether-meteo.png", { type: "image/png" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "Breether" });
+        return;
+      }
+      throw new Error("cannot share files");
+    } catch (e) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "breether-meteo.png";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
   }
 
   // Sortie de la page de bienvenue : glissement (mobile) ou rétraction en
@@ -2335,6 +2556,8 @@ const app = (() => {
     setInterval(updateClock, 1000);
     // Webcam : recharge forcée toutes les 10 minutes (URLs d'images temporaires)
     setInterval(() => { const c = cityByKey(state.cityKey); if (c) loadWebcamTile(c, true); }, WEBCAM_REFRESH_MS);
+    // Raccourci PWA « Ma position » (?locate=1) : lancer la géolocalisation.
+    try { if (new URLSearchParams(location.search).get("locate") === "1") setTimeout(() => locateMe(), 400); } catch (e) {}
     setupDetailChartHover();
 
     const searchInput = $("#citySearch");
@@ -2355,7 +2578,7 @@ const app = (() => {
     });
   }
 
-  return { init, toggleDrawer, closeDrawer, selectCity, selectSearchedCity, refresh, toggleTheme, openDetail, openDetailMeasure, openHour, setDetailDay, setMeasure, setDataMode, toggleMeasureMenu, showHome, toggleCityMenu, setPinned, shareCity, deleteCity };
+  return { init, toggleDrawer, closeDrawer, selectCity, selectSearchedCity, locateMe, shareCurrent, shareWeatherCard, refresh, toggleTheme, openDetail, openDetailMeasure, openHour, setDetailDay, setMeasure, setDataMode, toggleMeasureMenu, showHome, toggleCityMenu, setPinned, shareCity, deleteCity };
 })();
 
 // Exposition explicite pour les handlers inline (onclick="app.…") :
