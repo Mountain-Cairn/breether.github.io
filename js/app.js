@@ -398,13 +398,15 @@ const app = (() => {
     box.innerHTML = tilesLayout.order.map((k, i) => {
       const def = TILE_DEFS.find((d) => d.key === k);
       const hidden = tilesLayout.hidden.includes(k);
-      return `<div class="tile-card${hidden ? " is-hidden" : ""}" data-tile-row="${k}" draggable="true">
-        <span class="tile-card-name">${t(def.labelKey)}</span>
-        <div class="tile-card-actions">
-          <button type="button" class="tile-mini-btn" data-tile-move="-1" ${i === 0 ? "disabled" : ""} aria-label="Monter">↑</button>
-          <button type="button" class="tile-mini-btn" data-tile-move="1" ${i === tilesLayout.order.length - 1 ? "disabled" : ""} aria-label="Descendre">↓</button>
-          <button type="button" class="tile-mini-btn" data-tile-toggle>${hidden ? t("tile_show") : t("tile_hide")}</button>
+      const grip = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>`;
+      const eyeOpen = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>`;
+      const eyeClosed = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line x1="4" y1="4" x2="20" y2="20" stroke-linecap="round"/></svg>`;
+      return `<div class="tile-card${hidden ? " is-hidden" : ""}" data-tile-row="${k}">
+        <div class="tile-card-head">
+          <span class="tile-card-grip" data-tile-grip role="button" tabindex="0" aria-label="Déplacer">${grip}</span>
+          <span class="tile-card-name">${t(def.labelKey)}</span>
         </div>
+        <button type="button" class="tile-mini-btn tile-eye-btn" data-tile-toggle aria-pressed="${hidden}" aria-label="${hidden ? t("tile_show") : t("tile_hide")}">${hidden ? eyeClosed : eyeOpen}</button>
       </div>`;
     }).join("");
   }
@@ -599,56 +601,84 @@ const app = (() => {
       }
     });
     $("#shareCardBtn")?.addEventListener("click", () => shareWeatherCard());
-    // Tuiles personnalisables : ordre (↑/↓) et visibilité, persistés.
+    // Tuiles personnalisables : visibilité par l'œil, ordre par la poignée.
     $("#tilesSettingsList")?.addEventListener("click", (e) => {
-      const row = e.target.closest("[data-tile-row]");
+      const toggleBtn = e.target.closest("[data-tile-toggle]");
+      if (!toggleBtn) return;
+      const row = toggleBtn.closest("[data-tile-row]");
       if (!row) return;
       const key = row.dataset.tileRow;
-      const idx = tilesLayout.order.indexOf(key);
-      if (idx < 0) return;
-      const moveBtn = e.target.closest("[data-tile-move]");
-      const toggleBtn = e.target.closest("[data-tile-toggle]");
-      if (moveBtn && !moveBtn.disabled) {
-        const dir = Number(moveBtn.dataset.tileMove);
-        const j = idx + dir;
-        if (j >= 0 && j < tilesLayout.order.length) {
-          [tilesLayout.order[idx], tilesLayout.order[j]] = [tilesLayout.order[j], tilesLayout.order[idx]];
-        }
-      } else if (toggleBtn) {
-        const h = tilesLayout.hidden.indexOf(key);
-        if (h >= 0) tilesLayout.hidden.splice(h, 1); else tilesLayout.hidden.push(key);
-      } else {
-        return;
-      }
+      const h = tilesLayout.hidden.indexOf(key);
+      if (h >= 0) tilesLayout.hidden.splice(h, 1); else tilesLayout.hidden.push(key);
       saveTilesLayout();
       applyTilesLayout();
       renderTilesSettings();
     });
-    // Glisser-déposer des cartes-tuiles (en plus des boutons ↑/↓, utile au tactile).
+    // Déplacement des cartes-tuiles par la poignée (souris + tactile),
+    // et au clavier (↑/↓ quand la poignée a le focus).
     const tilesBox = $("#tilesSettingsList");
     if (tilesBox) {
-      let dragEl = null;
-      tilesBox.addEventListener("dragstart", (e) => {
-        dragEl = e.target.closest("[data-tile-row]");
-        if (dragEl) { dragEl.classList.add("dragging"); try { e.dataTransfer.effectAllowed = "move"; } catch (err) {} }
-      });
-      tilesBox.addEventListener("dragover", (e) => {
-        if (!dragEl) return;
-        const over = e.target.closest("[data-tile-row]");
-        if (!over || over === dragEl) return;
-        e.preventDefault();
-        const rect = over.getBoundingClientRect();
-        const after = (e.clientY - rect.top) > rect.height / 2;
-        tilesBox.insertBefore(dragEl, after ? over.nextSibling : over);
-      });
-      tilesBox.addEventListener("dragend", () => {
-        if (!dragEl) return;
-        dragEl.classList.remove("dragging");
+      let dragState = null;
+      const commitTileOrder = () => {
         tilesLayout.order = [...tilesBox.querySelectorAll("[data-tile-row]")].map((el) => el.dataset.tileRow);
-        dragEl = null;
         saveTilesLayout();
         applyTilesLayout();
         renderTilesSettings();
+      };
+      tilesBox.addEventListener("pointerdown", (e) => {
+        const grip = e.target.closest("[data-tile-grip]");
+        const card = grip ? grip.closest("[data-tile-row]") : null;
+        if (!grip || !card) return;
+        e.preventDefault();
+        dragState = { card, startX: e.clientX, startY: e.clientY, moved: false };
+        card.classList.add("dragging");
+        try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      tilesBox.addEventListener("pointermove", (e) => {
+        if (!dragState) return;
+        dragState.moved = true;
+        const dx = e.clientX - dragState.startX;
+        const dy = e.clientY - dragState.startY;
+        dragState.card.style.transform = `translate(${dx}px, ${dy}px)`;
+        // La carte glissée suit le pointeur : chercher la première AUTRE carte
+        // sous le pointeur dans la pile des éléments touchés.
+        let target = null;
+        for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+          const c = el && el.closest ? el.closest("[data-tile-row]") : null;
+          if (c && c !== dragState.card) { target = c; break; }
+        }
+        if (!target || !tilesBox.contains(target)) return;
+        const rect = target.getBoundingClientRect();
+        const visualTop = dragState.card.getBoundingClientRect().top;
+        if (e.clientX > rect.left + rect.width / 2) tilesBox.insertBefore(dragState.card, target.nextSibling);
+        else tilesBox.insertBefore(dragState.card, target);
+        const layoutTop = dragState.card.getBoundingClientRect().top - dy;
+        const newDy = visualTop - layoutTop;
+        dragState.card.style.transform = `translate(${dx}px, ${newDy}px)`;
+        dragState.startY = e.clientY - newDy;
+      });
+      const endDrag = () => {
+        if (!dragState) return;
+        const wasMoved = dragState.moved;
+        dragState.card.classList.remove("dragging");
+        dragState.card.style.transform = "";
+        dragState = null;
+        if (wasMoved) commitTileOrder();
+      };
+      tilesBox.addEventListener("pointerup", endDrag);
+      tilesBox.addEventListener("pointercancel", endDrag);
+      tilesBox.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+        const grip = e.target.closest("[data-tile-grip]");
+        const card = grip ? grip.closest("[data-tile-row]") : null;
+        if (!card) return;
+        e.preventDefault();
+        const sib = e.key === "ArrowUp" ? card.previousElementSibling : card.nextElementSibling;
+        if (!sib) return;
+        if (e.key === "ArrowUp") tilesBox.insertBefore(card, sib);
+        else tilesBox.insertBefore(card, sib.nextSibling);
+        commitTileOrder();
+        tilesBox.querySelector(`[data-tile-row="${card.dataset.tileRow}"] [data-tile-grip]`)?.focus();
       });
     }
     $("#installAppBtn")?.addEventListener("click", async () => {
