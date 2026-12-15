@@ -7,8 +7,10 @@ assignees: ""
 ---
 
 ### What is the issue?
+> 
 
 ### How do you think it can be resolved?
+> 
 
 ### How do you use Breether?
 *Please put an 'x' between the brackets.*
@@ -27,3 +29,4 @@ assignees: ""
 - [ ] Other: [Please specify]
 
 ### Additional context:
+> 
