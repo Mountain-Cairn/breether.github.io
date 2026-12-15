@@ -394,11 +394,6 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 .wicon.haze svg { fill: #b0b7c3; }
 .wicon.wind svg { fill: #6271B7; }
 [data-theme="dark"] .quick-info-item { background: var(--bw-surfaceVariant); }
-.toolbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: flex-start; gap: 4px; height: 64px; padding: 0 8px; background: transparent; }
-.toolbar .nav-list, .toolbar .nav-close, .toolbar .nav-share { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; color: var(--bw-onSurface); background: transparent; border: none; cursor: pointer; font-size: 24px; flex: none; }
-.toolbar .nav-list:hover, .toolbar .nav-close:hover, .toolbar .nav-share:hover { background: var(--bw-surfaceVariant); }
-.toolbar .nav-share.copied { color: var(--bw-primary); background: var(--bw-primaryContainer); }
-body.weather-dark-text .toolbar .nav-share, body.uw-dark-sky .toolbar .nav-share { color: #FFFFFF; }
 .hero-season { font-size: 13px; opacity: 0.85; margin-top: 2px; }
 .arc-svg { touch-action: none; cursor: ew-resize; }
 .tile-hidden { display: none !important; }
@@ -432,13 +427,13 @@ html { overflow-x: clip; }
    l'accueil alors que la barre elle-même y est masquée. */
 .toolbar > *:not(#xmasGarland) { position: relative; z-index: 1; }
 body.welcome-active #xmasGarland { visibility: visible; }
-.gbulb { position: absolute; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: var(--c, #E63946); box-shadow: 0 0 10px 2px var(--c, #E63946); animation: xmasTwinkle 1.6s ease-in-out infinite; }
+.gbulb { position: absolute; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: var(--c, #E63946); box-shadow: 0 0 10px 2px var(--c, #E63946); }
 body.xmas #xmasGarland { display: block; }
 #xmasTree { display: none; position: fixed; right: 4px; bottom: 0; width: 102px; z-index: 40; pointer-events: none; }
 #xmasTree svg { display: block; width: 100%; height: auto; }
 body.xmas #xmasTree { display: block; }
 @media (min-width: 1024px) { #xmasTree { width: 126px; } }
-.xmas-bulb { animation: xmasTwinkle 1.6s ease-in-out infinite; }
+.gbulb, .xmas-bulb { animation: xmasTwinkle 1.6s ease-in-out infinite; }
 @keyframes xmasTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 .welcome-logo { position: relative; }
 .santa-hat { display: none; position: absolute; top: -70px; left: 50%; margin-left: -34px; width: 118px; transform: rotate(12deg); z-index: 2; pointer-events: none; }
@@ -449,18 +444,12 @@ body.xmas .santa-hat { display: block; }
 body.xmas .welcome-logo, body.xmas .drawer-brand-img { overflow: visible; }
 body.detail-open #xmasGarland, body.detail-open #xmasTree,
 body.radar-open #xmasGarland, body.radar-open #xmasTree { display: none !important; }
-@media (prefers-reduced-motion: reduce) { .xmas-bulb { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gbulb, .xmas-bulb { animation: none; } }
 .search-wrap { position: relative; }
 .search-wrap input { padding-right: 56px !important; }
 .search-locate-btn, .search-submit-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: none; background: transparent; color: var(--bw-onSurfaceVariant); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .search-locate-btn[hidden], .search-submit-btn[hidden] { display: none !important; }
 .search-locate-btn.is-error { color: var(--bw-error); }
-.locate-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--bw-outline); background: var(--bw-surfaceVariant); color: var(--bw-onSurface); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-.locate-btn:active { transform: scale(0.98); }
-.locate-btn.is-error { color: var(--bw-error); border-color: var(--bw-error); }
-.welcome-inner .locate-btn { margin-top: 18px; }
-.drawer-locate { width: calc(100% - 32px); margin: 10px 16px 2px; }
-.toolbar .title { font-size: var(--fs-title); font-weight: 700; letter-spacing: 0.01em; color: var(--bw-onSurface); margin-left: 2px; }
 
 /* ==========================================================================
    MaterialWeatherView (canvas) — fond animé plein écran derrière l'UI
@@ -478,7 +467,7 @@ body.radar-open #xmasGarland, body.radar-open #xmasTree { display: none !importa
 #atmosceneBg .wx-condition { left: 77%; top: 34%; width: min(240px, 34vmin); opacity: 0.55; }
 body { background: transparent; }
 body > *:not(#weatherCanvas):not(#useweatherBg):not(#atmosceneBg):not(#xmasGarland):not(#xmasTree):not(#view-radar):not(#view-webcam):not(#welcome):not(.drawer):not(.settings-drawer):not(.overlay):not(.fab):not(.toolbar) { position: relative; z-index: 1; }
-.toolbar, .fab { z-index: 50; }
+.fab { z-index: 50; }
 .drawer { z-index: 100; }
 .overlay { z-index: 99; }
 .hero::before, .hero--clear-day::before, .hero--clear-night::before,
@@ -486,10 +475,7 @@ body > *:not(#weatherCanvas):not(#useweatherBg):not(#atmosceneBg):not(#xmasGarla
 .hero--snow::before, .hero--fog::before, .hero--haze::before,
 .hero--wind::before, .hero--sleet::before, .hero--hail::before,
 .hero { background: transparent; }
-body.weather-dark-text .hero-content,
-body.weather-dark-text .toolbar .title,
-body.weather-dark-text .toolbar .nav-list,
-body.weather-dark-text .toolbar .nav-close { color: #FFFFFF; }
+body.weather-dark-text .hero-content { color: #FFFFFF; }
 body.weather-dark-text .quick-info-item { background: rgba(255,255,255,0.18); }
 body.weather-dark-text .quick-info-label { color: rgba(255,255,255,0.75); }
 body.weather-dark-text .quick-info-value { color: #FFFFFF; }
@@ -520,7 +506,6 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
   .drawer { width: 300px; max-width: 300px; transform: none !important; }
   .overlay { display: none !important; }
   .toolbar, .hero, .cards-stack, #view-detail { margin-left: calc(300px + max(0px, (100vw - 1060px) / 2)); max-width: min(760px, calc(100vw - 332px)); }
-  .toolbar .nav-list { display: none; }
 }
 
 /* Miniatures animées des villes dans le tiroir */
@@ -662,9 +647,9 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
      (Safari notamment) écrasent un SVG viewBox-only à hauteur nulle. */
   aspect-ratio: 1000 / 400;
   display: block;
-  background: var(--bw-surface);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 2px 8px var(--bw-shadow);
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
 }
 .detail-chart-caption { font-size: 13px; color: var(--bw-onSurfaceVariant); font-weight: 600; padding: 8px 4px 0 4px; }
 .detail-hours {
@@ -694,7 +679,6 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
 
 /* ===== Page détail v2 (modèle Breezy réel) ===== */
 .detail-title-center { flex: 1; text-align: center; font-size: 21px; font-weight: 500; color: var(--bw-onSurface); }
-.detail-chart { background: transparent; box-shadow: none; border-radius: 0; }
 .detail-days { display: flex; gap: 4px; padding: 12px var(--margin-n) 6px var(--margin-n); overflow-x: auto; scrollbar-width: none; }
 .detail-days::-webkit-scrollbar { display: none; }
 .detail-day-col {
@@ -1385,18 +1369,10 @@ body.welcome-active.welcome-entering .drawer { visibility: visible; display: fle
 
 /* Contraste du hero selon la scène (jour/nuit du lieu), pas du thème de l'app :
    sur fond clair (scène de jour), textes foncés ; sur fond sombre, blancs. */
-body:not(.weather-dark-text) .hero-content,
-body:not(.weather-dark-text) .toolbar .title,
-body:not(.weather-dark-text) .toolbar .nav-list,
-body:not(.weather-dark-text) .toolbar .nav-close { color: #1B1B1D !important; }
-/* Barre d'outils : toujours transparente (voir la règle finale plus bas). */
-/* ...sauf sur ciel useweather sombre : textes blancs, barre transparente.
-   Doit suivre (!important) la règle body:not(.weather-dark-text) ci-dessus. */
-body.uw-dark-sky .hero-content,
-body.uw-dark-sky .toolbar .title,
-body.uw-dark-sky .toolbar .nav-list,
-body.uw-dark-sky .toolbar .nav-close { color: #FFFFFF !important; }
-body.uw-dark-sky .toolbar { background: transparent; backdrop-filter: none; }
+body:not(.weather-dark-text) .hero-content { color: #1B1B1D !important; }
+/* ...sauf sur ciel useweather sombre. Les règles de la barre d'outils sont
+   regroupées en fin de fichier (bloc « Barre du haut »). */
+body.uw-dark-sky .hero-content { color: #FFFFFF !important; }
 
 /* Tendances : glisser-déplacer au pointeur (desktop) */
 .trend-scroll { cursor: grab; }
@@ -1409,8 +1385,6 @@ body {
   background: linear-gradient(180deg, var(--sky-top, #5E68BD), var(--sky-mid, #8FA8D8), var(--sky-bot, #DFE9F5)) fixed;
 }
 
-/* Barre d'outils toujours au-dessus du hero et des cartes */
-.toolbar { position: sticky; top: 0; z-index: 80; }
 /* Résultats de recherche : une carte par ville avec miniature animée */
 .search-result {
   flex-direction: row;
@@ -1460,23 +1434,56 @@ body {
 .search-result.mini-night .name,
 .search-result.mini-night .sub { text-shadow: 0 1px 10px rgba(0,0,0,0.55); }
 
-/* Barre d'outils en pilule flottante : transparente en haut de page,
-   verre dépoli léger au défilement, sur tous les navigateurs
-   (préfixe -webkit- pour Safari/anciens WebView, repli rgba si
-   color-mix n'est pas supporté). */
+/* ===== Barre du haut : RÈGLES REGROUPÉES ICI (source unique) =====
+   Pilule flottante : transparente en haut de page, verre dépoli léger au
+   défilement (préfixe -webkit- pour Safari/anciens WebView, repli rgba si
+   color-mix n'est pas supporté). Couleurs du texte selon l'état, dans
+   l'ordre de cascade historique : base → scène sombre → scène claire
+   (!important) → ciel useweather sombre (!important) → défilé (!important). */
 .toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
   margin: 10px 12px 0;
-  border-radius: 999px;
   height: 56px;
   padding: 0 18px;
+  border-radius: 999px;
   background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: none;
 }
+.toolbar .nav-list, .toolbar .nav-close, .toolbar .nav-share {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; border-radius: 50%;
+  color: var(--bw-onSurface); background: transparent; border: none;
+  cursor: pointer; font-size: 24px; flex: none;
+}
+.toolbar .nav-list:hover, .toolbar .nav-close:hover, .toolbar .nav-share:hover { background: var(--bw-surfaceVariant); }
+.toolbar .nav-share.copied { color: var(--bw-primary); background: var(--bw-primaryContainer); }
+.toolbar .title { font-size: var(--fs-title); font-weight: 700; letter-spacing: 0.01em; color: var(--bw-onSurface); margin-left: 2px; }
+/* Scène sombre (nuit du lieu ou ciel useweather sombre) : textes blancs */
+body.weather-dark-text .toolbar .title,
+body.weather-dark-text .toolbar .nav-list,
+body.weather-dark-text .toolbar .nav-close,
+body.weather-dark-text .toolbar .nav-share { color: #FFFFFF; }
+/* Scène claire : textes foncés, sauf ciel useweather sombre */
+body:not(.weather-dark-text) .toolbar .title,
+body:not(.weather-dark-text) .toolbar .nav-list,
+body:not(.weather-dark-text) .toolbar .nav-close { color: #1B1B1D !important; }
+body.uw-dark-sky .toolbar .title,
+body.uw-dark-sky .toolbar .nav-list,
+body.uw-dark-sky .toolbar .nav-close { color: #FFFFFF !important; }
+/* Grand écran : pilule à droite du tiroir permanent, bouton menu masqué */
 @media (min-width: 1024px) {
   .toolbar { margin-left: calc(312px + max(0px, (100vw - 1060px) / 2)); }
+  .toolbar .nav-list { display: none; }
 }
+/* Défilé : verre dépoli léger + couleurs du thème */
 body.scrolled .toolbar {
   background: rgba(127, 127, 127, 0.22);
   background: color-mix(in srgb, var(--bw-surface) 45%, transparent);
