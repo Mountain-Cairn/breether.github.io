@@ -1,7 +1,7 @@
 ---
 name: Demande
 about: Décrire une demande ou un problème
- title: ""
+title: ""
 labels: ""
 assignees: ""
 ---
