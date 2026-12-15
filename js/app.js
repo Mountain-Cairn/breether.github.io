@@ -405,8 +405,8 @@ const app = (() => {
         <div class="tile-card-head">
           <span class="tile-card-grip" data-tile-grip role="button" tabindex="0" aria-label="Déplacer">${grip}</span>
           <span class="tile-card-name">${t(def.labelKey)}</span>
+          <button type="button" class="tile-mini-btn tile-eye-btn" data-tile-toggle aria-pressed="${hidden}" aria-label="${hidden ? t("tile_show") : t("tile_hide")}">${hidden ? eyeClosed : eyeOpen}</button>
         </div>
-        <button type="button" class="tile-mini-btn tile-eye-btn" data-tile-toggle aria-pressed="${hidden}" aria-label="${hidden ? t("tile_show") : t("tile_hide")}">${hidden ? eyeClosed : eyeOpen}</button>
       </div>`;
     }).join("");
   }
@@ -650,7 +650,7 @@ const app = (() => {
         if (!target || !tilesBox.contains(target)) return;
         const rect = target.getBoundingClientRect();
         const visualTop = dragState.card.getBoundingClientRect().top;
-        if (e.clientX > rect.left + rect.width / 2) tilesBox.insertBefore(dragState.card, target.nextSibling);
+        if (e.clientY > rect.top + rect.height / 2) tilesBox.insertBefore(dragState.card, target.nextSibling);
         else tilesBox.insertBefore(dragState.card, target);
         const layoutTop = dragState.card.getBoundingClientRect().top - dy;
         const newDy = visualTop - layoutTop;

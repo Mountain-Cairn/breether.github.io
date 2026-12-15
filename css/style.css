@@ -399,14 +399,15 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 .tile-hidden { display: none !important; }
 .wind-compass { width: 56px; margin-top: 2px; touch-action: none; cursor: ew-resize; color: #FFFFFF; }
 .wind-compass svg { display: block; width: 100%; height: auto; }
-.tiles-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 20px 12px; }
+.tiles-cards { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 0 20px 12px; }
 .tile-card { background: var(--bw-surfaceVariant); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .tile-card.dragging { position: relative; z-index: 5; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); cursor: grabbing; }
 .tile-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tile-card-grip { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--bw-surface); color: var(--bw-onSurfaceVariant); cursor: grab; touch-action: none; }
 .tile-card-grip:active { cursor: grabbing; }
 .tile-card-grip svg { width: 20px; height: 20px; }
-.tile-card-name { font-weight: 700; font-size: 14px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-card-name { flex: 1; min-width: 0; font-weight: 700; font-size: 14px; line-height: 1.2; }
+.tile-card .tile-eye-btn { flex: none; width: 40px; padding: 0; }
 .tile-eye-btn svg { width: 22px; height: 22px; vertical-align: middle; }
 .tile-mini-btn { flex: 1; min-width: 0; min-height: 40px; padding: 0 6px; border-radius: 10px; border: none; background: var(--bw-surface); color: var(--bw-onSurface); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .tile-mini-btn:disabled { opacity: 0.35; cursor: default; }
