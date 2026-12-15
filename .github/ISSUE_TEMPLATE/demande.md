@@ -1,11 +1,11 @@
 ---
 name: Feature request
-about: Ask anything you'd love to add and we'll discuss it!
+about: Ask for any feature you'd like to add, and we'll discuss it!
 title: ""
-labels: "Fearure request"
+labels: "feature request"
 assignees: ""
 ---
 
-## So, what's the matter ?
+## What's the issue?
 
-## Tel clearly what you want:
+## Tell us clearly what you want:
