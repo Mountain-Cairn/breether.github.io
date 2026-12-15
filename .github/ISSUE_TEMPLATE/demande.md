@@ -1,13 +1,11 @@
 ---
-name: Demande
-about: Décrire une demande ou un problème
+name: Feature request
+about: Ask anything you'd love to add and we'll discuss it!
 title: ""
-labels: ""
+labels: "Fearure request"
 assignees: ""
 ---
 
-## Contexte
+## So, what's the matter ?
 
-## Ce que vous souhaitez
-
-## Critères d’acceptation
+## Tel clearly what you want:
