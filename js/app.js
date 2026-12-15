@@ -798,10 +798,7 @@ const app = (() => {
         state.cityKey = "";
         try { localStorage.removeItem(CITY_KEY); } catch (e) {}
         state.data = null;
-        document.body.classList.add("welcome-active");
-        if (window.BreetherWeatherView && BreetherWeatherView.startWelcomeCycle) {
-          BreetherWeatherView.startWelcomeCycle();
-        }
+        showWelcomeAgain();
       }
     }
     renderDrawer();
@@ -2885,6 +2882,28 @@ const app = (() => {
 
   // Sortie de la page de bienvenue : glissement (mobile) ou rétraction en
   // tiroir (grand écran, l'overlay se replie sur le tiroir permanent).
+  // Retour à la bienvenue après suppression de la dernière ville : mêmes
+  // positions que l'animation de sortie (dismissWelcome), jouée à l'envers —
+  // glissée depuis le haut sur mobile, logo/recherche qui reviennent du
+  // tiroir vers le centre sur grand écran.
+  function showWelcomeAgain() {
+    const w = $("#welcome");
+    if (w) {
+      w.classList.remove("hidden");
+      w.style.display = "";
+      w.style.pointerEvents = "";
+    }
+    document.body.classList.remove("welcome-leaving");
+    document.body.classList.add("welcome-active", "welcome-entering");
+    if (w) void w.offsetWidth; // forcer le layout pour que la transition parte des positions inversées
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.body.classList.remove("welcome-entering");
+    }));
+    if (window.BreetherWeatherView && BreetherWeatherView.startWelcomeCycle) {
+      BreetherWeatherView.startWelcomeCycle();
+    }
+  }
+
   function dismissWelcome() {
     if (window.BreetherWeatherView && BreetherWeatherView.stopWelcomeCycle) {
       BreetherWeatherView.stopWelcomeCycle();

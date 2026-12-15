@@ -1079,7 +1079,7 @@ body:not(.welcome-active) #welcome { display: none; }
   color: var(--bw-onSurface);
   margin: 18px 0 0 0;
   line-height: 1.1;
-  transition: font-size 0.6s ease, margin 0.6s ease;
+  transition: font-size 0.6s ease, margin 0.6s ease, opacity 0.3s ease;
 }
 .welcome-subtitle {
   font-size: 16px;
@@ -1087,10 +1087,11 @@ body:not(.welcome-active) #welcome { display: none; }
   margin: 6px 0 0 0;
   transition: opacity 0.3s ease;
 }
-.welcome-search { margin-top: 30px; width: min(440px, 86vw); position: relative; transition: width 0.6s ease; }
+.welcome-search { margin-top: 30px; width: min(440px, 86vw); position: relative; transition: width 0.6s ease, transform 0.6s ease; }
 .welcome-search input {
   width: 100%;
   height: 56px;
+  transition: height 0.6s ease;
   padding: 0 22px;
   border-radius: 28px;
   border: 1px solid var(--bw-outline);
@@ -1122,6 +1123,28 @@ body:not(.welcome-active) #welcome { display: none; }
   body.welcome-leaving .welcome-search input { height: 48px; }
   body.welcome-leaving .welcome-results { display: none; }
 }
+
+/* Retour à la bienvenue (suppression de la dernière ville) : l'inverse exact
+   de l'animation de sortie — la page redescend sur mobile, le logo et la
+   recherche reviennent du tiroir vers le centre sur grand écran. */
+@media (max-width: 1023px) {
+  body.welcome-entering #welcome { transform: translateY(-100%); }
+}
+@media (min-width: 1024px) {
+  body.welcome-entering .welcome-logo {
+    transform: translate(calc(-50vw + 40px), calc(-50vh + 133px)) scale(0.387);
+  }
+  body.welcome-entering .welcome-title,
+  body.welcome-entering .welcome-subtitle { opacity: 0; }
+  body.welcome-entering .welcome-search {
+    width: 268px;
+    transform: translate(calc(-50vw + 150px), calc(-50vh + 13px));
+  }
+  body.welcome-entering .welcome-search input { height: 48px; }
+  body.welcome-entering .welcome-results { display: none; }
+}
+/* Pendant l'animation inverse, le tiroir reste visible : le logo en revient. */
+body.welcome-active.welcome-entering .drawer { visibility: visible; display: flex; }
 
 .radar-attribution {
   position: absolute;
