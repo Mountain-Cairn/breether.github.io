@@ -2887,6 +2887,7 @@ const app = (() => {
   // glissée depuis le haut sur mobile, logo/recherche qui reviennent du
   // tiroir vers le centre sur grand écran.
   function showWelcomeAgain() {
+    syncCityUrl(null); // plus de ville : l'URL redevient celle de l'accueil
     const w = $("#welcome");
     if (w) {
       w.classList.remove("hidden");

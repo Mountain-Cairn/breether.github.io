@@ -443,9 +443,10 @@ body.xmas #xmasTree { display: block; }
 .welcome-logo { position: relative; }
 .santa-hat { display: none; position: absolute; top: -70px; left: 50%; margin-left: -34px; width: 118px; transform: rotate(12deg); z-index: 2; pointer-events: none; }
 .drawer-brand-img { position: relative; }
-.drawer-brand-img .drawer-hat { top: -30px; margin-left: -14px; width: 52px; }
+.drawer-brand-img .drawer-hat { top: -24px; margin-left: -14px; width: 52px; }
+body.xmas .drawer-header { padding-top: 34px; }
 body.xmas .santa-hat { display: block; }
-body.xmas .welcome-logo { overflow: visible; }
+body.xmas .welcome-logo, body.xmas .drawer-brand-img { overflow: visible; }
 body.detail-open #xmasGarland, body.detail-open #xmasTree,
 body.radar-open #xmasGarland, body.radar-open #xmasTree { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .xmas-bulb { animation: none; } }
