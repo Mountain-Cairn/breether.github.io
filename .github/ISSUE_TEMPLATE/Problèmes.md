@@ -1,29 +1,29 @@
 ---
 name: Issue
-about: Oh, no! You've found an issue! Please, tell me the matter. 
+about: Oh no! You've found an issue. Please tell us about it.
 title: ""
-labels: "Issue"
+labels: "issue"
 assignees: ""
 ---
 
-## So, what is the matter?
+### What is the issue?
 
+### How do you think it can be resolved?
 
-## And, how do you think it can be resolved?
+### How do you use Breether?
+*Please put an 'x' between the brackets.*
 
+#### Environment:
 
-## How do you use Breether:
-*Please, put an 'x' between the '[]'
+- [ ] **Desktop** web browser
+- [ ] **Mobile** web browser
 
-### Environement:
+#### Browser:
 
--[x] on a **desktop** web browser.
--[] on a **mobile** web browser
+- [ ] Firefox and derivatives
+- [ ] Chrome and derivatives
+- [ ] Brave
+- [ ] Edge
+- [ ] Other: [Please specify]
 
-### Browser:
-
--[] Firefox and derivés
--[] Chrome and dérivés
--[] Brave
--[] Edge
--[] Other: [Please fill the name]
+### Additional context:
