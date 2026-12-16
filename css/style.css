@@ -46,8 +46,12 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; color-scheme: light dark; }
+body { background: var(--bw-background, #FDFBFF); color: var(--bw-onSurface, #1B1B1D); }
 body { font-family: var(--font-family); background: var(--bw-background); color: var(--bw-onSurface); line-height: 1.5; overflow-x: hidden; transition: background 0.3s ease, color 0.3s ease; }
+/* Fallbacks solides si les variables CSS ne sont pas résolues (Firefox/LibreWolf avec certaines extensions) */
+:root { --bw-background: #FDFBFF; --bw-onBackground: #1B1B1D; --bw-surface: #FDFBFF; --bw-onSurface: #1B1B1D; --bw-surfaceVariant: #DCE1FC; --bw-onSurfaceVariant: #49454F; --bw-primary: #205DAF; --bw-onPrimary: #FFFFFF; --bw-outline: rgba(16, 0, 0, 0.04); --bw-shadow: rgba(0, 0, 0, 0.12); }
+[data-theme="dark"] { --bw-background: #1a1b22; --bw-onBackground: #F2F0F4; --bw-surface: #1a1b22; --bw-onSurface: #F2F0F4; --bw-surfaceVariant: #2c2f43; --bw-onSurfaceVariant: #B1EBFF; --bw-outline: rgba(255, 255, 255, 0.08); --bw-shadow: rgba(0, 0, 0, 0.45); }
 
 /* ==========================================================================
    Vrais dégradés de fond Breezy Weather (extraits du fork)
@@ -452,9 +456,9 @@ body.radar-open #xmasGarland, body.radar-open #xmasTree { display: none !importa
 @media (prefers-reduced-motion: reduce) { .gbulb, .xmas-bulb { animation: none; } }
 .search-wrap { position: relative; }
 .search-wrap input { padding-right: 56px !important; }
-.search-locate-btn, .search-submit-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: none; background: transparent; color: var(--bw-onSurfaceVariant); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.search-locate-btn, .search-submit-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--bw-outline); background: var(--bw-surface, #ffffff); color: var(--bw-onSurface); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .search-locate-btn[hidden], .search-submit-btn[hidden] { display: none !important; }
-.search-locate-btn.is-error { color: var(--bw-error); }
+.search-locate-btn.is-error { color: var(--bw-error); border-color: var(--bw-error); background: var(--bw-errorContainer); }
 
 /* ==========================================================================
    MaterialWeatherView (canvas) — fond animé plein écran derrière l'UI
@@ -652,9 +656,9 @@ body.weather-dark-text #heroIcon .wicon { color: #FFFFFF; }
      (Safari notamment) écrasent un SVG viewBox-only à hauteur nulle. */
   aspect-ratio: 1000 / 400;
   display: block;
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
+  background: var(--bw-surface, #ffffff);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 2px 8px var(--bw-shadow);
 }
 .detail-chart-caption { font-size: 13px; color: var(--bw-onSurfaceVariant); font-weight: 600; padding: 8px 4px 0 4px; }
 .detail-hours {

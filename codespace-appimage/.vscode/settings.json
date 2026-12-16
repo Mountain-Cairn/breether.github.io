@@ -1,0 +1,14 @@
+{
+  "window.zoomLevel": -1,
+  "editor.fontSize": 13,
+  "editor.minimap.enabled": false,
+  "editor.renderWhitespace": "none",
+  "terminal.integrated.fontSize": 13,
+  "terminal.integrated.enableMultiLinePasteWarning": false,
+  "terminal.integrated.shellIntegration.enabled": false,
+  "workbench.startupEditor": "none",
+  "workbench.tree.indentGuides": "none",
+  "explorer.compactFolders": false,
+  "breadcrumbs.enabled": false,
+  "problems.decorations.enabled": false
+}

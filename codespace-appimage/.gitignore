@@ -1,0 +1,7 @@
+# Ne jamais versionner le binaire ni les secrets du bureau distant
+*.AppImage
+*.appimage
+*.flatpak
+novnc.pem
+.vnc/
+.Xauthority
