@@ -30,3 +30,6 @@ Theme Material 3.
 <img width="720" height="1454" alt="Radar_Breether_Fullscreen" src="https://github.com/user-attachments/assets/7273e082-71d2-418f-9338-cb3f2f1a2990" />
 
 </details>
+
+[<img width="144" height="144" alt="altered-deal" src="https://github.com/user-attachments/assets/59957078-aa12-4ed8-8143-9234ed875a94" /> <br/> Keep Android Open!](https://www.keepandroidopen.org)
+
