@@ -432,7 +432,8 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 html { overflow-x: clip; }
 #xmasGarland { display: none; position: absolute; top: 0; left: 50%; width: 100vw; transform: translateX(-50%); height: 40px; z-index: 0; pointer-events: none; }
 /* Banner KeepAndroidOpen : angles arrondis pour s'intégrer au tiroir */
-#my-banner { border-radius: 12px; overflow: hidden; margin: 8px 0; }
+#my-banner { border-radius: 12px !important; overflow: hidden !important; margin: 8px 0; }
+#my-banner > * { border-radius: 12px !important; overflow: hidden !important; }
 /* Guirlande dans la barre : au-dessus du fond flouté, sous le texte/les icônes
    (les enfants de la barre passent au premier plan), et réaffichée pendant
    l'accueil alors que la barre elle-même y est masquée. */
