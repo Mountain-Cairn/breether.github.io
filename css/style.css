@@ -160,7 +160,7 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 .drawer-list { padding: var(--margin-n) 0; overflow-y: auto; }
 .drawer-item { display: flex; align-items: center; gap: 12px; padding: 12px var(--margin-n); cursor: pointer; border-radius: 14px; margin: 6px var(--margin-n); transition: background 0.2s, transform 0.1s; border: 2px solid transparent; }
 .drawer-item:hover { background: var(--bw-surfaceVariant); transform: translateY(-1px); }
-.drawer-item.active { background: var(--bw-primaryContainer); border-color: var(--bw-primary); box-shadow: 0 4px 12px rgba(0,0,0,0.15); margin-right: 0; padding-top: 8px; padding-bottom: 8px; }
+.drawer-item.active { background: var(--bw-primaryContainer); border-color: var(--bw-primary); box-shadow: 0 4px 12px rgba(0,0,0,0.15); margin-right: 0; padding-top: 8px; padding-bottom: 8px; border-radius: 14px 0 0 14px; }
 .drawer-item.active .name { color: var(--bw-onPrimaryContainer); }
 .drawer-item.active .sub { color: var(--bw-onPrimaryContainer); }
 .drawer-item .name { font-weight: 700; color: var(--bw-onSurface); font-size: 15px; }
