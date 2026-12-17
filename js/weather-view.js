@@ -905,7 +905,7 @@ const BreetherWeatherView = (() => {
       const hero = document.querySelector(".hero");
       const heroFont = hero ? getComputedStyle(hero).fontFamily : getComputedStyle(document.body).fontFamily;
       const txt = Math.round(m.temp) + "°";
-      g.font = "bold 16px " + heroFont;
+      g.font = "bold 22px " + heroFont;
       g.textBaseline = "middle";
       g.textAlign = "center";
       g.fillStyle = "transparent";
