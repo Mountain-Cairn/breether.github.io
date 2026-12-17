@@ -901,19 +901,21 @@ const BreetherWeatherView = (() => {
       }
     }
     if (m.temp != null) {
-	      g.save();
-	      const hero = document.querySelector(".hero");
-	      const heroFont = hero ? getComputedStyle(hero).fontFamily : getComputedStyle(document.body).fontFamily;
-	      const txt = Math.round(m.temp) + "°";
-	      g.font = "bold 18px " + heroFont;
-	      g.textBaseline = "middle";
-	      g.textAlign = "center";
-	      g.fillStyle = "transparent";
-	      g.strokeStyle = "rgba(255,255,255,0.85)";
-	      g.lineWidth = 2;
-	      g.strokeText(txt, w / 2, h / 2);
-	      g.restore();
-	    }
+      g.save();
+      const hero = document.querySelector(".hero");
+      const heroFont = hero ? getComputedStyle(hero).fontFamily : getComputedStyle(document.body).fontFamily;
+      const txt = Math.round(m.temp) + "°";
+      g.font = "bold 16px " + heroFont;
+      g.textBaseline = "middle";
+      g.textAlign = "center";
+      g.fillStyle = "transparent";
+      g.strokeStyle = "rgba(255,255,255,0.9)";
+      g.lineWidth = 1;
+      g.shadowBlur = 2;
+      g.shadowColor = "rgba(0,0,0,0.6)";
+      g.strokeText(txt, w / 2, h / 2);
+      g.restore();
+    }
   }
 
   function registerMini(cvs, mkind, day, sizeW, sizeH, temp) {
