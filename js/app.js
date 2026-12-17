@@ -695,17 +695,19 @@ const app = (() => {
       if (result) {
         result.hidden = false;
         if (target === "android") {
-          result.innerHTML = `<a href="#" target="_blank" rel="noopener" style="color:var(--bw-primary);text-decoration:underline;">${t("install_android_link")}</a>`;
+          result.innerHTML = `<div style="color:var(--bw-onSurfaceVariant);font-size:13px;line-height:1.4;"><span style="font-weight:600;">${t("install_android_label")}</span><br>${t("install_android_link")}</div>`;
         } else if (target === "linux") {
           result.innerHTML = `
-            <div style="display:flex;align-items:center;gap:8px;">
-              <img src="https://github.com/mountain-cairn/gnomy-weather.png" width="24" height="24" alt="GNOMY Weather" style="border-radius:4px;" onerror="this.style.display='none'">
-              <div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="flex-shrink:0;">
+                <img src="https://github.com/mountain-cairn/gnomy-weather.png" width="28" height="28" alt="GNOMY Weather" style="border-radius:6px;" onerror="this.style.display='none';this.style.background='var(--bw-surfaceVariant)';this.style.width='28px';this.style.height='28px';this.style.display='flex';this.style.alignItems='center';this.style.justifyContent='center';this.style.fontSize='14px';this.style.color='var(--bw-onSurfaceVariant)';this.innerText='G'">
+              </div>
+              <div style="flex:1;">
                 <div style="font-weight:600;color:var(--bw-onSurface);">${t("install_linux_name")}</div>
-                <div style="font-size:12px;color:var(--bw-onSurfaceVariant);">${t("install_linux_note")}</div>
+                <div style="font-size:12px;color:var(--bw-onSurfaceVariant);margin-top:2px;">${t("install_linux_note")}</div>
               </div>
             </div>
-            <a href="https://github.com/mountain-cairn/gnomy-weather" target="_blank" rel="noopener" style="color:var(--bw-primary);text-decoration:underline;font-size:13px;margin-top:4px;display:inline-block;">${t("install_github")}</a>
+            <a href="https://github.com/mountain-cairn/gnomy-weather" target="_blank" rel="noopener" style="color:var(--bw-primary);text-decoration:underline;font-size:13px;margin-top:8px;display:block;">${t("install_github")}</a>
           `;
         }
       }
@@ -2687,7 +2689,8 @@ const app = (() => {
     list.innerHTML = allCities().map((c) => {
       const active = c.key === state.cityKey ? "active" : "";
       const isPinned = pinnedKey === c.key;
-      return `<div class="drawer-item ${active}"><canvas class="city-mini" data-city-key="${c.key}" aria-hidden="true"></canvas><div class="texts" role="button" tabindex="0" onclick="app.selectCity('${c.key}')"><div class="name">${escapeHtml(cityLabel(c))}${isPinned ? `<span class="pin-badge">${pinIconSvg()}</span>` : ""}</div><div class="sub" data-mini-sub="${c.key}">${drawerSub(c)}</div></div><button type="button" class="city-menu-btn" data-city-menu="${c.key}" aria-label="Options">${dotsIconSvg()}</button><div class="city-menu" data-city-menu-panel="${c.key}" hidden><button type="button" data-city-action="pin" data-city-key="${c.key}">${pinIconSvg()}<span>${isPinned ? t("menu_unpin") : t("menu_pin")}</span></button><button type="button" data-city-action="share" data-city-key="${c.key}">${shareIconSvg()}<span>${t("menu_share")}</span></button><button type="button" class="danger" data-city-action="delete" data-city-key="${c.key}">${trashIconSvg()}<span>${t("menu_delete")}</span></button></div></div>`;
+      const temp = state.data && state.cityKey === c.key && state.data.temp != null ? Math.round(state.data.temp) + "°" : "";
+      return `<div class="drawer-item ${active}"><canvas class="city-mini" data-city-key="${c.key}" aria-hidden="true"></canvas><div class="texts" role="button" tabindex="0" onclick="app.selectCity('${c.key}')"><div class="name">${escapeHtml(cityLabel(c))}${isPinned ? `<span class="pin-badge">${pinIconSvg()}</span>` : ""}</div><div class="sub">${escapeHtml(cityConditionLabel(state.data?.condition || ""))} ${temp}</div></div><button type="button" class="city-menu-btn" data-city-menu="${c.key}" aria-label="Options">${dotsIconSvg()}</button><div class="city-menu" data-city-menu-panel="${c.key}" hidden><button type="button" data-city-action="pin" data-city-key="${c.key}">${pinIconSvg()}<span>${isPinned ? t("menu_unpin") : t("menu_pin")}</span></button><button type="button" data-city-action="share" data-city-key="${c.key}">${shareIconSvg()}<span>${t("menu_share")}</span></button><button type="button" class="danger" data-city-action="delete" data-city-key="${c.key}">${trashIconSvg()}<span>${t("menu_delete")}</span></button></div></div>`;
     }).join("");
     // Paresseux : miniatures seulement tiroir ouvert ou grand écran.
     const wide = window.matchMedia("(min-width: 1024px)").matches;
