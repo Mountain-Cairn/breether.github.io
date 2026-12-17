@@ -13,7 +13,7 @@ const app = (() => {
       card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
       tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
       tile_vis: "Visibilité", tile_aqi: "Qual. de l'air", tile_pollen: "Pollen", tile_pressure: "Pression",
-      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", bg_atmoscene: "Atmoscene", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager", install_app: "Installer l'application", install_btn: "Installer", arc_night: "Nuit", webcam_refresh: "Actualiser l'image", tiles_title: "Tuiles de l'accueil", tile_hide: "Masquer", tile_show: "Afficher", models_title: "Fourchette des modèles (ECMWF · GFS · ICON)", season_vs: "Saison : {d} vs normale 1991-2020",
+      tile_sun: "Soleil", tile_moon: "Lune", tile_clock: "Heure locale", tile_webcam: "Webcam", webcam_unavailable: "Webcam indisponible", normale: "Normale", updated_min: "Mise à jour il y a {n} min", seg_cloud: "Couverture nuageuse", seg_sunshine: "Ensoleillement", bg_title: "Fond animé", bg_breezy: "Breezy (actuel)", bg_material: "Material (Frosty)", bg_none: "Aucun", bg_useweather: "Useweather", bg_atmoscene: "Atmoscene", units_title: "Unités", unit_temp: "Température", unit_wind: "Vent", unit_precip: "Précipitations", unit_pressure: "Pression", unit_hour: "Format de l'heure", locate_btn: "Ma position", locate_unavailable: "Position indisponible", locate_fallback: "Ma position", share_button: "Partager", share_card: "Carte météo du jour (image)", share_card_btn: "Partager", install_app: "Installer l'application", install_btn: "Installer", install_android: "Android", install_linux: "Linux", install_android_link: "Lien à définir", install_linux_name: "GNOMY Weather", install_linux_note: "Toujours en construction", install_github: "GitHub", arc_night: "Nuit", webcam_refresh: "Actualiser l'image", tiles_title: "Tuiles de l'accueil", tile_hide: "Masquer", tile_show: "Afficher", models_title: "Fourchette des modèles (ECMWF · GFS · ICON)", season_vs: "Saison : {d} vs normale 1991-2020",
       journee: "Journée", nuit: "Nuit", feels: "Ressenti", jour: "Jour",
       rafales: "Rafales :", quantite: "Quantité :", ecart: "Écart :",
       degree_day: "Degré-jour de chauffe", precip_prob_title: "Probabilité de précipitation",
@@ -43,7 +43,7 @@ const app = (() => {
       card_hourly: "Hourly forecast", card_daily: "Daily forecast", alert_title: "Weather alerts",
       tile_precip: "Precipitation", tile_humidity: "Humidity", tile_uv: "UV index", tile_wind: "Wind",
       tile_vis: "Visibility", tile_aqi: "Air quality", tile_pollen: "Pollen", tile_pressure: "Pressure",
-      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", bg_atmoscene: "Atmoscene", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share", install_app: "Install the app", install_btn: "Install", arc_night: "Night", webcam_refresh: "Refresh image", tiles_title: "Home tiles", tile_hide: "Hide", tile_show: "Show", models_title: "Model spread (ECMWF · GFS · ICON)", season_vs: "Season: {d} vs 1991–2020 normal",
+      tile_sun: "Sun", tile_moon: "Moon", tile_clock: "Local time", tile_webcam: "Webcam", webcam_unavailable: "Webcam unavailable", normale: "Normal", updated_min: "Updated {n} min ago", seg_cloud: "Cloud cover", seg_sunshine: "Sunshine", bg_title: "Animated background", bg_breezy: "Breezy (current)", bg_material: "Material (Frosty)", bg_none: "None", bg_useweather: "Useweather", bg_atmoscene: "Atmoscene", units_title: "Units", unit_temp: "Temperature", unit_wind: "Wind", unit_precip: "Precipitation", unit_pressure: "Pressure", unit_hour: "Time format", locate_btn: "My location", locate_unavailable: "Location unavailable", locate_fallback: "My location", share_button: "Share", share_card: "Today's weather card (image)", share_card_btn: "Share", install_app: "Install the app", install_btn: "Install", install_android: "Android", install_linux: "Linux", install_android_link: "Link to define", install_linux_name: "GNOMY Weather", install_linux_note: "Still under construction", install_github: "GitHub", arc_night: "Night", webcam_refresh: "Refresh image", tiles_title: "Home tiles", tile_hide: "Hide", tile_show: "Show", models_title: "Model spread (ECMWF · GFS · ICON)", season_vs: "Season: {d} vs 1991–2020 normal",
       journee: "Daytime", nuit: "Night", feels: "Feels like", jour: "Day",
       rafales: "Gusts:", quantite: "Amount:", ecart: "Difference:",
       degree_day: "Heating degree-day", precip_prob_title: "Precipitation probability",
@@ -681,13 +681,34 @@ const app = (() => {
         tilesBox.querySelector(`[data-tile-row="${card.dataset.tileRow}"] [data-tile-grip]`)?.focus();
       });
     }
-    $("#installAppBtn")?.addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      try { await deferredInstallPrompt.userChoice; } catch (e) {}
-      deferredInstallPrompt = null;
-      const row = $("#installRow");
-      if (row) row.hidden = true;
+    $("#installAppBtn")?.addEventListener("click", () => {
+      const menu = $("#installDropdownMenu");
+      if (menu) menu.hidden = !menu.hidden;
+    });
+    $("#installDropdownMenu")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-install-target]");
+      if (!btn) return;
+      const target = btn.dataset.installTarget;
+      const result = $("#installResult");
+      const menu = $("#installDropdownMenu");
+      if (menu) menu.hidden = true;
+      if (result) {
+        result.hidden = false;
+        if (target === "android") {
+          result.innerHTML = `<a href="#" target="_blank" rel="noopener" style="color:var(--bw-primary);text-decoration:underline;">${t("install_android_link")}</a>`;
+        } else if (target === "linux") {
+          result.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;">
+              <img src="https://github.com/mountain-cairn/gnomy-weather.png" width="24" height="24" alt="GNOMY Weather" style="border-radius:4px;" onerror="this.style.display='none'">
+              <div>
+                <div style="font-weight:600;color:var(--bw-onSurface);">${t("install_linux_name")}</div>
+                <div style="font-size:12px;color:var(--bw-onSurfaceVariant);">${t("install_linux_note")}</div>
+              </div>
+            </div>
+            <a href="https://github.com/mountain-cairn/gnomy-weather" target="_blank" rel="noopener" style="color:var(--bw-primary);text-decoration:underline;font-size:13px;margin-top:4px;display:inline-block;">${t("install_github")}</a>
+          `;
+        }
+      }
     });
     sw?.addEventListener("click", (e) => {
       const b = e.target.closest("[data-accent]");

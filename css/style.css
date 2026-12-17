@@ -1341,6 +1341,46 @@ body.welcome-active.welcome-entering .drawer { visibility: visible; display: fle
   min-width: 170px;
 }
 
+.install-dropdown { position: relative; display: inline-block; }
+.install-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 6px;
+  border: 1px solid var(--bw-outline);
+  background: var(--bw-surface);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px var(--bw-shadow);
+  z-index: 200;
+  overflow: hidden;
+}
+.install-dropdown-item {
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  color: var(--bw-onSurface);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.install-dropdown-item:hover { background: var(--bw-surfaceVariant); }
+.install-result {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--bw-onSurfaceVariant);
+  line-height: 1.4;
+}
+.install-result a {
+  color: var(--bw-primary);
+  text-decoration: underline;
+}
+
 /* Sous-tiroir Paramètres : coulisse par-dessus le tiroir principal */
 .settings-drawer {
   position: fixed;
