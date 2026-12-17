@@ -2709,10 +2709,6 @@ const app = (() => {
       if (window.BreetherWeatherView && BreetherWeatherView.registerMini) {
         BreetherWeatherView.registerMini(cvs, bgKind, mini.isDay);
       }
-      const sub = document.querySelector(`[data-mini-sub="${key}"]`);
-      if (sub && mini.temp !== "--") {
-        sub.textContent = `${cityConditionLabel(mini.condition)} • ${mini.temp}°`;
-      }
     }
   }
 
@@ -2721,7 +2717,7 @@ const app = (() => {
     list.innerHTML = allCities().map((c) => {
       const active = c.key === state.cityKey ? "active" : "";
       const isPinned = pinnedKey === c.key;
-      return `<div class="drawer-item ${active}"><canvas class="city-mini" data-city-key="${c.key}" aria-hidden="true"></canvas><div class="texts" role="button" tabindex="0" onclick="app.selectCity('${c.key}')"><div class="name">${escapeHtml(cityLabel(c))}${isPinned ? `<span class="pin-badge">${pinIconSvg()}</span>` : ""}</div><div class="sub" data-mini-sub="${c.key}">${drawerSub(c)}</div></div><button type="button" class="city-menu-btn" data-city-menu="${c.key}" aria-label="Options">${dotsIconSvg()}</button><div class="city-menu" data-city-menu-panel="${c.key}" hidden><button type="button" data-city-action="pin" data-city-key="${c.key}">${pinIconSvg()}<span>${isPinned ? t("menu_unpin") : t("menu_pin")}</span></button><button type="button" data-city-action="share" data-city-key="${c.key}">${shareIconSvg()}<span>${t("menu_share")}</span></button><button type="button" class="danger" data-city-action="delete" data-city-key="${c.key}">${trashIconSvg()}<span>${t("menu_delete")}</span></button></div></div>`;
+      return `<div class="drawer-item ${active}"><canvas class="city-mini" data-city-key="${c.key}" aria-hidden="true"></canvas><div class="texts" role="button" tabindex="0" onclick="app.selectCity('${c.key}')"><div class="name">${escapeHtml(cityLabel(c))}${isPinned ? `<span class="pin-badge">${pinIconSvg()}</span>` : ""}</div></div><button type="button" class="city-menu-btn" data-city-menu="${c.key}" aria-label="Options">${dotsIconSvg()}</button><div class="city-menu" data-city-menu-panel="${c.key}" hidden><button type="button" data-city-action="pin" data-city-key="${c.key}">${pinIconSvg()}<span>${isPinned ? t("menu_unpin") : t("menu_pin")}</span></button><button type="button" data-city-action="share" data-city-key="${c.key}">${shareIconSvg()}<span>${t("menu_share")}</span></button><button type="button" class="danger" data-city-action="delete" data-city-key="${c.key}">${trashIconSvg()}<span>${t("menu_delete")}</span></button></div></div>`;
     }).join("");
     // Paresseux : miniatures seulement tiroir ouvert ou grand écran.
     const wide = window.matchMedia("(min-width: 1024px)").matches;
