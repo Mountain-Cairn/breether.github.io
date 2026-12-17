@@ -39,10 +39,11 @@
 }
 
 [data-theme="dark"] {
-  --bw-background: #1a1b22; --bw-onBackground: #F2F0F4;
-  --bw-surface: #1a1b22; --bw-onSurface: #F2F0F4;
-  --bw-surfaceVariant: #2c2f43; --bw-onSurfaceVariant: #B1EBFF;
-  --bw-outline: rgba(255, 255, 255, 0.08); --bw-shadow: rgba(0, 0, 0, 0.45);
+  /* Thème sombre façon GTK4 (Adwaita dark) : gris doux, moins de noir pur */
+  --bw-background: #333333; --bw-onBackground: #eaeaea;
+  --bw-surface: #3c3c3c; --bw-onSurface: #eaeaea;
+  --bw-surfaceVariant: #4a4a4a; --bw-onSurfaceVariant: #b0b0b0;
+  --bw-outline: rgba(255, 255, 255, 0.12); --bw-shadow: rgba(0, 0, 0, 0.45);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -51,7 +52,7 @@ body { background: var(--bw-background, #FDFBFF); color: var(--bw-onSurface, #1B
 body { font-family: var(--font-family); background: var(--bw-background); color: var(--bw-onSurface); line-height: 1.5; overflow-x: hidden; transition: background 0.3s ease, color 0.3s ease; }
 /* Fallbacks solides si les variables CSS ne sont pas résolues (Firefox/LibreWolf avec certaines extensions) */
 :root { --bw-background: #FDFBFF; --bw-onBackground: #1B1B1D; --bw-surface: #FDFBFF; --bw-onSurface: #1B1B1D; --bw-surfaceVariant: #DCE1FC; --bw-onSurfaceVariant: #49454F; --bw-primary: #205DAF; --bw-onPrimary: #FFFFFF; --bw-outline: rgba(16, 0, 0, 0.04); --bw-shadow: rgba(0, 0, 0, 0.12); }
-[data-theme="dark"] { --bw-background: #1a1b22; --bw-onBackground: #F2F0F4; --bw-surface: #1a1b22; --bw-onSurface: #F2F0F4; --bw-surfaceVariant: #2c2f43; --bw-onSurfaceVariant: #B1EBFF; --bw-outline: rgba(255, 255, 255, 0.08); --bw-shadow: rgba(0, 0, 0, 0.45); }
+[data-theme="dark"] { --bw-background: #333333; --bw-onBackground: #eaeaea; --bw-surface: #3c3c3c; --bw-onSurface: #eaeaea; --bw-surfaceVariant: #4a4a4a; --bw-onSurfaceVariant: #b0b0b0; --bw-outline: rgba(255, 255, 255, 0.12); --bw-shadow: rgba(0, 0, 0, 0.45); }
 
 /* ==========================================================================
    Vrais dégradés de fond Breezy Weather (extraits du fork)
