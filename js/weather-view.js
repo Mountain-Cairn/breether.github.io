@@ -900,19 +900,36 @@ const BreetherWeatherView = (() => {
         }
       }
     }
-  }
+    if (m.temp != null) {
+	      g.save();
+	      g.fillStyle = "rgba(0,0,0,0.5)";
+	      const txt = Math.round(m.temp) + "°";
+	      g.font = "bold 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+	      const tw = g.measureText(txt).width;
+	      const tx = w - tw - 8;
+	      const ty = h - 6;
+	      g.fillRect(tx - 4, ty - 16, tw + 8, 18);
+	      g.fillStyle = "#FFFFFF";
+	      g.fillText(txt, tx, ty);
+	      g.restore();
+	    }
+	  }
 
-  function registerMini(cvs, mkind, day, sizeW, sizeH) {
+  function registerMini(cvs, mkind, day, sizeW, sizeH, temp) {
     if (!cvs) return;
     const key = mkind + "|" + (day ? "day" : "night");
     const prev = minis.get(cvs);
-    if (prev && prev.key === key) return;
+    if (prev && prev.key === key) {
+      if (temp != null) prev.temp = temp;
+      return;
+    }
     const W2 = sizeW || 152, H2 = sizeH || 112;
     cvs.width = W2; cvs.height = H2;
     minis.set(cvs, {
       canvas: cvs, kind: mkind, isDay: day !== false, key,
       parts: miniParticles(mkind, day !== false, W2, H2),
       startedAt: performance.now(),
+      temp: temp != null ? temp : null,
     });
     if (!reduced && raf === null) { lastT = performance.now(); raf = requestAnimationFrame(frame); }
   }

@@ -2707,7 +2707,7 @@ const app = (() => {
       const mini = await fetchMini(city);
       const bgKind = mini.condition === "thunder" ? "thunderstorm" : mini.condition;
       if (window.BreetherWeatherView && BreetherWeatherView.registerMini) {
-        BreetherWeatherView.registerMini(cvs, bgKind, mini.isDay);
+        BreetherWeatherView.registerMini(cvs, bgKind, mini.isDay, 76, 56, mini.temp);
       }
     }
   }
