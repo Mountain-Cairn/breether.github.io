@@ -161,6 +161,8 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 .drawer-item { display: flex; align-items: center; gap: 12px; padding: 12px var(--margin-n); cursor: pointer; border-radius: 14px; margin: 6px var(--margin-n); transition: background 0.2s, transform 0.1s; border: 2px solid transparent; }
 .drawer-item:hover { background: var(--bw-surfaceVariant); transform: translateY(-1px); }
 .drawer-item.active { background: var(--bw-primaryContainer); border-color: var(--bw-primary); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.drawer-item.active .name { color: var(--bw-onPrimaryContainer); }
+.drawer-item.active .sub { color: var(--bw-onPrimaryContainer); }
 .drawer-item .name { font-weight: 700; color: var(--bw-onSurface); font-size: 15px; }
 .drawer-item .sub { font-size: 13px; color: var(--bw-onSurfaceVariant); }
 .drawer-item.temp { font-weight: 700; color: var(--bw-primary); }
@@ -168,8 +170,8 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 .drawer-item .city-mini {
   background: rgba(0,0,0,0.35);
 }
-[data-theme="dark"] .drawer-item .name,
-[data-theme="dark"] .drawer-item .sub {
+[data-theme="dark"] .drawer-item:not(.active) .name,
+[data-theme="dark"] .drawer-item:not(.active) .sub {
   color: #fff;
 }
 .city-search { margin-top: 12px; position: relative; }
