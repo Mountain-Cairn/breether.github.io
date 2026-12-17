@@ -580,6 +580,18 @@ const app = (() => {
         BreetherWeatherView.setBgMode(mode);
       }
     });
+    // Puces de fond animé
+    $("#tilesSettingsList")?.addEventListener("click", (e) => {
+      const pill = e.target.closest(".bg-pill");
+      if (!pill) return;
+      document.querySelectorAll(".bg-pill").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      const mode = pill.dataset.bg;
+      try { localStorage.setItem("breether-bg-mode", mode); } catch (err) {}
+      if (typeof BreetherWeatherView !== "undefined" && BreetherWeatherView.setBgMode) {
+        BreetherWeatherView.setBgMode(mode);
+      }
+    });
     // Unités (cartes segmentées) : les valeurs viennent de l'API (sauf
     // pression, convertie à l'affichage) — on recharge les données affichées.
     document.querySelector(".units-cards")?.addEventListener("click", async (e) => {
@@ -681,33 +693,55 @@ const app = (() => {
         tilesBox.querySelector(`[data-tile-row="${card.dataset.tileRow}"] [data-tile-grip]`)?.focus();
       });
     }
-    $("#installAppBtn")?.addEventListener("click", () => {
+    $("#installAppBtn")?.addEventListener("click", async () => {
       const menu = $("#installDropdownMenu");
-      if (menu) menu.hidden = !menu.hidden;
-    });
-    $("#installDropdownMenu")?.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-install-target]");
-      if (!btn) return;
-      const target = btn.dataset.installTarget;
-      const result = $("#installResult");
-      const menu = $("#installDropdownMenu");
-      if (menu) menu.hidden = true;
-      if (result) {
-        result.hidden = false;
-        if (target === "android") {
-          result.innerHTML = `<a href="#" target="_blank" rel="noopener" style="color:var(--bw-primary);text-decoration:underline;">${t("install_android_link")}</a>`;
-        } else if (target === "linux") {
-          result.innerHTML = `
-            <div style="display:flex;align-items:center;gap:8px;">
-              <img src="https://github.com/mountain-cairn/gnomy-weather.png" width="24" height="24" alt="GNOMY Weather" style="border-radius:4px;" onerror="this.style.display='none'">
-              <div>
-                <div style="font-weight:600;color:var(--bw-onSurface);">${t("install_linux_name")}</div>
-                <div style="font-size:12px;color:var(--bw-onSurfaceVariant);">${t("install_linux_note")}</div>
-              </div>
-            </div>
-            <a href="https://github.com/mountain-cairn/gnomy-weather" target="_blank" rel="noopener" style="color:var(--bw-primary);text-decoration:underline;font-size:13px;margin-top:4px;display:inline-block;">${t("install_github")}</a>
-          `;
+      if (menu && !menu.hidden) {
+        menu.hidden = true;
+        return;
+      }
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        const result = $("#installResult");
+        if (result) {
+          result.hidden = false;
+          result.innerHTML = outcome === "accepted"
+            ? `<div style="color:var(--bw-primary);font-weight:600;">${t("install_installed")}</div>`
+            : `<div style="color:var(--bw-onSurfaceVariant);">Installation annulée</div>`;
         }
+        const row = $("#installRow");
+        if (row) row.hidden = true;
+      } else {
+        const menu = $("#installDropdownMenu");
+        if (menu) menu.hidden = !menu.hidden;
+        $("#installDropdownMenu")?.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-install-target]");
+          if (!btn) return;
+          const target = btn.dataset.installTarget;
+          const result = $("#installResult");
+          const menu2 = $("#installDropdownMenu");
+          if (menu2) menu2.hidden = true;
+          if (result) {
+            result.hidden = false;
+            if (target === "android") {
+              result.innerHTML = `<div style="color:var(--bw-onSurfaceVariant);font-size:13px;line-height:1.4;"><span style="font-weight:600;">${t("install_android_label")}</span><br>${t("install_android_link")}</div>`;
+            } else if (target === "linux") {
+              result.innerHTML = `
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="flex-shrink:0;">
+                    <img src="https://github.com/mountain-cairn/gnomy-weather.png" width="28" height="28" alt="GNOMY Weather" style="border-radius:6px;" onerror="this.style.display='none';this.style.background='var(--bw-surfaceVariant)';this.style.width='28px';this.style.height='28px';this.style.display='flex';this.style.alignItems='center';this.style.justifyContent='center';this.style.fontSize='14px';this.style.color='var(--bw-onSurfaceVariant)';this.innerText='G'">
+                  </div>
+                  <div style="flex:1;">
+                    <div style="font-weight:600;color:var(--bw-onSurface);">${t("install_linux_name")}</div>
+                    <div style="font-size:12px;color:var(--bw-onSurfaceVariant);margin-top:2px;">${t("install_linux_note")}</div>
+                  </div>
+                </div>
+                <a href="https://github.com/mountain-cairn/gnomy-weather" target="_blank" rel="noopener" style="color:var(--bw-primary);text-decoration:underline;font-size:13px;margin-top:8px;display:block;">${t("install_github")}</a>
+              `;
+            }
+          }
+        });
       }
     });
     sw?.addEventListener("click", (e) => {

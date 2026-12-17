@@ -206,9 +206,9 @@
     <div class="settings-row">
       <span data-i18n="theme">Thème</span>
       <div class="seg-mini" id="themeSeg">
-        <button type="button" data-theme-mode="light" data-i18n="theme_light">Clair</button>
-        <button type="button" data-theme-mode="dark" data-i18n="theme_dark">Sombre</button>
-        <button type="button" data-theme-mode="system" data-i18n="theme_system">Système</button>
+        <button type="button" data-theme-mode="light" data-i18n="theme_light"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg> <span>Clair</span></button>
+        <button type="button" data-theme-mode="dark" data-i18n="theme_dark"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 2c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.14-7-7 3.14-7 7-7z"/></svg> <span>Sombre</span></button>
+        <button type="button" data-theme-mode="system" data-i18n="theme_system"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M10 18h4v12h-4zM7 20h10v2H7zM7 4v2h10V4H7z"/></svg> <span>Système</span></button>
       </div>
     </div>
     <div class="settings-row">
@@ -217,13 +217,28 @@
     </div>
     <div class="settings-row">
       <span data-i18n="bg_title">Fond animé</span>
-      <select class="settings-select" id="bgSelect" aria-label="Fond animé">
-        <option value="breezy" data-i18n="bg_breezy">Breezy (actuel)</option>
-        <option value="material" data-i18n="bg_material">Material (Frosty)</option>
-        <option value="useweather" data-i18n="bg_useweather">Useweather</option>
-        <option value="atmoscene" data-i18n="bg_atmoscene">Atmoscene</option>
-        <option value="none" data-i18n="bg_none">Aucun</option>
-      </select>
+      <div class="bg-pills">
+        <button type="button" class="bg-pill active" data-bg="breezy" title="Breezy (actuel)">
+          <div class="bg-pill-preview"></div>
+          <span class="bg-pill-label">Breezy</span>
+        </button>
+        <button type="button" class="bg-pill" data-bg="material" title="Material (Frosty)">
+          <div class="bg-pill-preview"></div>
+          <span class="bg-pill-label">Material</span>
+        </button>
+        <button type="button" class="bg-pill" data-bg="useweather" title="Useweather">
+          <div class="bg-pill-preview"></div>
+          <span class="bg-pill-label">Useweather</span>
+        </button>
+        <button type="button" class="bg-pill" data-bg="atmoscene" title="Atmoscene">
+          <div class="bg-pill-preview"></div>
+          <span class="bg-pill-label">Atmoscene</span>
+        </button>
+        <button type="button" class="bg-pill" data-bg="none" title="Aucun">
+          <div class="bg-pill-preview none"></div>
+          <span class="bg-pill-label">Aucun</span>
+        </button>
+      </div>
     </div>
     <h3 class="settings-section" data-i18n="tiles_title">Tuiles de l'accueil</h3>
     <div id="tilesSettingsList" class="tiles-cards"></div>
