@@ -1097,7 +1097,7 @@ body:not(.welcome-active) #welcome { display: none; }
   transition: opacity 0.3s ease;
 }
 .welcome-subtitle a {
-  color: inherit;
+  color: var(--bw-primary);
   text-decoration: underline;
 }
 .welcome-search { margin-top: 30px; width: min(440px, 86vw); position: relative; transition: width 0.6s ease, transform 0.6s ease; }
