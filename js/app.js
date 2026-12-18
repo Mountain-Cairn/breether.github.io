@@ -8,7 +8,7 @@ const app = (() => {
   // --- Internationalisation (FR/EN, défaut = langue du système) ----------
   const I18N = {
     fr: {
-      brand_subtitle: "Un fork web de Breezy Weather", welcome_search_ph: "Chercher une ville",
+      brand_subtitle: "Un fork web de Breezy Weather", welcome_subtitle_prefix: "Un fork web de", welcome_search_ph: "Chercher une ville",
       drawer_cities: "Villes", search_placeholder: "Rechercher une ville…",
       card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
       tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
@@ -38,7 +38,7 @@ const app = (() => {
       bf10: "Tempête", bf11: "Violente tempête", bf12: "Ouragan",
     },
     en: {
-      brand_subtitle: "A web fork of Breezy Weather", welcome_search_ph: "Search for a city",
+      brand_subtitle: "A web fork of Breezy Weather", welcome_subtitle_prefix: "A web fork of", welcome_search_ph: "Search for a city",
       drawer_cities: "Cities", search_placeholder: "Search for a city…",
       card_hourly: "Hourly forecast", card_daily: "Daily forecast", alert_title: "Weather alerts",
       tile_precip: "Precipitation", tile_humidity: "Humidity", tile_uv: "UV index", tile_wind: "Wind",
@@ -68,7 +68,7 @@ const app = (() => {
       bf10: "Storm", bf11: "Violent storm", bf12: "Hurricane",
     },
     de: {
-      brand_subtitle: "Ein Web-Fork von Breezy Weather", welcome_search_ph: "Stadt suchen",
+      brand_subtitle: "Ein Web-Fork von Breezy Weather", welcome_subtitle_prefix: "Ein Web-Fork von", welcome_search_ph: "Stadt suchen",
       drawer_cities: "Städte", search_placeholder: "Stadt suchen…",
       card_hourly: "Stündliche Vorhersage", card_daily: "Tägliche Vorhersage", alert_title: "Wetterwarnungen",
       tile_precip: "Niederschlag", tile_humidity: "Luftfeuchtigkeit", tile_uv: "UV-Index", tile_wind: "Wind",
@@ -98,7 +98,7 @@ const app = (() => {
       bf10: "Sturm", bf11: "Schwerer Sturm", bf12: "Hurrikan",
     },
     es: {
-      brand_subtitle: "Un fork web de Breezy Weather", welcome_search_ph: "Buscar una ciudad",
+      brand_subtitle: "Un fork web de Breezy Weather", welcome_subtitle_prefix: "Un fork web de", welcome_search_ph: "Buscar una ciudad",
       drawer_cities: "Ciudades", search_placeholder: "Buscar una ciudad…",
       card_hourly: "Previsión por hora", card_daily: "Previsión diaria", alert_title: "Alertas meteorológicas",
       tile_precip: "Precipitación", tile_humidity: "Humedad", tile_uv: "Índice UV", tile_wind: "Viento",
@@ -128,7 +128,7 @@ const app = (() => {
       bf10: "Tormenta", bf11: "Tormenta violenta", bf12: "Huracán",
     },
     it: {
-      brand_subtitle: "Un fork web di Breezy Weather", welcome_search_ph: "Cerca una città",
+      brand_subtitle: "Un fork web di Breezy Weather", welcome_subtitle_prefix: "Un fork web di", welcome_search_ph: "Cerca una città",
       drawer_cities: "Città", search_placeholder: "Cerca una città…",
       card_hourly: "Previsioni orarie", card_daily: "Previsioni giornaliere", alert_title: "Allerte meteo",
       tile_precip: "Precipitazioni", tile_humidity: "Umidità", tile_uv: "Indice UV", tile_wind: "Vento",
@@ -158,7 +158,7 @@ const app = (() => {
       bf10: "Tempesta", bf11: "Tempesta violenta", bf12: "Uragano",
     },
     pt: {
-      brand_subtitle: "Um fork web do Breezy Weather", welcome_search_ph: "Procurar uma cidade",
+      brand_subtitle: "Um fork web do Breezy Weather", welcome_subtitle_prefix: "Um fork web do", welcome_search_ph: "Procurar uma cidade",
       drawer_cities: "Cidades", search_placeholder: "Procurar uma cidade…",
       card_hourly: "Previsão por hora", card_daily: "Previsão diária", alert_title: "Alertas meteorológicos",
       tile_precip: "Precipitação", tile_humidity: "Humidade", tile_uv: "Índice UV", tile_wind: "Vento",
