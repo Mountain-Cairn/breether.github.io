@@ -8,7 +8,7 @@ const app = (() => {
   // --- Internationalisation (FR/EN, défaut = langue du système) ----------
   const I18N = {
     fr: {
-      brand_subtitle: "Un fork web de Breezy Weather", welcome_subtitle_prefix: "Un fork web de", welcome_search_ph: "Chercher une ville",
+      brand_subtitle: "Un fork web de Breezy Weather", welcome_subtitle_prefix: "Un fork pour le web de", welcome_search_ph: "Chercher une ville",
       drawer_cities: "Villes", search_placeholder: "Rechercher une ville…",
       card_hourly: "Prévisions heure par heure", card_daily: "Prévisions quotidiennes", alert_title: "Alertes météo",
       tile_precip: "Précipitation", tile_humidity: "Humidité", tile_uv: "Indice UV", tile_wind: "Vent",
