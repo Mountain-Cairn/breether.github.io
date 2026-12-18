@@ -153,7 +153,7 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 .drawer.open { transform: translatex(0); }
 .drawer-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
 .drawer-brand-img { width: 36px; height: 36px; box-shadow: 0 2px 8px var(--bw-shadow); }
-.drawer-brand-img .drawer-logo { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; display: block; }
+.drawer-brand-img .drawer-logo { width: 36px; height: 36px; border-radius: 10px; object-fit: contain; display: block; }
 .drawer-brand-name { font-size: 24px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; color: var(--bw-onSurface); }
 .drawer-brand-subtitle { font-size: 15px; font-weight: 500; color: var(--bw-onSurfaceVariant); margin-bottom: 8px; }
 .drawer-header { padding: var(--margin-n); border-bottom: 1px solid var(--bw-outline); }
