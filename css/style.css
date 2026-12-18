@@ -152,9 +152,9 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 .drawer { position: fixed; inset: 0; z-index: 100; background: var(--bw-surface); width: 280px; max-width: 80vw; transform: translatex(-100%); transition: transform 0.28s ease; box-shadow: 8px 0 24px var(--bw-shadow); display: flex; flex-direction: column; padding-top: 0; }
 .drawer.open { transform: translatex(0); }
 .drawer-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
-.drawer-brand-img { width: 48px; height: 48px; box-shadow: 0 2px 8px var(--bw-shadow); }
-.drawer-brand-img .drawer-logo { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; display: block; }
-.drawer-brand-name { font-size: 36px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; color: var(--bw-onSurface); }
+.drawer-brand-img { width: 36px; height: 36px; box-shadow: 0 2px 8px var(--bw-shadow); }
+.drawer-brand-img .drawer-logo { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; display: block; }
+.drawer-brand-name { font-size: 24px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; color: var(--bw-onSurface); }
 .drawer-brand-subtitle { font-size: 15px; font-weight: 500; color: var(--bw-onSurfaceVariant); margin-bottom: 8px; }
 .drawer-header { padding: var(--margin-n); border-bottom: 1px solid var(--bw-outline); }
 .drawer-header h2 { font-size: 18px; font-weight: 600; color: var(--bw-onSurface); }
@@ -1126,7 +1126,7 @@ body:not(.welcome-active) #welcome { display: none; }
 /* Grand écran : le logo et la barre de recherche sont aspirés vers le tiroir */
 @media (min-width: 1024px) {
   body.welcome-leaving .welcome-logo {
-    transform: translate(calc(-50vw + 40px), calc(-50vh + 133px)) scale(0.387);
+    transform: translate(calc(-50vw + 40px), calc(-50vh + 133px)) scale(0.3);
   }
   body.welcome-leaving .welcome-title,
   body.welcome-leaving .welcome-subtitle { opacity: 0; }
@@ -1146,7 +1146,7 @@ body:not(.welcome-active) #welcome { display: none; }
 }
 @media (min-width: 1024px) {
   body.welcome-entering .welcome-logo {
-    transform: translate(calc(-50vw + 40px), calc(-50vh + 133px)) scale(0.387);
+    transform: translate(calc(-50vw + 40px), calc(-50vh + 133px)) scale(0.3);
   }
   body.welcome-entering .welcome-title,
   body.welcome-entering .welcome-subtitle { opacity: 0; }
