@@ -7,7 +7,7 @@
  *  - tuiles cartographiques : cache-first avec plafond d'entrées.
  * Incrémenter VERSION à chaque changement de stratégie ou de shell critique.
  */
-const VERSION = "breether-v10";
+const VERSION = "breether-v11";
 const STATIC_CACHE = VERSION + "-static";
 const DATA_CACHE = VERSION + "-data";
 const TILE_CACHE = VERSION + "-tiles";
