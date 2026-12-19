@@ -152,8 +152,8 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 .drawer { position: fixed; inset: 0; z-index: 100; background: var(--bw-surface); width: 280px; max-width: 80vw; transform: translatex(-100%); transition: transform 0.28s ease; box-shadow: 8px 0 24px var(--bw-shadow); display: flex; flex-direction: column; padding-top: 0; }
 .drawer.open { transform: translatex(0); }
 .drawer-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
-.drawer-brand-img { width: 28px; height: auto; box-shadow: 0 2px 8px var(--bw-shadow); }
-.drawer-brand-img .drawer-logo { width: 28px; height: auto; border-radius: 8px; object-fit: contain; display: block; }
+.drawer-brand-img { width: 49px; height: auto; box-shadow: 0 2px 8px var(--bw-shadow); }
+.drawer-brand-img .drawer-logo { width: 49px; height: auto; border-radius: 8px; object-fit: contain; display: block; }
 .drawer-brand-name { font-size: 24px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; color: var(--bw-onSurface); }
 .drawer-brand-subtitle { font-size: 15px; font-weight: 500; color: var(--bw-onSurfaceVariant); margin-bottom: 8px; }
 .drawer-header { padding: var(--margin-n); border-bottom: 1px solid var(--bw-outline); }
