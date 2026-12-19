@@ -154,7 +154,7 @@ body { font-family: var(--font-family); background: var(--bw-background); color:
 .drawer-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
 .drawer-brand-img { width: 74px; height: auto; box-shadow: 0 2px 8px var(--bw-shadow); }
 .drawer-brand-img .drawer-logo { width: 74px; height: auto; border-radius: 8px; object-fit: contain; display: block; }
-.drawer-brand-name { font-size: 32px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; color: var(--bw-onSurface); }
+.drawer-brand-name { font-size: 44px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; color: var(--bw-onSurface); }
 .drawer-brand-subtitle { font-size: 15px; font-weight: 500; color: var(--bw-onSurfaceVariant); margin-bottom: 8px; }
 .drawer-header { padding: var(--margin-n); border-bottom: 1px solid var(--bw-outline); }
 .drawer-header h2 { font-size: 18px; font-weight: 600; color: var(--bw-onSurface); }
