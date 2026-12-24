@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Breether">
 <link rel="apple-touch-icon" href="assets/icons/pwa/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=110">
+<link rel="stylesheet" href="css/style.css?v=112">
 </head>
 <body>
 
@@ -20,11 +20,11 @@
 <div id="useweatherBg" aria-hidden="true" hidden></div>
 <div id="atmosceneBg" aria-hidden="true" hidden></div>
 
-<div class="link-card">
+<div class="link-card" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:10;text-align:center;background:rgba(255,255,255,0.85);padding:16px;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.2);display:flex;flex-direction:column;align-items:center;justify-content:center;">
   <a href="https://mountain-cairn.codefloe.page/breether/" target="_blank" rel="noopener">
-    <img src="assets/breether-link.jpg" alt="Breether" class="link-img">
+    <img src="assets/breether-link.jpg" alt="Breether" style="max-width:120px;width:100%;height:auto;border-radius:12px;display:block;margin:0 auto 8px;cursor:pointer;">
   </a>
-  <a href="https://mountain-cairn.codefloe.page/breether/" class="link-text" target="_blank" rel="noopener">https://mountain-cairn.codefloe.page/breether/</a>
+  <a href="https://mountain-cairn.codefloe.page/breether/" style="display:block;color:#3F4DBA;text-decoration:none;font-size:10px;word-break:break-all;max-width:120px;margin:0 auto;" target="_blank" rel="noopener">https://mountain-cairn.codefloe.page/breether/</a>
 </div>
 
 <script src="js/weather-view.js?v=105"></script>
