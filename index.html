@@ -20,25 +20,19 @@
 <div id="useweatherBg" aria-hidden="true" hidden></div>
 <div id="atmosceneBg" aria-hidden="true" hidden></div>
 
-<!-- ============================ PAGE D'ACCUEIL (bienvenue) ============================ -->
-<section id="welcome" aria-label="Bienvenue sur Breether">
-  <div class="welcome-inner">
-    <img src="assets/logo-cercle.png" alt="Logo Breether" class="welcome-logo logo-crop">
-    <h1 class="welcome-title">Breether</h1>
-    <p class="welcome-subtitle"><span data-i18n="welcome_subtitle_prefix">Un fork pour le web de</span> <a href="https://github.com/breezy-weather/breezy-weather">Breezy Weather</a></p>
-    <div class="welcome-search">
-      <div class="search-wrap">
-        <input type="search" id="welcomeSearch" placeholder="Chercher une ville" data-i18n-ph="welcome_search_ph" autocomplete="off" aria-label="Chercher une ville">
-        <button type="button" class="search-locate-btn" onclick="app.locateMe()" aria-label="Ma position" data-i18n-aria="locate_btn"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-        <button type="button" class="search-submit-btn" aria-label="Rechercher" hidden><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 2a8.5 8.5 0 1 0 4.79 15.32l-.01.01L21 23l2-2-5.67-5.67-.01.01A8.5 8.5 0 0 0 10.5 2zm0 2a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z" fill="currentColor"/></svg></button>
-      </div>
-      <div class="search-results welcome-results" id="welcomeResults" role="listbox" aria-label="Résultats de recherche"></div>
-    </div>
-  </div>
-</section>
-
 <script src="js/weather-view.js?v=105"></script>
 <script src="js/radar.js?v=105"></script>
 <script src="js/app.js?v=105"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    document.body.classList.add("welcome-active");
+    if (window.BreetherWeatherView && BreetherWeatherView.startWelcomeCycle) {
+      BreetherWeatherView.startWelcomeCycle();
+    }
+    if (window.BreetherWeatherView && BreetherWeatherView.setBgMode) {
+      BreetherWeatherView.setBgMode("breezy");
+    }
+  });
+</script>
 </body>
 </html>
