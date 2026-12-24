@@ -1280,6 +1280,37 @@ body.welcome-active.welcome-entering .drawer { visibility: visible; display: fle
   padding: 20px;
 }
 .settings-popup.hidden { display: none; }
+
+/* Carte lien Breether */
+.link-card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  text-align: center;
+  background: rgba(255,255,255,0.85);
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+.link-img {
+  max-width: 300px;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  display: block;
+  margin: 0 auto 12px;
+  cursor: pointer;
+}
+.link-text {
+  display: block;
+  color: #3F4DBA;
+  text-decoration: none;
+  font-size: 14px;
+  word-break: break-all;
+}
+.link-text:hover { text-decoration: underline; }
 .settings-card {
   background: var(--bw-surface);
   color: var(--bw-onSurface);
