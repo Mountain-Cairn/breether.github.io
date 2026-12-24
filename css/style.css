@@ -1295,7 +1295,7 @@ body.welcome-active.welcome-entering .drawer { visibility: visible; display: fle
   box-shadow: 0 8px 32px rgba(0,0,0,0.2);
 }
 .link-img {
-  max-width: 240px;
+  max-width: 160px;
   width: 100%;
   height: auto;
   border-radius: 12px;
@@ -1305,18 +1305,24 @@ body.welcome-active.welcome-entering .drawer { visibility: visible; display: fle
 }
 @media (max-width: 480px) {
   .link-img {
-    max-width: 180px;
+    max-width: 120px;
   }
   .link-card {
-    padding: 12px;
+    padding: 10px;
+  }
+  .link-text {
+    font-size: 10px;
+    max-width: 120px;
   }
 }
 .link-text {
   display: block;
   color: #3F4DBA;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 11px;
   word-break: break-all;
+  max-width: 160px;
+  margin: 0 auto;
 }
 .link-text:hover { text-decoration: underline; }
 .settings-card {
